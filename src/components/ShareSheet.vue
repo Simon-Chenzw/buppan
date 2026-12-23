@@ -2,20 +2,22 @@
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import { encode } from 'uqr'
 import type { Plan } from '../usePlanner'
+import { cleanName } from '../identity'
 import { encodeList, shareLink } from '../share'
 import Icon from './Icon.vue'
 import Sheet from './Sheet.vue'
 
-const props = defineProps<{ plan: Plan; username: string }>()
+const props = defineProps<{ plan: Plan; username: string; defaultName: string }>()
 defineEmits<{ close: [] }>()
-const { concert, currency, selection, current, multiple } = props.plan
-const { count, total, snapshot } = selection.value
-const includeName = ref(false)
+const { concert, currency, me } = props.plan
+const { count, total, snapshot } = me.selection
+const name = ref(props.username)
+const sender = computed(() => cleanName(name.value) || props.defaultName)
 const field = useTemplateRef('field')
 const notice = ref('')
 const canShare = typeof navigator.share === 'function'
 const link = computed(() => shareLink(location.href,
-  encodeList(concert, snapshot.value, includeName.value ? props.username : '')))
+  encodeList(concert, snapshot.value, sender.value)))
 watch(link, () => {
   notice.value = ''
   field.value?.scrollTo({ left: 0 })
@@ -81,19 +83,20 @@ async function share() {
 </script>
 
 <template>
-  <Sheet :title="multiple ? '分享个人清单' : '分享清单'" @close="$emit('close')">
+  <Sheet title="分享我的清单" @close="$emit('close')">
     <div class="share-panel">
       <p>{{ concert.name }} · {{ concert.location }}站 {{ concert.day }}</p>
       <strong>{{ count }} 件 · {{ currency.format(total) }}</strong>
+      <label for="share-name">用户名
+        <input id="share-name" v-model="name" maxlength="24" autocomplete="off" enterkeyhint="done"
+          :placeholder="defaultName" aria-describedby="share-name-hint" />
+      </label>
+      <p id="share-name-hint">可填写本次分享的用户名，留空使用默认名。</p>
       <img v-if="qr" class="share-qr" :src="qr" alt="用手机相机扫码打开清单" />
       <div class="share-actions">
         <a v-if="qr" :href="qr" :download="concert.id + '-list.png'"><Icon name="download" />保存二维码</a>
         <button v-if="canShare" @click="share"><Icon name="share" />系统分享</button>
       </div>
-      <label v-if="username">
-        <input v-model="includeName" type="checkbox" />
-        <span>附上{{ current.id === 'me' ? '用户名' : '称呼' }}「<bdi>{{ username }}</bdi>」</span>
-      </label>
     </div>
     <template #footer>
       <div class="link-panel">
@@ -120,10 +123,21 @@ strong { display: block; font-size: 20px; color: var(--accent); margin: 3px 0 10
   image-rendering: pixelated;
 }
 .share-actions { display: flex; justify-content: center; gap: 24px; color: var(--accent); }
-.share-actions button, a, label { min-height: 44px; }
+.share-actions button, a { min-height: 44px; }
 .icon { width: 18px; }
-label { display: flex; align-items: center; justify-content: center; gap: 7px; color: #253b5c; overflow-wrap: anywhere; }
-input[type=checkbox] { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+label { display: flex; align-items: center; gap: 10px; color: #253b5c; font-weight: 600; }
+input {
+  flex: 1;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--page);
+  border: 1px solid var(--line);
+  font-weight: 400;
+}
+input:focus { outline: 2px solid var(--accent); }
+input::placeholder { color: var(--muted); }
+#share-name-hint { font-size: 12px; margin: 5px 0 10px; }
 .link-panel { width: 100%; min-width: 0; }
 .link-row { display: flex; gap: 8px; }
 .copy-link {
@@ -157,6 +171,8 @@ input[type=checkbox] { width: 18px; height: 18px; flex: none; accent-color: var(
 p[role=status] { margin-top: 8px; color: var(--muted); text-align: center; font-size: 13px; }
 @media (max-height: 620px) {
   strong { margin: 0 0 4px; font-size: 18px; }
+  #share-name-hint { margin: 3px 0 5px; }
+  .share-qr { width: 162px; }
   p[role=status] { margin-top: 6px; font-size: 12px; }
 }
 </style>
