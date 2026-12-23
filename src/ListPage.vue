@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import type { Product, Variant } from './catalog'
 import type { Exchange } from './useExchange'
 import type { Plan } from './usePlanner'
@@ -8,7 +8,7 @@ import OrderItems from './components/OrderItems.vue'
 import OrderRoster from './components/OrderRoster.vue'
 import OrderTotal from './components/OrderTotal.vue'
 
-export type ListView = 'mine' | 'people' | 'purchase'
+export type ListView = 'mine' | 'group'
 const props = defineProps<{ plan: Plan; exchange: Exchange; notice: string }>()
 const emit = defineEmits<{
   shop: []
@@ -18,17 +18,12 @@ const emit = defineEmits<{
   zoom: [product: Product, variant: Variant]
 }>()
 const view = defineModel<ListView>('view', { required: true })
-const { concert, me, orders, summary } = props.plan
-const grouped = computed(() => view.value !== 'mine')
+const { concert, me, friends, orders, summary } = props.plan
+const grouped = computed(() => view.value === 'group')
 const count = computed(() => grouped.value ? summary.value.count : me.selection.count.value)
 const total = computed(() => grouped.value ? summary.value.total : me.selection.total.value)
-const items = useTemplateRef('items')
 const mineTab = useTemplateRef('mineTab')
 const groupTab = useTemplateRef('groupTab')
-const lastGroup = ref<'people' | 'purchase'>('people')
-watch(view, next => {
-  if (next !== 'mine') lastGroup.value = next
-}, { immediate: true })
 
 function switchTo(next: ListView) {
   if (view.value === next) return
@@ -41,7 +36,7 @@ function keyTab(event: KeyboardEvent) {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key)) return
   event.preventDefault()
   const mine = key === 'Home' || (key !== 'End' && grouped.value)
-  switchTo(mine ? 'mine' : lastGroup.value)
+  switchTo(mine ? 'mine' : 'group')
   const activeTab = mine ? mineTab : groupTab
   activeTab.value?.focus({ preventScroll: true })
 }
@@ -62,50 +57,41 @@ const samples = computed(() => ['徽章', '立牌', '收藏'].map((category, ind
           <Icon name="list" />我的清单
         </button>
         <button id="group-tab" ref="groupTab" role="tab" class="group-tab" aria-controls="list-content"
-          :aria-selected="grouped" :tabindex="grouped ? 0 : -1" @click="switchTo(lastGroup)">
+          :aria-selected="grouped" :tabindex="grouped ? 0 : -1" @click="switchTo('group')">
           <Icon name="people" />代购清单
         </button>
-      </div>
-      <div v-if="grouped" class="group-tabs" role="group" aria-label="代购视图">
-        <button class="orders-tab" :aria-pressed="view === 'people'" @click="switchTo('people')">按人收单</button>
-        <button class="purchase-tab" :aria-pressed="view === 'purchase'" @click="switchTo('purchase')">现场采购</button>
       </div>
     </div>
 
     <div id="list-content" role="tabpanel" :aria-labelledby="grouped ? 'group-tab' : 'mine-tab'">
-      <OrderRoster v-if="view === 'people'" :plan="plan" @select="emit('select', $event)"
-        @own="switchTo('mine')" @add="emit('open', 'add')" />
-      <template v-else>
-        <div v-if="count" class="list-heading">
-          <strong v-if="grouped">合并采购 <small>{{ summary.lines.length }} 款</small></strong>
-          <strong v-else>已选商品 <small>{{ me.selection.lines.value.length }} 款</small></strong>
-          <small v-if="grouped">{{ orders.some(p => p.id === 'me') ? '含我的清单' : '仅朋友的清单' }}</small>
-          <button v-else class="clear-button" @click="emit('open', 'clear')">清空</button>
-          <button class="purchase-image-button" aria-haspopup="dialog" @click="emit('open', 'purchaseImage')">
-            <Icon name="image" />采购图
-          </button>
-          <button v-if="!grouped" class="share-button" aria-label="分享我的清单" @click="emit('open', 'share')">
-            <Icon name="share" />分享
-          </button>
-        </div>
-        <OrderItems :key="view" ref="items" :plan="plan" :person="me" :purchasing="grouped"
-          @select="emit('select', $event)" @zoom="(product, variant) => emit('zoom', product, variant)">
-          <template #empty>
-            <div v-if="grouped" class="empty">
-              <Icon name="people" />
-              <h3>还没有要一起买的商品</h3>
-              <p>在「按人收单」中添加朋友，或勾选自己的清单。</p>
-            </div>
-            <div v-else class="empty-list">
-              <button class="samples" aria-label="浏览本场商品" @click="emit('shop')">
-                <img v-for="src in samples" :key="src" :src="src" alt="" />
-              </button>
-              <h3>还没有选购商品</h3>
-              <p>本场共 {{ concert.products.length }} 款商品，选好后会自动加入清单</p>
-            </div>
-          </template>
-        </OrderItems>
-      </template>
+      <div v-if="grouped || count" class="list-heading">
+        <template v-if="grouped">
+          <strong>朋友的清单 <small>{{ friends.length }} 份</small></strong>
+          <button class="add-person" @click="emit('open', 'add')"><Icon name="plus" />手动添加</button>
+        </template>
+        <template v-else>
+          <strong>已选商品 <small>{{ me.selection.lines.value.length }} 款</small></strong>
+          <button class="clear-button" @click="emit('open', 'clear')">清空</button>
+        </template>
+        <button v-if="count" class="purchase-image-button" aria-haspopup="dialog" @click="emit('open', 'purchaseImage')">
+          <Icon name="image" />采购图
+        </button>
+        <button v-if="!grouped" class="share-button" aria-label="分享我的清单" @click="emit('open', 'share')">
+          <Icon name="share" />分享
+        </button>
+      </div>
+      <OrderRoster v-if="grouped" :plan="plan" @select="emit('select', $event)" @own="switchTo('mine')" />
+      <OrderItems v-else :plan="plan" :person="me" @zoom="(product, variant) => emit('zoom', product, variant)">
+        <template #empty>
+          <div class="empty-list">
+            <button class="samples" aria-label="浏览本场商品" @click="emit('shop')">
+              <img v-for="src in samples" :key="src" :src="src" alt="" />
+            </button>
+            <h3>还没有选购商品</h3>
+            <p>本场共 {{ concert.products.length }} 款商品，选好后会自动加入清单</p>
+          </div>
+        </template>
+      </OrderItems>
       <p v-if="notice && (count || grouped)" class="notice" role="status">{{ notice }}</p>
     </div>
 
@@ -115,13 +101,9 @@ const samples = computed(() => ['徽章', '立牌', '收藏'].map((category, ind
         <button v-if="!grouped" class="primary shop-button" @click="emit('shop')">
           <Icon name="bag" />{{ count ? '继续选购' : '去商城选购' }}
         </button>
-        <button v-else-if="view === 'people'" class="primary group-import" @click="emit('import')">
+        <button v-else class="primary group-import" @click="emit('import')">
           <Icon name="plus" />导入朋友清单
         </button>
-        <button v-else-if="count" class="primary toggle-all" :aria-expanded="items?.allExpanded" @click="items?.toggleAll()">
-          <Icon name="people" />{{ items?.allExpanded ? '收起分配' : '展开分配' }}
-        </button>
-        <button v-else class="primary" @click="switchTo('people')">去收单</button>
       </OrderTotal>
     </footer>
   </main>
@@ -167,24 +149,12 @@ const samples = computed(() => ['徽章', '立牌', '收藏'].map((category, ind
 @media (prefers-reduced-motion: reduce) {
   .list-tabs::before, .list-tabs button { transition: none; }
 }
-.group-tabs { display: flex; border-bottom: 1px solid var(--line); }
-.group-tabs button { position: relative; flex: 1; height: 46px; color: var(--muted); font-size: 14px; }
-.group-tabs [aria-pressed=true] { color: var(--accent); }
-.group-tabs [aria-pressed=true]::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  width: 30px;
-  height: 3px;
-  border-radius: 4px;
-  background: currentColor;
-}
 #list-content { flex: 1; display: flex; flex-direction: column; padding-bottom: 12px; }
 .list-heading { display: flex; align-items: center; gap: 8px; min-height: 50px; }
 .list-heading strong { margin-right: auto; }
 .list-heading small { font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 4px; }
-.list-heading button { min-height: 44px; min-width: 44px; font-size: 14px; color: var(--muted); }
-.list-heading .share-button, .list-heading .purchase-image-button { color: var(--accent); gap: 4px; }
+.list-heading button { min-height: 44px; min-width: 44px; font-size: 14px; color: var(--accent); gap: 4px; }
+.list-heading .clear-button { color: var(--muted); }
 .list-heading .icon { width: 17px; }
 .list-heading + :deep(.line) { margin-top: 0; }
 .empty-list { margin: auto; padding-block: 32px; text-align: center; color: var(--muted); }

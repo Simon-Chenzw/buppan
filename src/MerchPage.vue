@@ -80,7 +80,7 @@ function showOrder(id: string) {
 }
 
 function showImported(id: string) {
-  view.value = 'people'
+  view.value = 'group'
   showOrder(id)
 }
 defineExpose({ showImported })
@@ -139,7 +139,7 @@ function readPage() {
   if (next !== 'list' && history.state?.draft && !draft.value) {
     // A refresh or Forward after leaving a draft cannot recreate its owner.
     history.replaceState(null, '', '/')
-    view.value = 'people'
+    view.value = 'group'
     next = 'list'
   }
   if (page.value === next) return
@@ -274,7 +274,7 @@ onUnmounted(() => {
       :default-name="defaultName" :unavailable="status === 'unavailable'"
       @rename="emit('rename', $event)" @close="panel = undefined" />
     <PurchaseImageSheet v-else-if="panel === 'purchaseImage'" :plan="plan"
-      :scope="view === 'purchase' ? 'group' : 'mine'" @close="panel = undefined" />
+      :scope="view" @close="panel = undefined" />
     <EventPicker v-else-if="panel === 'events'" :plans="plans" :active="plan" @choose="switchEvent" @close="panel = undefined" />
     <ProfileSheet v-else-if="panel === 'profile'" :username="username" :default-name="defaultName" :unavailable="status === 'unavailable'"
       @rename="emit('rename', $event)" @close="panel = undefined" />
