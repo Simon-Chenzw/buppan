@@ -61,8 +61,11 @@
       "shareId": "k1",
       "day": "DAY 1",
       "date": "2026-11-14",
+      "showStartsAt": "2026-11-14T18:00:00+09:00",
       "themeColor": "#097c86",
       "saleHours": "12:00 – 18:00",
+      "saleStartsAt": "2026-11-14T12:00:00+09:00",
+      "saleEndsAt": "2026-11-14T18:00:00+09:00",
       "showTime": "18:00",
       "rulesUrl": "https://x.com/bang_dream_mygo/status/2121407773581733943"
     },
@@ -71,8 +74,11 @@
       "shareId": "k2",
       "day": "DAY 2",
       "date": "2026-11-15",
+      "showStartsAt": "2026-11-15T17:00:00+09:00",
       "themeColor": "#6752bb",
       "saleHours": "12:30 – 17:00",
+      "saleStartsAt": "2026-11-15T12:30:00+09:00",
+      "saleEndsAt": "2026-11-15T17:00:00+09:00",
       "showTime": "17:00",
       "rulesUrl": "https://x.com/bang_dream_mygo/status/2121770165943619820"
     }
