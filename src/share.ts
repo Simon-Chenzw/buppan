@@ -71,6 +71,8 @@ export function encodeList(concert: Concert, quantities: Record<string, number>,
 
 export function shareLink(page: string, token: string) {
   const url = new URL(page)
+  // Keep old local lists accessible while directing new handoffs to the main site.
+  if (url.origin === 'https://buppan.simonchenzw.workers.dev') url.hostname = 'buppan.gokoruri.com'
   return url.origin + url.pathname + LIST_HASH + token
 }
 

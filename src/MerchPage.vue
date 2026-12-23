@@ -20,6 +20,7 @@ import ImportSheet from './components/ImportSheet.vue'
 import ShareSheet from './components/ShareSheet.vue'
 import PurchaseImageSheet from './components/PurchaseImageSheet.vue'
 import Sheet from './components/Sheet.vue'
+import { applyUpdate, pwa, updateReady } from './pwa'
 
 const props = defineProps<{
   plan: Plan
@@ -232,7 +233,7 @@ onUnmounted(() => {
       <div class="topbar wrap">
         <h1 class="branding"><strong>{{ artist }}</strong> {{ show.join(' ') }}</h1>
         <button class="profile-button" :class="{ 'using-default': !username }"
-          :aria-label="username ? '修改用户名，当前为' + username : '设置用户名，当前使用默认名'"
+          :aria-label="username ? '个人设置，当前用户名为' + username : '个人设置，当前使用默认名'"
           @click="panel = 'profile'">
           <span v-if="username">{{ Array.from(username)[0] }}</span>
           <Icon v-else name="user" />
@@ -254,6 +255,14 @@ onUnmounted(() => {
 
     <p v-if="storageWarning" class="storage-warning" role="alert">{{ storageWarning }}</p>
     <p v-else-if="adjusted" class="storage-warning" role="status">商品或限购已有变化，已按当前规则调整清单，请核对。</p>
+    <div v-if="page === 'list' && updateReady && !pwa.dismissed && status !== 'unavailable'" class="update-bar" role="status">
+      <Icon name="download" />新版本已就绪
+      <button @click="pwa.dismissed = true">稍后</button>
+      <button :disabled="status === 'saving'" @click="applyUpdate">立即更新</button>
+    </div>
+    <p v-else-if="pwa.enabled && !pwa.online" role="status" class="offline-note">
+      {{ pwa.offline === 'failed' || pwa.offline === 'unsupported' ? '网络已断开，部分资源可能无法使用' : '离线模式' }}
+    </p>
 
     <ListPage v-if="page === 'list'" v-model:view="view" :plan="plan" :exchange="exchange" :notice="storageWarning ? '' : notice"
       @shop="openShop()" @open="panel = $event" @import="incoming = ''" @select="showOrder" @zoom="zoom" />
@@ -276,7 +285,7 @@ onUnmounted(() => {
     <PurchaseImageSheet v-else-if="panel === 'purchaseImage'" :plan="plan"
       :scope="view" @close="panel = undefined" />
     <EventPicker v-else-if="panel === 'events'" :plans="plans" :active="plan" @choose="switchEvent" @close="panel = undefined" />
-    <ProfileSheet v-else-if="panel === 'profile'" :username="username" :default-name="defaultName" :unavailable="status === 'unavailable'"
+    <ProfileSheet v-else-if="panel === 'profile'" :username="username" :default-name="defaultName" :status="status"
       @rename="emit('rename', $event)" @close="panel = undefined" />
 
     <Sheet v-else-if="panel === 'info'" title="物贩须知" @close="panel = undefined">
@@ -313,3 +322,22 @@ onUnmounted(() => {
     <ImageViewer v-if="preview" v-bind="preview" @close="preview = undefined" />
   </div>
 </template>
+
+<style scoped>
+.update-bar {
+  width: var(--list-width);
+  margin: 8px auto 0;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 6px;
+  border-radius: 14px;
+  background: white;
+  font-size: 14px;
+  font-weight: 600;
+}
+.update-bar .icon, .update-bar button { color: var(--accent); }
+.update-bar button { min-height: 44px; min-width: 44px; }
+.update-bar button:first-of-type { margin-left: auto; color: var(--muted); }
+.offline-note { text-align: center; font-size: 13px; color: var(--muted); padding-top: 5px; }
+</style>
