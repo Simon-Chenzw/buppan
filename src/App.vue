@@ -3,7 +3,7 @@ import { nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vu
 import { concerts } from './events'
 import { eventPath, eventRoute, type EventPage } from './routes'
 import { LIST_HASH } from './share'
-import EventPicker from './components/EventPicker.vue'
+import EventList from './EventList.vue'
 import MerchPage from './MerchPage.vue'
 import ImportSheet from './components/ImportSheet.vue'
 import ProfileSheet from './components/ProfileSheet.vue'
@@ -96,10 +96,8 @@ async function showImported(plan: Plan, guestId: string) {
 
 <template>
   <template v-if="ready">
-    <div v-if="section === 'home'" class="app">
-      <EventPicker v-if="incoming === undefined" :plans="plans" :active="active"
-        @choose="openEvent" @close="openEvent(active)" />
-    </div>
+    <EventList v-if="section === 'home'" :plans="plans" :username="username" :status="status"
+      @choose="openEvent" @profile="profile = true" />
     <MerchPage v-else ref="page" :key="active.concert.id + defaultName" :plan="active" :section="section"
       :status="status" :username="username" :default-name="defaultName" :exchange="exchange"
       @rename="username = $event" @events="backToEvents" @navigate="readRoute" @profile="profile = true" @import="incoming = ''" />
