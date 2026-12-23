@@ -86,7 +86,7 @@ test('PNG export captures only the initial personal order and its original curre
   assert.equal(canvas.height, 0)
 })
 
-test('group images combine quantities past the limit, honor the owner switch and omit private names', async t => {
+test('group images show only the organizer’s name, even when their items are excluded', async t => {
   const { plan, currency, pages } = recordImages(t)
   plan.me.selection.restore({ 4: 1, 5: 1 })
   plan.addPerson('朋友甲', { 4: 2, '15-white-m': 1 }, '原始昵称')
@@ -96,7 +96,7 @@ test('group images combine quantities past the limit, honor the owner switch and
   assert.equal(file.name, `${plan.concert.id}-group-list-1.png`)
   assert.equal(file.type, 'image/png')
   const [all] = pages
-  for (const text of ['代购汇总 · 3 人', '×4', '单价 ' + currency.format(50), currency.format(200), currency.format(800)]) {
+  for (const text of ['香港站代购汇总', '本人昵称', '合计  3 人 · 7 件', '×4', '单价 ' + currency.format(50), currency.format(200), currency.format(800)]) {
     assert.ok(all.includes(text), text)
   }
   assert.equal(all.filter(text => text === '04').length, 1)
@@ -104,11 +104,12 @@ test('group images combine quantities past the limit, honor the owner switch and
   assert.ok(all.some(text => text.includes('白色 · L')))
 
   plan.includeMe.value = false
-  await createListImages(plan, '', undefined, 'group')
+  await createListImages(plan, '新昵称', undefined, 'group')
   const friends = pages[1]
-  assert.ok(friends.includes('代购汇总 · 2 人') && friends.includes('×3') && friends.includes(currency.format(630)))
+  assert.ok(friends.includes('新昵称') && !friends.includes('本人昵称'))
+  assert.ok(friends.includes('合计  2 人 · 5 件') && friends.includes('×3') && friends.includes(currency.format(630)))
   assert.ok(!friends.includes('05'))
-  assert.doesNotMatch(pages.flat().join(' '), /朋友甲|朋友乙|原始昵称|空清单|本人昵称|分配|#list=|https?:\/\//)
+  assert.doesNotMatch(pages.flat().join(' '), /朋友甲|朋友乙|原始昵称|空清单|分配|#list=|https?:\/\//)
 })
 
 test('every page of a group export uses the same snapshot, including when the owner list is empty', async t => {
@@ -116,14 +117,16 @@ test('every page of a group export uses the same snapshot, including when the ow
   const items = Object.fromEntries(plan.concert.products.map(p => [p.variants[0].id, 1]))
   const friend = plan.addPerson('朋友甲', items)
   const { total, count } = plan.summary.value
-  const rendering = createListImages(plan, '', undefined, 'group')
+  const alias = '同好-2345-6789-ABCD'
+  const rendering = createListImages(plan, alias, undefined, 'group')
   plan.removePerson(friend.id)
   const files = await rendering
   assert.equal(files.length, 3)
   assert.equal(pages.flat().filter(text => text === '×1').length, count)
   for (const [index, labels] of pages.entries()) {
     assert.ok(labels.includes(`第 ${index + 1} / 3 页`))
-    assert.ok(labels.includes('代购汇总 · 1 人'))
+    assert.ok(labels.includes(alias) && !labels.includes('朋友甲'))
+    assert.ok(labels.includes(`合计  1 人 · ${count} 件`))
     assert.equal(labels.at(-1), currency.format(total))
   }
 })

@@ -26,14 +26,15 @@ const { count, total, snapshot } = me.selection
 const sender = computed(() => props.username || props.defaultName)
 const handoff = ref(false)
 const { pages, index, current, failed, retry, message, shareable, send } = useImageShare(
-  props.plan, computed(() => grouped || handoff.value ? '' : sender.value), props.scope,
+  props.plan, computed(() => handoff.value ? '' : sender.value), props.scope,
 )
 const layouts = computed(() => listImageLayout(grouped ? summary.value.lines.length : me.selection.lines.value.length))
 const layout = computed(() => layouts.value[index.value])
 const imageDescription = computed(() => {
   const page = layouts.value.length > 1 ? `第 ${index.value + 1} 张，` : ''
   const items = grouped ? summary.value : { count: count.value, total: total.value }
-  return `${props.eventLabel}${grouped ? '代购汇总' : '物贩清单'}，${page}共 ${items.count} 件，合计 ${currency.format(items.total)}`
+  const title = grouped ? `代购汇总，代购人 ${sender.value}` : '物贩清单'
+  return `${props.eventLabel}${title}，${page}共 ${items.count} 件，合计 ${currency.format(items.total)}`
 })
 const field = useTemplateRef('field')
 const notice = ref('')
@@ -111,16 +112,14 @@ async function shareLinkWithBuyer() {
     </template>
     <div class="share-panel" :class="{ grouped }">
       <p v-if="grouped" class="scope">
-        {{ orders.some(order => order.id === me.id) ? '含我的清单' : '仅朋友的清单' }} · 已隐藏所有姓名
+        {{ orders.some(order => order.id === me.id) ? '含我的清单' : '仅朋友的清单' }} · 仅显示你的用户名
       </p>
-      <template v-else>
-        <div class="share-tabs" role="group" aria-label="分享方式">
-          <button :aria-pressed="!handoff" @click="handoff = false"><Icon name="image" />分享图</button>
-          <button class="handoff-link" :aria-pressed="handoff" @click="handoff = true"><Icon name="people" />代购链接</button>
-        </div>
-        <UsernameField autosave :model-value="username" :default-name="defaultName" :unavailable="unavailable"
-          @update:model-value="$emit('rename', $event)" />
-      </template>
+      <div v-else class="share-tabs" role="group" aria-label="分享方式">
+        <button :aria-pressed="!handoff" @click="handoff = false"><Icon name="image" />分享图</button>
+        <button class="handoff-link" :aria-pressed="handoff" @click="handoff = true"><Icon name="people" />代购链接</button>
+      </div>
+      <UsernameField autosave :model-value="username" :default-name="defaultName" :unavailable="unavailable"
+        @update:model-value="$emit('rename', $event)" />
       <template v-if="handoff">
         <p>{{ eventLabel }} · {{ count }} 件 · {{ currency.format(total) }}</p>
         <img v-if="qr" class="share-qr" :src="qr" alt="扫码导入代购清单" />
@@ -187,7 +186,7 @@ async function shareLinkWithBuyer() {
   border-radius: 10px;
   box-shadow: 0 1px 9px #10386f1f;
 }
-.grouped .poster-window { max-height: clamp(168px, 90dvh - 206px, 620px); }
+.grouped .poster-window { max-height: clamp(168px, 90dvh - 280px, 550px); }
 .list-image { display: block; width: 100%; -webkit-touch-callout: default; }
 .image-actions { display: flex; gap: 10px; width: 100%; }
 .image-actions > * { flex: 1; max-width: none; }
