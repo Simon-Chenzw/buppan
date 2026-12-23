@@ -8,10 +8,10 @@ import './style.css'
 const { plans, active, username, defaultName, exchange, status, ready } = usePlanner(concerts)
 const page = useTemplateRef('page')
 
-async function showImported(plan: Plan) {
+async function showImported(plan: Plan, guestId?: string) {
   active.value = plan
   await nextTick()
-  page.value?.openCart()
+  page.value?.showImported(guestId)
 }
 </script>
 

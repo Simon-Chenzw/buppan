@@ -22,10 +22,11 @@ defineEmits<{ choose: [plan: Plan]; close: [] }>()
           <span>{{ item.concert.name }}</span>
           <strong>{{ item.concert.location }}站 {{ item.concert.day }}</strong>
           <span v-if="item.newer.value">需要更新才能读取</span>
-          <span v-else-if="item.summary.value.count" class="amount">
-            {{ item.people.value.length > 1 ? item.people.value.length + ' 人合计' : '已选' }} {{ item.summary.value.count }} 件 · {{ item.currency.format(item.summary.value.total) }}
+          <span v-else-if="item.me.selection.count.value" class="amount">
+            我的清单 {{ item.me.selection.count.value }} 件 · {{ item.currency.format(item.me.selection.total.value) }}
           </span>
           <span v-else>{{ item.concert.venue }}</span>
+          <span v-if="item.friends.value.length">代购 {{ item.friends.value.length }} 份</span>
         </span>
         <span v-if="item === active" class="current"><Icon name="check" /></span>
       </button>

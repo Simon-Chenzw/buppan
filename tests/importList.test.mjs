@@ -1,0 +1,54 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { anonymousName, friendTarget, importChanges } from '../src/importList.ts'
+import { concerts } from '../src/events/index.ts'
+import { useSelection } from '../src/useSelection.ts'
+
+const [hk, kobe] = concerts
+const original = { '4': 1, '5': 1 }
+const edited = { '5': 1, '6': 1 }
+
+function friend(name, quantities, source) {
+  const selection = useSelection(hk.products)
+  assert.ok(selection.restore(quantities))
+  return { id: name + '-id', name, source, selection }
+}
+
+test('anonymous display names are stable across link versions, ordering and reopening', () => {
+  const quantities = { '12-1': 1, '12-4': 2 }
+  const hint = anonymousName(hk.id, quantities)
+  assert.match(hint, /^朋友 [A-Z0-9]{5}$/)
+  assert.equal(anonymousName(hk.id, { '12-4': 2, '12-1': 1 }), hint)
+  assert.notEqual(anonymousName(kobe.id, quantities), hint)
+  assert.notEqual(anonymousName(hk.id, { ...quantities, '12-4': 1 }), hint)
+})
+
+test('anonymous reopens follow an edited alias and never match an unrelated order by quantity alone', () => {
+  const hint = anonymousName(hk.id, original)
+  const renamed = friend('小灯', edited, hint)
+  const manual = friend('立希', original)
+  const named = friend('爱音', original, '爱音')
+  assert.equal(friendTarget([manual, named], hint, original), '')
+  assert.equal(friendTarget([manual, named, renamed], hint, original), renamed.id)
+  assert.equal(friendTarget([renamed], anonymousName(hk.id, edited), edited), '')
+})
+
+test('named resends follow the original name after a local rename without conflating different people', () => {
+  const aliased = friend('小灯', original, '灯')
+  const other = friend('爱音', edited, '爱音')
+  assert.equal(friendTarget([aliased, other], '灯', edited), aliased.id)
+  assert.equal(friendTarget([aliased, other], '爱音', original), other.id)
+  assert.equal(friendTarget([aliased, other], '立希', original), '')
+  const local = friend('灯', edited)
+  assert.equal(friendTarget([aliased, local], '灯', edited), local.id)
+  assert.equal(friendTarget([aliased, local], '灯', { 4: 1 }), null)
+})
+
+test('changes show additions, removals and quantity edits per variant in catalog order', () => {
+  const changes = importChanges(kobe.products,
+    { '4': 1, '5-1': 2, '6-pack': 3 }, { '4': 1, '5-1': 1, '5-2': 2, '6-box': 1 })
+  assert.deepEqual(changes.map(c => [c.variant.id, c.previous, c.count, c.delta]), [
+    ['5-1', 2, 1, -1], ['5-2', 0, 2, 2], ['6-pack', 3, 0, -3], ['6-box', 0, 1, 1],
+  ])
+  assert.deepEqual(importChanges(hk.products, original, original), [])
+})

@@ -27,7 +27,7 @@ const props = defineProps<{
   status: StorageStatus
   exchange: ExchangeSettings
 }>()
-const emit = defineEmits<{ switch: [plan: Plan]; rename: [name: string]; imported: [plan: Plan] }>()
+const emit = defineEmits<{ switch: [plan: Plan]; rename: [name: string]; imported: [plan: Plan, guestId?: string] }>()
 // App keys this page by concert ID, so searches and open sheets belong to this concert only.
 const { concert, current, people, selection, multiple, summary, currency, adjusted } = props.plan
 const merged = ref(false)
@@ -78,12 +78,12 @@ onMounted(() => {
 })
 onUnmounted(() => window.removeEventListener('hashchange', readLink))
 
-function closeImport(plan?: Plan) {
+function closeImport(plan?: Plan, id?: string) {
   if (location.hash.startsWith(LIST_HASH)) {
     history.replaceState(history.state, '', location.pathname + location.search)
   }
   incoming.value = undefined
-  if (plan) emit('imported', plan)
+  if (plan) emit('imported', plan, id)
 }
 
 function openCart(all = false) {
@@ -101,7 +101,12 @@ function closePeople() {
   else panel.value = undefined
 }
 
-defineExpose({ openCart })
+function showImported(id?: string) {
+  props.plan.selectPerson(id ?? props.plan.me.id)
+  openCart()
+}
+
+defineExpose({ showImported })
 
 function member(variant: Variant) {
   return variant.style ? members[variant.style] : undefined
