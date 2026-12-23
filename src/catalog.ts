@@ -41,3 +41,17 @@ export function limitText(product: Product) {
   if (product.limit === undefined) return `每款限购 ${first.limit} 件`
   return `${product.variants.length > 1 ? '合计' : ''}限购 ${product.limit} ${first.unit ?? '件'}`
 }
+
+function normalize(text: string) {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/\s+/g, '').replace('亚克力', '亚加力').replace('t恤', 't-shirt')
+}
+
+export function matchesProduct(product: Product, query: string) {
+  const term = normalize(query).replace(/^#?0*(?=\d)/, '')
+  if (!term) return true
+  if (/^\d+$/.test(term)) return product.id === term
+  const names = [product.name, product.shortName ?? '', product.officialName ?? '', product.category, product.series]
+  return names.some(name => normalize(name).includes(term))
+    || product.variants.some(v => v.id === term || normalize(variantName(v)).includes(term))
+}
