@@ -4,6 +4,23 @@ A mobile-first concert merch planner for fans and friends.
 
 Built with Vue 3, TypeScript and Vite.
 
+## Shows and local lists
+
+Tap the show title to switch between Hong Kong and either day in Kobe.
+Hong Kong includes items 01–25. Both Kobe dates include items 01–18 from
+the first official merchandise sheet.
+
+IndexedDB stores the last selected show and a separate list for each
+performance in the current browser. Preview and production URLs have separate
+storage. Clearing site data removes these lists. If storage is unavailable,
+the app warns you and keeps changes only until the page reloads.
+
+Concert IDs in [the event registry](src/events/index.ts) are permanent list keys.
+Keep variant IDs stable within a concert and increment `catalogVersion` when
+revising its catalog. Lists store quantities by variant ID. The app recomputes
+prices and checks purchase limits when it loads a list. Database and list format
+versions are tracked separately in [storage.ts](src/storage.ts).
+
 ## Development
 
 Use the Node.js version in [.node-version](.node-version).

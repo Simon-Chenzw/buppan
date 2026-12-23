@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, shallowRef } from 'vue'
 import type { Plan, StorageStatus } from './usePlanner'
 import { limitText, matchesProduct, printedNumber, variantName, type Product, type Variant } from './catalog'
+import EventPicker from './components/EventPicker.vue'
 import Icon from './components/Icon.vue'
 import ImageViewer from './components/ImageViewer.vue'
 import ProductCard from './components/ProductCard.vue'
@@ -9,7 +10,8 @@ import ProductImage from './components/ProductImage.vue'
 import QuantityStepper from './components/QuantityStepper.vue'
 import Sheet from './components/Sheet.vue'
 
-const props = defineProps<{ plan: Plan; status: StorageStatus }>()
+const props = defineProps<{ plan: Plan; plans: Plan[]; status: StorageStatus }>()
+const emit = defineEmits<{ switch: [plan: Plan] }>()
 // App keys this page by concert ID, so searches and open sheets belong to this concert only.
 const { concert, selection, currency, adjusted } = props.plan
 const { products, members } = concert
@@ -21,7 +23,7 @@ const searchOpen = ref(false)
 const searchInput = ref<HTMLInputElement>()
 const query = ref('')
 const layout = ref<'grid' | 'list'>('grid')
-const panel = shallowRef<'info' | 'cart' | 'clear' | Product>()
+const panel = shallowRef<'info' | 'cart' | 'events' | 'clear' | Product>()
 const preview = shallowRef<{ product: Product; variant?: Variant }>()
 const { quantity, productCount, canAdd, change, lines, count, total } = selection
 const eventLabel = [concert.location + '站', concert.day].filter(Boolean).join(' ')
@@ -30,6 +32,11 @@ const storageWarning = computed(() => {
   if (props.status === 'newer') return '此场清单版本不兼容。请更新页面，当前更改不会覆盖原清单。'
   return ''
 })
+
+function switchEvent(next: Plan) {
+  panel.value = undefined
+  emit('switch', next)
+}
 
 function member(variant: Variant) {
   return variant.style ? members[variant.style] : undefined
@@ -75,7 +82,12 @@ const subtotal = computed(() => {
         </button>
       </div>
       <div class="details wrap">
-        <h2>{{ eventLabel }}物贩</h2>
+        <h2>
+          <button class="event-button" :aria-label="'切换演出，当前为' + eventLabel" aria-haspopup="dialog"
+            @click="panel = 'events'">
+            {{ concert.location }}站物贩 <small v-if="concert.day">{{ concert.day }}</small><Icon name="down" />
+          </button>
+        </h2>
         <span v-if="!concert.day" class="stripes" aria-hidden="true"></span>
         <span class="venue">{{ concert.venue }}</span>
         <time :datetime="concert.date">{{ concert.date.replaceAll('-', '.') }}</time>
@@ -136,7 +148,9 @@ const subtotal = computed(() => {
       <span class="primary"><Icon name="list" />查看清单</span>
     </button>
 
-    <Sheet v-if="panel === 'info'" title="物贩须知" @close="panel = undefined">
+    <EventPicker v-if="panel === 'events'" :plans="plans" :active="plan" @choose="switchEvent" @close="panel = undefined" />
+
+    <Sheet v-else-if="panel === 'info'" title="物贩须知" @close="panel = undefined">
       <div class="instructions">
         <h3>{{ concert.name }} · {{ eventLabel }}</h3>
         <p>{{ concert.subtitle }}</p>
