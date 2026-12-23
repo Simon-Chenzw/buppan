@@ -3,6 +3,7 @@ import { computed, nextTick, ref, shallowRef } from 'vue'
 import type { Plan, StorageStatus } from './usePlanner'
 import { limitText, matchesProduct, printedNumber, variantName, type Product, type Variant } from './catalog'
 import EventPicker from './components/EventPicker.vue'
+import ProfileSheet from './components/ProfileSheet.vue'
 import Icon from './components/Icon.vue'
 import ImageViewer from './components/ImageViewer.vue'
 import ProductCard from './components/ProductCard.vue'
@@ -10,8 +11,8 @@ import ProductImage from './components/ProductImage.vue'
 import QuantityStepper from './components/QuantityStepper.vue'
 import Sheet from './components/Sheet.vue'
 
-const props = defineProps<{ plan: Plan; plans: Plan[]; status: StorageStatus }>()
-const emit = defineEmits<{ switch: [plan: Plan] }>()
+const props = defineProps<{ plan: Plan; plans: Plan[]; username: string; status: StorageStatus }>()
+const emit = defineEmits<{ switch: [plan: Plan]; rename: [name: string] }>()
 // App keys this page by concert ID, so searches and open sheets belong to this concert only.
 const { concert, selection, currency, adjusted } = props.plan
 const { products, members } = concert
@@ -23,7 +24,7 @@ const searchOpen = ref(false)
 const searchInput = ref<HTMLInputElement>()
 const query = ref('')
 const layout = ref<'grid' | 'list'>('grid')
-const panel = shallowRef<'info' | 'cart' | 'events' | 'clear' | Product>()
+const panel = shallowRef<'info' | 'cart' | 'profile' | 'events' | 'clear' | Product>()
 const preview = shallowRef<{ product: Product; variant?: Variant }>()
 const { quantity, productCount, canAdd, change, lines, count, total } = selection
 const eventLabel = [concert.location + '站', concert.day].filter(Boolean).join(' ')
@@ -76,6 +77,11 @@ const subtotal = computed(() => {
       <img class="artwork" :src="concert.artwork" alt="" fetchpriority="high" />
       <div class="topbar wrap">
         <h1 class="branding"><strong>{{ artist }}</strong> {{ show.join(' ') }}</h1>
+        <button class="profile-button" :aria-label="username ? '修改用户名，当前为' + username : '设置用户名'"
+          @click="panel = 'profile'">
+          <span v-if="username">{{ Array.from(username)[0] }}</span>
+          <Icon v-else name="user" />
+        </button>
         <button class="info-button" aria-label="物贩须知" @click="panel = 'info'"><Icon name="info" />须知</button>
         <button class="cart-button" :aria-label="'我的清单，已选 ' + count + ' 件'" @click="panel = 'cart'">
           <Icon name="bag" /><span v-if="count">{{ count }}</span>
@@ -149,6 +155,8 @@ const subtotal = computed(() => {
     </button>
 
     <EventPicker v-if="panel === 'events'" :plans="plans" :active="plan" @choose="switchEvent" @close="panel = undefined" />
+    <ProfileSheet v-else-if="panel === 'profile'" :username="username" :unavailable="status === 'unavailable'"
+      @rename="emit('rename', $event)" @close="panel = undefined" />
 
     <Sheet v-else-if="panel === 'info'" title="物贩须知" @close="panel = undefined">
       <div class="instructions">
@@ -174,7 +182,7 @@ const subtotal = computed(() => {
       </template>
     </Sheet>
 
-    <Sheet v-else-if="panel === 'cart'" title="我的清单" cart @close="panel = undefined">
+    <Sheet v-else-if="panel === 'cart'" :title="username ? username + '的清单' : '我的清单'" cart @close="panel = undefined">
       <div class="cart-heading">
         <strong>{{ eventLabel }} · {{ concert.date.replaceAll('-', '.') }}</strong>
         <button v-if="lines.length" @click="panel = 'clear'">清空</button>
