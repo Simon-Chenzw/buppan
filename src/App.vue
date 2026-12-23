@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, shallowRef } from 'vue'
+import { computed, nextTick, ref, shallowRef } from 'vue'
 import concert from './events/mygo-9th-hk/event.json'
-import { limitText, variantName, type Product, type Variant } from './catalog'
+import { limitText, matchesProduct, variantName, type Product, type Variant } from './catalog'
 import { useSelection } from './useSelection'
 import Icon from './components/Icon.vue'
 import ImageViewer from './components/ImageViewer.vue'
@@ -14,6 +14,13 @@ import './style.css'
 const products: Product[] = concert.products
 const [artist, ...show] = concert.name.split(' ')
 const members: Record<string, { name: string; color: string }> = concert.members
+const categories = ['全部分类', ...new Set(products.map(p => p.category))]
+const section = shallowRef<typeof concert.sections[number]>()
+const category = ref(categories[0])
+const searchOpen = ref(false)
+const searchInput = ref<HTMLInputElement>()
+const query = ref('')
+const layout = ref<'grid' | 'list'>('grid')
 const panel = shallowRef<'info' | Product>()
 const preview = shallowRef<{ product: Product; variant?: Variant }>()
 const { quantity, productCount, canAdd, change } = useSelection(products)
@@ -24,6 +31,25 @@ const currencySymbol = currency.formatToParts(0).find(part => part.type === 'cur
 
 function member(variant: Variant) {
   return variant.style ? members[variant.style] : undefined
+}
+
+const filtered = computed(() => products.filter(product =>
+  (!section.value || section.value.series.includes(product.series))
+  && (category.value === categories[0] || product.category === category.value)
+  && (matchesProduct(product, query.value)
+    || product.variants.some(v => member(v)?.name.includes(query.value.trim()))),
+))
+
+function clearSearch() {
+  category.value = categories[0]
+  query.value = ''
+}
+
+async function toggleSearch() {
+  searchOpen.value = !searchOpen.value
+  if (!searchOpen.value) return clearSearch()
+  await nextTick()
+  searchInput.value?.focus()
 }
 
 const subtotal = computed(() => {
@@ -51,10 +77,45 @@ const subtotal = computed(() => {
     </header>
 
     <main>
-      <section class="wrap products grid" aria-label="物贩商品">
-        <ProductCard v-for="product in products" :key="product.id" :product="product" :symbol="currencySymbol"
+      <div class="toolbar">
+        <div class="tabs wrap">
+          <nav aria-label="物贩系列">
+            <button :aria-pressed="!section" @click="section = undefined">全部 <small>{{ products.length }}</small></button>
+            <button v-for="item in concert.sections" :key="item.name" :aria-pressed="section === item"
+              @click="section = item">{{ item.name }}</button>
+          </nav>
+          <button class="search-toggle" :aria-expanded="searchOpen" aria-controls="filters"
+            :aria-label="searchOpen ? '关闭搜索和筛选' : '搜索和筛选'" @click="toggleSearch">
+            <Icon :name="searchOpen ? 'close' : 'search'" />
+          </button>
+        </div>
+        <div v-show="searchOpen" id="filters" class="wrap" @keydown.esc="toggleSearch">
+          <div class="tools">
+            <label class="search">
+              <Icon name="search" />
+              <input ref="searchInput" v-model="query" type="search" placeholder="搜索商品、角色或编号" aria-label="搜索商品、角色或编号" />
+            </label>
+            <div class="layouts">
+              <button aria-label="网格视图" :aria-pressed="layout === 'grid'" @click="layout = 'grid'"><Icon name="grid" /></button>
+              <button aria-label="列表视图" :aria-pressed="layout === 'list'" @click="layout = 'list'"><Icon name="list" /></button>
+            </div>
+          </div>
+          <nav class="categories" aria-label="商品分类">
+            <button v-for="item in categories" :key="item" :aria-pressed="category === item"
+              @click="category = item">{{ item }}</button>
+          </nav>
+        </div>
+      </div>
+
+      <section v-if="filtered.length" class="wrap products" :class="layout" aria-label="物贩商品">
+        <ProductCard v-for="product in filtered" :key="product.id" :product="product" :symbol="currencySymbol"
           :count="productCount(product)" @open="panel = product" @add="change(product, product.variants[0], 1)" />
       </section>
+      <div v-else class="empty">
+        <Icon name="search" />
+        <h2>没有匹配的商品</h2>
+        <button @click="section = undefined; clearSearch()">查看全部商品</button>
+      </div>
       <footer class="copyright">
         <a :href="concert.lineupUrl" target="_blank" rel="noopener">官方物贩图 <Icon name="external" /></a>
         <span>商品图与演出主视觉 ©BanG Dream! Project</span>

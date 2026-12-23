@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import test from 'node:test'
 import event from '../src/events/mygo-9th-hk/event.json' with { type: 'json' }
+import { matchesProduct } from '../src/catalog.ts'
 
 const { products } = event
 
@@ -86,4 +87,16 @@ test('prices, options and purchase limits match the Hong Kong posters', () => {
       if (number === 25) assert.equal(variants[0].unit, '枚', label)
     }
   }
+})
+
+test('search accepts the official label, common spellings and the printed number', () => {
+  const ids = query => products.filter(product => matchesProduct(product, query)).map(p => p.id)
+  assert.deepEqual(ids('亞加力立牌'), ['2', '16', '19'])
+  assert.deepEqual(ids('亚克力立牌'), ids('亞加力立牌'))
+  assert.deepEqual(ids('邮票磁贴'), ['3'])
+  assert.deepEqual(ids('马口铁圆形徽章'), ['1'])
+  assert.deepEqual(ids(' #02 '), ['2'])
+  assert.deepEqual(ids('2-3'), ['2'])
+  assert.deepEqual(ids('T恤'), ['15'])
+  assert.equal(ids('Rana').length, 8)
 })
