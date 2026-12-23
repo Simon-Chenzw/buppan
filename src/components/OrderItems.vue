@@ -7,15 +7,15 @@ import type { Plan } from '../usePlanner'
 import ProductImage from './ProductImage.vue'
 import QuantityStepper from './QuantityStepper.vue'
 
-const props = defineProps<{ plan: Plan; person: Person }>()
+const props = defineProps<{ plan: Plan; person: Person; hideGift?: boolean }>()
 const emit = defineEmits<{ zoom: [product: Product, variant: Variant] }>()
 const { concert, currency } = props.plan
 const selection = computed(() => props.person.selection)
 </script>
 
 <template>
-  <GiftProgress v-if="selection.count.value" :plan="plan" :total="selection.total.value" />
-  <slot v-else name="empty" />
+  <GiftProgress v-if="!hideGift && selection.count.value" :plan="plan" :total="selection.total.value" />
+  <slot v-if="!selection.count.value" name="empty" />
   <div v-for="line in selection.lines.value" :key="line.variant.id" class="line">
     <button class="thumb" :aria-label="'放大 ' + line.product.name + variantName(line.variant)"
       @click="emit('zoom', line.product, line.variant)">

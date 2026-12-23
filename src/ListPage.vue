@@ -3,6 +3,7 @@ import { computed, useTemplateRef } from 'vue'
 import type { Product, Variant } from './catalog'
 import type { Exchange } from './useExchange'
 import type { Plan } from './usePlanner'
+import GiftProgress from './components/GiftProgress.vue'
 import Icon from './components/Icon.vue'
 import OrderItems from './components/OrderItems.vue'
 import OrderRoster from './components/OrderRoster.vue'
@@ -65,45 +66,49 @@ const samples = computed(() => ['徽章', '立牌', '收藏'].map((category, ind
 
     <div id="list-content" role="tabpanel" :aria-labelledby="grouped ? 'group-tab' : 'mine-tab'">
       <div v-if="grouped || count" class="list-heading">
+        <GiftProgress v-if="count" :plan="plan" :total="total" :purchasing="grouped" compact />
         <template v-if="grouped">
-          <strong>朋友的清单 <small>{{ friends.length }} 份</small></strong>
+          <h2>收单明细 <small>{{ friends.length }} 位朋友</small></h2>
           <button class="add-person" @click="emit('open', 'add')"><Icon name="plus" />手动添加</button>
         </template>
         <template v-else>
-          <strong>已选商品 <small>{{ me.selection.lines.value.length }} 款</small></strong>
-          <button class="clear-button" @click="emit('open', 'clear')">清空</button>
+          <h2>已选商品 <small>{{ me.selection.lines.value.length }} 款</small></h2>
+          <button class="clear-button" @click="emit('open', 'clear')"><Icon name="trash" />清空</button>
         </template>
-        <button v-if="count" class="purchase-image-button" aria-haspopup="dialog" @click="emit('open', 'purchaseImage')">
-          <Icon name="image" />采购图
-        </button>
-        <button v-if="!grouped" class="share-button" aria-label="分享我的清单" @click="emit('open', 'share')">
-          <Icon name="share" />分享
-        </button>
       </div>
       <OrderRoster v-if="grouped" :plan="plan" @select="emit('select', $event)" @own="switchTo('mine')" />
-      <OrderItems v-else :plan="plan" :person="me" @zoom="(product, variant) => emit('zoom', product, variant)">
-        <template #empty>
-          <div class="empty-list">
-            <button class="samples" aria-label="浏览本场商品" @click="emit('shop')">
-              <img v-for="src in samples" :key="src" :src="src" alt="" />
-            </button>
-            <h3>还没有选购商品</h3>
-            <p>本场共 {{ concert.products.length }} 款商品，选好后会自动加入清单</p>
-          </div>
-        </template>
-      </OrderItems>
-      <p v-if="notice && (count || grouped)" class="notice" role="status">{{ notice }}</p>
+      <div v-else-if="count" class="product-list">
+        <OrderItems :plan="plan" :person="me" hide-gift @zoom="(product, variant) => emit('zoom', product, variant)" />
+      </div>
+      <div v-else class="empty-list">
+        <button class="samples" aria-label="浏览本场商品" @click="emit('shop')">
+          <img v-for="src in samples" :key="src" :src="src" alt="" />
+        </button>
+        <h3>还没有选购商品</h3>
+        <p>本场共 {{ concert.products.length }} 款商品，选好后会自动加入清单</p>
+      </div>
+      <p v-if="notice && (count || grouped)" class="notice" role="status"><Icon name="check" />{{ notice }}</p>
     </div>
 
-    <footer class="list-footer">
+    <footer class="list-footer" :class="{ populated: count }">
       <OrderTotal :plan="plan" :exchange="exchange" :people="grouped ? orders.length : undefined"
-        :count="count" :total="total">
-        <button v-if="!grouped" class="primary shop-button" @click="emit('shop')">
-          <Icon name="bag" />{{ count ? '继续选购' : '去商城选购' }}
-        </button>
-        <button v-else class="primary group-import" @click="emit('import')">
-          <Icon name="plus" />导入朋友清单
-        </button>
+        :count="count" :total="total" :stacked="!!count">
+        <div class="list-actions">
+          <template v-if="count">
+            <button class="purchase-image-button" aria-haspopup="dialog" @click="emit('open', 'purchaseImage')">
+              <Icon name="receipt" />采购图
+            </button>
+            <button class="share-button" aria-haspopup="dialog" @click="emit('open', 'share')">
+              <Icon name="share" />分享图
+            </button>
+          </template>
+          <button v-if="!grouped" class="primary shop-button" @click="emit('shop')">
+            <Icon name="bag" />{{ count ? '继续选购' : '去商城选购' }}
+          </button>
+          <button v-else class="primary group-import" @click="emit('import')">
+            <Icon name="plus" />{{ count ? '导入清单' : '导入朋友清单' }}
+          </button>
+        </div>
       </OrderTotal>
     </footer>
   </main>
@@ -121,7 +126,7 @@ const samples = computed(() => ['徽章', '立牌', '收藏'].map((category, ind
   top: env(safe-area-inset-top);
   z-index: 2;
   background: var(--page);
-  padding-top: 12px;
+  padding-block: 10px 4px;
 }
 .list-tabs {
   position: relative;
@@ -150,13 +155,40 @@ const samples = computed(() => ['徽章', '立牌', '收藏'].map((category, ind
   .list-tabs::before, .list-tabs button { transition: none; }
 }
 #list-content { flex: 1; display: flex; flex-direction: column; padding-bottom: 12px; }
-.list-heading { display: flex; align-items: center; gap: 8px; min-height: 50px; }
-.list-heading strong { margin-right: auto; }
-.list-heading small { font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 4px; }
+.list-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.list-heading > .gift { width: 100%; margin-top: 6px; padding: 10px 13px; border-radius: 14px; }
+.list-heading h2 { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.list-heading small { font-size: 13px; color: var(--muted); font-weight: 500; }
 .list-heading button { min-height: 44px; min-width: 44px; font-size: 14px; color: var(--accent); gap: 4px; }
 .list-heading .clear-button { color: var(--muted); }
 .list-heading .icon { width: 17px; }
-.list-heading + :deep(.line) { margin-top: 0; }
+.product-list { background: white; border-radius: 16px; padding-inline: var(--gutter); }
+.product-list :deep(.line) { margin: 0; border-radius: 0; padding: 10px 0; gap: 12px; }
+.product-list :deep(.line + .line) { border-top: 1px solid var(--line); }
+.product-list :deep(.thumb) { height: clamp(76px, 22vw, 94px); }
+.product-list :deep(.line-info p) { margin: 2px 0; }
+.product-list :deep(.stepper button) { border-radius: 50%; background: var(--tint); box-shadow: none; }
+.product-list :deep(.stepper button:last-child:enabled) { background: var(--accent); }
+.product-list :deep(.stepper button:disabled) { background: #f1f4f9; }
+.notice .icon { width: 15px; height: 15px; margin-right: 5px; vertical-align: -2px; }
+.populated { padding-top: 0; }
+.list-actions { width: 44%; max-width: 210px; }
+.populated .list-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr;
+  width: 100%;
+  max-width: none;
+  gap: 8px;
+}
+.list-actions button { border-radius: 13px; gap: 5px; font-size: 15px; min-height: 46px; }
+.list-actions button:not(.primary) { color: var(--accent-dark); background: var(--tint); }
+.list-actions .primary { width: 100%; max-width: none; }
+.list-actions .icon { width: 19px; }
+@media (max-width: 360px) {
+  .list-actions button { gap: 3px; font-size: 14px; }
+  .list-actions .icon { width: 16px; }
+  .product-list :deep(.line) { gap: 8px; }
+}
 .empty-list { margin: auto; padding-block: 32px; text-align: center; color: var(--muted); }
 .empty-list h3 { color: #13294c; font-size: 19px; margin-block: 22px 6px; }
 .empty-list p { font-size: 14px; }
@@ -182,6 +214,14 @@ const samples = computed(() => ['徽章', '立牌', '收藏'].map((category, ind
 }
 @media (min-width: 521px) and (max-height: 520px) {
   .list-nav { padding-top: 6px; }
+  .list-heading { margin-bottom: 4px; }
+  .list-heading > .gift { order: 1; width: 54%; margin-top: 0; padding: 7px 10px; }
+  .product-list :deep(.line) { padding: 6px 0; }
+  .product-list :deep(.thumb) { width: 64px; height: 64px; }
+  .product-list :deep(.line-info) { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; }
+  .product-list :deep(.line-controls) { grid-area: 1 / 2 / 3 / 3; }
+  .populated .list-actions { width: 62%; }
+  .populated { padding-top: 4px; }
   .empty-list { display: grid; grid-template-columns: auto auto; column-gap: 4vw; text-align: left; padding-block: 0; }
   .samples { grid-row: 1 / 3; padding-block: 8px; }
   .samples img { width: min(10vw, 16dvh, 74px); padding: 4px; }

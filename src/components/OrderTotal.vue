@@ -10,6 +10,7 @@ const props = defineProps<{
   count: number
   total: number
   people?: number
+  stacked?: boolean
 }>()
 const { currency } = props.plan
 const { convert, editing, manual, failed, loading, quote } = props.exchange
@@ -18,7 +19,7 @@ const cached = computed(() => !manual.value && (failed.value || loading.value) &
 </script>
 
 <template>
-  <div class="checkout checkout-total">
+  <div class="checkout checkout-total" :class="{ stacked }">
     <button class="exchange-toggle total" aria-haspopup="dialog" @click="editing = true">
       <strong>{{ currency.format(total) }} <Icon name="exchange" /></strong>
       <span class="breakdown">
@@ -51,4 +52,13 @@ const cached = computed(() => !manual.value && (failed.value || loading.value) &
 .breakdown { max-width: 100%; }
 .estimate { color: #354f73; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .screen-reader { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 520px), (min-height: 521px) {
+  .stacked { flex-direction: column; align-items: stretch; gap: 3px; }
+  .stacked .exchange-toggle { flex: none; flex-direction: row; align-items: center; gap: 8px; min-height: 42px; }
+  .stacked .breakdown { flex: 1; min-width: 0; font-size: 13px; }
+  .stacked .breakdown > :first-child { order: 1; margin-left: auto; }
+}
+@media (max-width: 360px) {
+  .stacked .breakdown { font-size: 12px; gap: 4px; }
+}
 </style>
