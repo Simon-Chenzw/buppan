@@ -55,12 +55,9 @@ function toggle(id: string) {
 <template>
   <Sheet :title="title" cart @close="emit('close')">
     <template #actions>
-      <template v-if="mode === 'cart'">
-        <button class="import-button" aria-label="导入清单" @click="emit('import')">导入</button>
-        <button v-if="count" class="sheet-action share-button" aria-label="分享我的清单" @click="emit('open', 'share')">
-          <Icon name="share" />分享
-        </button>
-      </template>
+      <button v-if="mode === 'cart' && count" class="sheet-action share-button" aria-label="分享我的清单" @click="emit('open', 'share')">
+        <Icon name="share" />分享
+      </button>
       <button v-else-if="group" class="sheet-action" @click="emit('open', 'cart')">我的清单</button>
       <button v-else-if="mode === 'guest'" class="edit-person sheet-action" @click="emit('open', 'manage')">
         <Icon name="edit" />管理

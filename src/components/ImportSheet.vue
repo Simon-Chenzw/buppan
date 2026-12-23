@@ -11,11 +11,11 @@ import Icon from './Icon.vue'
 import ProductImage from './ProductImage.vue'
 import Sheet from './Sheet.vue'
 
-const props = defineProps<{ plans: Plan[]; input: string; unavailable: boolean; forGuest?: boolean }>()
-const emit = defineEmits<{ close: []; imported: [plan: Plan, guestId?: string] }>()
+const props = defineProps<{ plans: Plan[]; input: string; unavailable: boolean }>()
+const emit = defineEmits<{ close: []; imported: [plan: Plan, guestId: string] }>()
 const text = ref(props.input)
 const error = ref('')
-const step = ref<'paste' | 'preview' | 'guest' | 'mine' | 'update'>('paste')
+const step = ref<'paste' | 'guest' | 'update'>('paste')
 const targetId = ref<string | null>('')
 const guestName = ref('')
 const fallbackName = ref('')
@@ -41,7 +41,7 @@ function parse() {
     targetId.value = friendTarget(plan.friends.value, source, quantities)
     error.value = ''
     preview.value = { plan, name, source, selection }
-    step.value = props.forGuest ? 'guest' : 'preview'
+    step.value = 'guest'
   } catch (e) {
     error.value = e instanceof Error ? e.message : '无法读取清单，请检查链接。'
   }
@@ -52,46 +52,28 @@ const concert = computed(() => preview.value?.plan.concert)
 const gift = computed(() => giftProgress(preview.value?.selection.total.value ?? 0, concert.value?.gift))
 const friends = computed(() => preview.value?.plan.friends.value ?? [])
 const friend = computed(() => friends.value.find(p => p.id === targetId.value))
-const target = computed(() => step.value === 'mine' ? preview.value?.plan.me : friend.value)
 const nameError = computed(() => targetId.value === '' ? preview.value?.plan.nameError(proposedName.value) : '')
 const blocked = computed(() => preview.value?.plan.newer.value)
 const duplicate = computed(() => !!preview.value && !!friend.value && sameList(
   friend.value.selection.snapshot.value, preview.value.selection.snapshot.value,
 ))
-const confirming = computed(() => step.value === 'mine' || step.value === 'update')
+const confirming = computed(() => step.value === 'update')
 const changes = computed(() => {
-  if (!confirming.value || !preview.value || !target.value) return []
+  if (!confirming.value || !preview.value || !friend.value) return []
   return importChanges(preview.value.plan.concert.products,
-    target.value.selection.snapshot.value, preview.value.selection.snapshot.value)
+    friend.value.selection.snapshot.value, preview.value.selection.snapshot.value)
 })
 const title = computed(() => ({
-  paste: props.forGuest ? '导入朋友的清单' : '导入清单',
-  preview: '清单预览',
-  guest: '帮 TA 代购',
-  mine: '替换我的清单？',
+  paste: '导入朋友清单',
+  guest: '帮朋友代购',
   update: '更新代购清单？',
 })[step.value])
 
 function back() {
   error.value = ''
   if (step.value === 'update') step.value = 'guest'
-  else if (step.value === 'mine' || (step.value === 'guest' && !props.forGuest)) step.value = 'preview'
-  else if (step.value !== 'paste' && !props.input) step.value = 'paste'
+  else if (step.value === 'guest' && !props.input) step.value = 'paste'
   else emit('close')
-}
-
-function saveMine() {
-  if (!preview.value || blocked.value) return
-  const { plan, selection } = preview.value
-  const mine = plan.me.selection
-  if (!sameList(mine.snapshot.value, selection.snapshot.value)) {
-    if (mine.count.value && step.value !== 'mine') {
-      step.value = 'mine'
-      return
-    }
-    mine.restore(selection.snapshot.value)
-  }
-  emit('imported', plan)
 }
 
 function saveGuest() {
@@ -130,7 +112,7 @@ function saveGuest() {
         <strong>{{ preview.plan.currency.format(preview.selection.total.value) }}</strong>
       </div>
       <p v-if="gift?.earned" class="bonus"><Icon name="gift" />{{ gift.name }} × {{ gift.earned }}</p>
-      <p v-if="blocked" class="message warning">本场清单需要更新版本才能读取，暂时只能预览。</p>
+      <p v-if="blocked" class="message warning">请先更新应用，再导入本场代购清单。</p>
       <p v-else-if="unavailable" class="message warning">本地存储不可用，导入结果仅在当前页面保留。</p>
 
       <template v-if="step === 'guest'">
@@ -157,10 +139,9 @@ function saveGuest() {
       </template>
       <p v-if="error" role="alert">{{ error }}</p>
 
-      <p v-if="confirming && target" class="message warning" role="alert">
-        <b v-if="step === 'mine'">我的清单</b>
-        <b v-else>「<bdi>{{ target.name }}</bdi>」的代购清单</b>
-        原有 {{ target.selection.count.value }} 件，合计 {{ preview.plan.currency.format(target.selection.total.value) }}。
+      <p v-if="confirming && friend" class="message warning" role="alert">
+        <b>「<bdi>{{ friend.name }}</bdi>」的代购清单</b>
+        原有 {{ friend.selection.count.value }} 件，合计 {{ preview.plan.currency.format(friend.selection.total.value) }}。
         新清单会覆盖本地修改，数量不会叠加。
       </p>
       <div v-for="line in confirming ? changes : preview.selection.lines.value" :key="line.variant.id"
@@ -178,27 +159,19 @@ function saveGuest() {
       </div>
     </div>
     <form v-else id="paste-list" @submit.prevent="parse">
-      <label for="list-link">粘贴清单链接或分享码</label>
+      <label for="list-link">粘贴朋友发来的清单链接或分享码</label>
       <textarea id="list-link" v-model="text" placeholder="https://…/#list=…" rows="3"
         autocapitalize="off" autocomplete="off" spellcheck="false" @input="error = ''" />
       <p v-if="error" role="alert">{{ error }}</p>
-      <p v-else>预览并确认后才会修改本地清单。</p>
+      <p v-else>核对商品并确认后，才会保存到代购清单。</p>
     </form>
     <template #footer>
-      <template v-if="step === 'preview'">
-        <button class="primary save-mine" :disabled="blocked" @click="saveMine">存到我的清单</button>
-        <button class="save-guest" :disabled="blocked" @click="step = 'guest'">帮 TA 代购</button>
-      </template>
-      <template v-else>
-        <button class="cancel" @click="back">{{ step === 'paste' ? '取消' : '返回' }}</button>
-        <button v-if="step === 'paste'" class="primary" type="submit" form="paste-list" :disabled="!text.trim()">预览清单</button>
-        <button v-else-if="confirming" class="primary danger" :disabled="blocked" @click="step === 'mine' ? saveMine() : saveGuest()">
-          {{ step === 'mine' ? '确认替换' : '确认更新' }}
-        </button>
-        <button v-else class="primary" :disabled="blocked || !!nameError || targetId === null" @click="saveGuest">
-          {{ duplicate ? '查看清单' : friend ? '核对更新' : '确认代购' }}
-        </button>
-      </template>
+      <button class="cancel" @click="back">{{ confirming || (step === 'guest' && !input) ? '返回' : '取消' }}</button>
+      <button v-if="step === 'paste'" class="primary" type="submit" form="paste-list" :disabled="!text.trim()">核对清单</button>
+      <button v-else-if="confirming" class="primary danger" :disabled="blocked" @click="saveGuest">确认更新</button>
+      <button v-else class="primary" :disabled="blocked || !!nameError || targetId === null" @click="saveGuest">
+        {{ duplicate ? '查看清单' : friend ? '核对更新' : '确认代购' }}
+      </button>
     </template>
   </Sheet>
 </template>
@@ -219,7 +192,6 @@ h3 { font-size: 16px; }
 .message { padding: 10px; margin: 8px 0; border-radius: 10px; background: var(--page); font-size: 14px; overflow-wrap: anywhere; }
 .warning { color: #82450b; background: #fff3d7; }
 .save-as-new { min-height: 44px; margin: -7px 0; color: var(--accent); }
-.save-guest { flex: 1; min-height: 50px; border-radius: 14px; background: var(--tint); color: var(--accent); }
 .import-line { border-top: 1px solid var(--line); font-size: 14px; padding: 9px 0; gap: 10px; }
 .import-line img { flex: none; width: 54px; height: 50px; }
 .import-line span { flex: none; text-align: right; margin-left: auto; color: var(--muted); }

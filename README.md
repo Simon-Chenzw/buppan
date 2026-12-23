@@ -73,14 +73,13 @@ anyone's identity.
 
 Choose **代购链接** in the same sheet to copy a link or save a QR code.
 Anyone with the link can read this snapshot. Later edits do not change it.
-
-Open the link, scan the code with a phone camera or paste the link or token
-under **导入**. You can just view the items, tap **存到我的清单** to save a
-personal copy, or choose **帮 TA 代购** and give the friend a local name.
-Older anonymous links get a suggested name based on the show and contents.
-An identical list opens without adding quantities. When a name matches, you
-can save a separate friend or review the changes before replacing a list.
-Replacing a nonempty personal list also requires confirmation.
+The buyer opens the link, scans the code or pastes the link or token under
+**代购 → 导入朋友清单**. All three paths open the same order confirmation.
+The buyer can set a local name and confirm the order. Their personal list
+stays intact. Older anonymous links get a suggested name based on the show
+and contents. An identical order opens without adding quantities. When a
+name matches, the buyer can add a separate friend or review the changes
+before replacing an order.
 
 The browser generates the QR code locally. The `#list=` URL fragment contains
 the format version, short concert ID, catalog revision, optional UTF-8 name
