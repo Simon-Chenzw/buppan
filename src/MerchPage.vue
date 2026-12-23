@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef } from 'vue'
 import type { Plan, StorageStatus } from './usePlanner'
+import { giftProgress, type ExchangeSettings } from './checkout'
+import { useExchange } from './useExchange'
 import { limitText, matchesProduct, printedNumber, variantName, type Product, type Variant } from './catalog'
 import EventPicker from './components/EventPicker.vue'
+import ExchangeSheet from './components/ExchangeSheet.vue'
 import ProfileSheet from './components/ProfileSheet.vue'
 import Icon from './components/Icon.vue'
 import ImageViewer from './components/ImageViewer.vue'
@@ -11,7 +14,13 @@ import ProductImage from './components/ProductImage.vue'
 import QuantityStepper from './components/QuantityStepper.vue'
 import Sheet from './components/Sheet.vue'
 
-const props = defineProps<{ plan: Plan; plans: Plan[]; username: string; status: StorageStatus }>()
+const props = defineProps<{
+  plan: Plan
+  plans: Plan[]
+  username: string
+  status: StorageStatus
+  exchange: ExchangeSettings
+}>()
 const emit = defineEmits<{ switch: [plan: Plan]; rename: [name: string] }>()
 // App keys this page by concert ID, so searches and open sheets belong to this concert only.
 const { concert, selection, currency, adjusted } = props.plan
@@ -27,6 +36,9 @@ const layout = ref<'grid' | 'list'>('grid')
 const panel = shallowRef<'info' | 'cart' | 'profile' | 'events' | 'clear' | Product>()
 const preview = shallowRef<{ product: Product; variant?: Variant }>()
 const { quantity, productCount, canAdd, change, lines, count, total } = selection
+const gift = computed(() => giftProgress(total.value, concert.gift))
+const exchange = useExchange(concert.currency, props.exchange, total)
+const { converted, editing, manual, failed, loading, quote } = exchange
 const eventLabel = [concert.location + '站', concert.day].filter(Boolean).join(' ')
 const storageWarning = computed(() => {
   if (props.status === 'unavailable') return '本地存储不可用，当前更改仅在此页面保留。'
@@ -150,7 +162,13 @@ const subtotal = computed(() => {
 
     <button v-if="count" class="summary" :aria-label="'查看清单，已选 ' + count + ' 件，合计 ' + currency.format(total)" @click="panel = 'cart'">
       <span class="bag"><Icon name="bag" /><span>{{ count }}</span></span>
-      <strong>{{ currency.format(total) }}</strong>
+      <span class="summary-amount">
+        <span>
+          <strong>{{ currency.format(total) }}</strong>
+          <span v-if="gift?.earned" class="gift-count"><Icon name="gift" />×{{ gift.earned }}</span>
+        </span>
+        <small v-if="converted">≈ {{ converted }}</small>
+      </span>
       <span class="primary"><Icon name="list" />查看清单</span>
     </button>
 
@@ -166,6 +184,7 @@ const subtotal = computed(() => {
         <p>物贩　{{ concert.saleHall }}　{{ concert.saleHours }}<br />
           演出　{{ concert.showHall }}　{{ concert.showTime }} 开演（预计）</p>
         <p>{{ concert.saleNote }}</p>
+        <p v-if="gift">单笔每满 {{ currency.format(gift.threshold) }} 赠 1 {{ gift.unit }}{{ gift.name }}，{{ gift.note }}。</p>
         <h3>选购说明</h3>
         <p>{{ concert.catalogNote }}点击商品可查看大图、款式与限购数量。</p>
         <p>清单仅供选购参考，不能下单或预约。{{ storageWarning || '清单按场次保存在当前浏览器，清除网站数据后会丢失。' }}</p>
@@ -182,11 +201,21 @@ const subtotal = computed(() => {
       </template>
     </Sheet>
 
+    <ExchangeSheet v-else-if="editing" :exchange="exchange" :amount="currency.format(total)" />
     <Sheet v-else-if="panel === 'cart'" :title="username ? username + '的清单' : '我的清单'" cart @close="panel = undefined">
       <div class="cart-heading">
         <strong>{{ eventLabel }} · {{ concert.date.replaceAll('-', '.') }}</strong>
         <button v-if="lines.length" @click="panel = 'clear'">清空</button>
       </div>
+      <section v-if="gift && count" class="gift" aria-label="满赠进度">
+        <div aria-live="polite">
+          <strong><Icon name="gift" />{{ gift.name }} × {{ gift.earned }}</strong>
+          <span>再选 <b>{{ currency.format(gift.remaining) }}</b> {{ gift.earned ? '多' : '得' }} 1 {{ gift.unit }}</span>
+        </div>
+        <progress :max="gift.threshold" :value="gift.progress" :aria-label="'下一' + gift.unit + gift.name"
+          :aria-valuetext="'还差' + currency.format(gift.remaining)" />
+        <p>单笔每满 {{ currency.format(gift.threshold) }} 赠 1 {{ gift.unit }}，{{ gift.note }}</p>
+      </section>
       <div v-if="!lines.length" class="empty">
         <Icon name="bag" />
         <h3>还没有选购商品</h3>
@@ -214,8 +243,24 @@ const subtotal = computed(() => {
       </template>
       <p class="notice" role="status">{{ storageWarning || (status === 'saving' ? '正在保存…' : '清单自动保存在本机浏览器') }}</p>
       <template #footer="{ close }">
-        <div class="total">合计 {{ count }} 件<strong>{{ currency.format(total) }}</strong></div>
-        <button class="primary" @click="close">继续选购</button>
+        <div class="checkout">
+          <button class="exchange-toggle" aria-haspopup="dialog" @click="editing = true">
+            <span>
+              <Icon name="exchange" />
+              <template v-if="converted">
+                ≈ {{ converted }}
+                <small v-if="manual">手动</small>
+                <small v-else-if="failed || loading">缓存 · {{ quote.date }}</small>
+              </template>
+              <template v-else>原币结算 · {{ concert.currency }}</template>
+            </span>
+            <span>汇率设置 <Icon name="next" /></span>
+          </button>
+          <div class="checkout-total">
+            <div class="total">合计 {{ count }} 件<strong>{{ currency.format(total) }}</strong></div>
+            <button class="primary" @click="close">继续选购</button>
+          </div>
+        </div>
       </template>
     </Sheet>
 

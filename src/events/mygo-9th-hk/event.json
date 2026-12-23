@@ -4,6 +4,12 @@
   "name": "MyGO!!!!! 9th LIVE",
   "location": "香港",
   "currency": "HKD",
+  "gift": {
+    "name": "透明卡",
+    "unit": "张",
+    "threshold": 200,
+    "note": "全 6 款随机，赠完即止"
+  },
   "themeColor": "#1065e8",
   "cover": "/events/mygo-9th-hk/cover.svg",
   "subtitle": "「つなぎ目の向こうに」- 香港還想編 -",
