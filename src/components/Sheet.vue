@@ -13,6 +13,7 @@ onMounted(() => dialog.value?.showModal())
     <div class="sheet" :class="{ cart }">
       <header>
         <h2 id="sheet-heading">{{ title }}<span v-if="code" class="code">{{ code }}</span></h2>
+        <div v-if="$slots.actions" class="actions"><slot name="actions" /></div>
         <button type="button" aria-label="关闭" @click="dialog?.close()"><Icon name="close" /></button>
       </header>
       <div class="sheet-content">
@@ -47,6 +48,8 @@ header, footer {
   gap: 12px;
 }
 header { padding-block: 14px 10px; }
+.actions { display: flex; flex: none; gap: 8px; margin-left: auto; }
+.cart h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 header button {
   flex: none;
   width: 44px;

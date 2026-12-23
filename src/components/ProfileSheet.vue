@@ -19,7 +19,7 @@ function save() {
       <label for="username">用户名 <span>（选填）</span></label>
       <input id="username" v-model="name" name="username" maxlength="24" autocomplete="nickname"
         placeholder="留空时显示「我的清单」" enterkeyhint="done" />
-      <p>{{ unavailable ? '本地存储不可用，用户名仅在当前页面有效。' : '用户名会显示在各场清单标题中，仅保存在当前浏览器。' }}</p>
+      <p>{{ unavailable ? '本地存储不可用，用户名仅在当前页面有效。' : '用户名会显示在各场清单标题中，分享时默认不附带。' }}</p>
     </form>
     <template #footer>
       <button class="cancel" @click="emit('close')">取消</button>

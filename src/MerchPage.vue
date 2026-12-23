@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, shallowRef } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import type { Plan, StorageStatus } from './usePlanner'
 import { giftProgress, type ExchangeSettings } from './checkout'
 import { useExchange } from './useExchange'
+import { LIST_HASH } from './share'
 import { limitText, matchesProduct, printedNumber, variantName, type Product, type Variant } from './catalog'
 import EventPicker from './components/EventPicker.vue'
 import ExchangeSheet from './components/ExchangeSheet.vue'
 import ProfileSheet from './components/ProfileSheet.vue'
 import Icon from './components/Icon.vue'
 import ImageViewer from './components/ImageViewer.vue'
+import ImportSheet from './components/ImportSheet.vue'
 import ProductCard from './components/ProductCard.vue'
 import ProductImage from './components/ProductImage.vue'
 import QuantityStepper from './components/QuantityStepper.vue'
+import ShareSheet from './components/ShareSheet.vue'
 import Sheet from './components/Sheet.vue'
 
 const props = defineProps<{
@@ -21,7 +24,7 @@ const props = defineProps<{
   status: StorageStatus
   exchange: ExchangeSettings
 }>()
-const emit = defineEmits<{ switch: [plan: Plan]; rename: [name: string] }>()
+const emit = defineEmits<{ switch: [plan: Plan]; rename: [name: string]; imported: [plan: Plan] }>()
 // App keys this page by concert ID, so searches and open sheets belong to this concert only.
 const { concert, selection, currency, adjusted } = props.plan
 const { products, members } = concert
@@ -33,7 +36,8 @@ const searchOpen = ref(false)
 const searchInput = ref<HTMLInputElement>()
 const query = ref('')
 const layout = ref<'grid' | 'list'>('grid')
-const panel = shallowRef<'info' | 'cart' | 'profile' | 'events' | 'clear' | Product>()
+const panel = shallowRef<'info' | 'cart' | 'profile' | 'events' | 'clear' | 'share' | Product>()
+const incoming = ref<string>()
 const preview = shallowRef<{ product: Product; variant?: Variant }>()
 const { quantity, productCount, canAdd, change, lines, count, total } = selection
 const gift = computed(() => giftProgress(total.value, concert.gift))
@@ -50,6 +54,32 @@ function switchEvent(next: Plan) {
   panel.value = undefined
   emit('switch', next)
 }
+
+function readLink() {
+  if (!location.hash.startsWith(LIST_HASH)) {
+    incoming.value = undefined
+    return
+  }
+  preview.value = undefined
+  if (editing.value) exchange.close(false)
+  panel.value = undefined
+  incoming.value = location.hash
+}
+onMounted(() => {
+  readLink()
+  window.addEventListener('hashchange', readLink)
+})
+onUnmounted(() => window.removeEventListener('hashchange', readLink))
+
+function closeImport(plan?: Plan) {
+  if (location.hash.startsWith(LIST_HASH)) {
+    history.replaceState(history.state, '', location.pathname + location.search)
+  }
+  incoming.value = undefined
+  if (plan) emit('imported', plan)
+}
+
+defineExpose({ openCart: () => { panel.value = 'cart' } })
 
 function member(variant: Variant) {
   return variant.style ? members[variant.style] : undefined
@@ -172,7 +202,10 @@ const subtotal = computed(() => {
       <span class="primary"><Icon name="list" />查看清单</span>
     </button>
 
-    <EventPicker v-if="panel === 'events'" :plans="plans" :active="plan" @choose="switchEvent" @close="panel = undefined" />
+    <ImportSheet v-if="incoming !== undefined" :key="incoming" :input="incoming" :plans="plans"
+      :unavailable="status === 'unavailable'" @close="closeImport()" @imported="closeImport" />
+    <ShareSheet v-else-if="panel === 'share'" :plan="plan" :username="username" @close="panel = 'cart'" />
+    <EventPicker v-else-if="panel === 'events'" :plans="plans" :active="plan" @choose="switchEvent" @close="panel = undefined" />
     <ProfileSheet v-else-if="panel === 'profile'" :username="username" :unavailable="status === 'unavailable'"
       @rename="emit('rename', $event)" @close="panel = undefined" />
 
@@ -203,6 +236,12 @@ const subtotal = computed(() => {
 
     <ExchangeSheet v-else-if="editing" :exchange="exchange" :amount="currency.format(total)" />
     <Sheet v-else-if="panel === 'cart'" :title="username ? username + '的清单' : '我的清单'" cart @close="panel = undefined">
+      <template #actions>
+        <button class="import-button" aria-label="导入清单" @click="incoming = ''">导入</button>
+        <button v-if="count" class="share-button" aria-label="分享清单" @click="panel = 'share'">
+          <Icon name="share" />分享
+        </button>
+      </template>
       <div class="cart-heading">
         <strong>{{ eventLabel }} · {{ concert.date.replaceAll('-', '.') }}</strong>
         <button v-if="lines.length" @click="panel = 'clear'">清空</button>
