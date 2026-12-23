@@ -1,11 +1,11 @@
-import { computed, reactive } from 'vue'
+import { computed, ref } from 'vue'
 import type { Product, Variant } from './catalog'
 
 export function useSelection(products: Product[]) {
-  const quantities = reactive(new Map<string, number>())
+  const quantities = ref(new Map<string, number>())
 
   function quantity(variant: Variant) {
-    return quantities.get(variant.id) ?? 0
+    return quantities.value.get(variant.id) ?? 0
   }
 
   function productCount(product: Product) {
@@ -13,11 +13,11 @@ export function useSelection(products: Product[]) {
   }
 
   // One box can consume several units of a shared pack limit.
-  function remaining(product: Product, variant: Variant) {
-    if (product.exclusive && productCount(product) > quantity(variant)) return 0
-    const available = (variant.limit ?? Number.MAX_SAFE_INTEGER) - quantity(variant)
+  function remaining(product: Product, variant: Variant, selected = quantities.value) {
+    if (product.exclusive && product.variants.some(v => v.id !== variant.id && selected.has(v.id))) return 0
+    const available = (variant.limit ?? Number.MAX_SAFE_INTEGER) - (selected.get(variant.id) ?? 0)
     if (product.limit === undefined) return available
-    const used = product.variants.reduce((sum, v) => sum + quantity(v) * (v.units ?? 1), 0)
+    const used = product.variants.reduce((sum, v) => sum + (selected.get(v.id) ?? 0) * (v.units ?? 1), 0)
     return Math.min(available, Math.floor((product.limit - used) / (variant.units ?? 1)))
   }
 
@@ -28,28 +28,33 @@ export function useSelection(products: Product[]) {
   function change(product: Product, variant: Variant, step: 1 | -1) {
     if (step === 1 && !canAdd(product, variant)) return
     const next = quantity(variant) + step
-    if (next > 0) quantities.set(variant.id, next)
-    else quantities.delete(variant.id)
+    if (next > 0) quantities.value.set(variant.id, next)
+    else quantities.value.delete(variant.id)
   }
 
   // Use the current catalog's IDs, prices and limits when rehydrating an older list.
   function restore(saved: unknown) {
-    quantities.clear()
-    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return false
+    const restored = new Map<string, number>()
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
+      quantities.value = restored
+      return false
+    }
     const values = saved as Record<string, unknown>
     for (const product of products) {
       for (const variant of product.variants) {
         const value = values[variant.id]
         if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) continue
-        const accepted = Math.min(value, remaining(product, variant))
-        if (accepted > 0) quantities.set(variant.id, accepted)
+        const accepted = Math.min(value, remaining(product, variant, restored))
+        if (accepted > 0) restored.set(variant.id, accepted)
       }
     }
-    return quantities.size === Object.keys(values).length
-      && Object.entries(values).every(([id, value]) => quantities.get(id) === value)
+    // Publish one snapshot so persistence never sees a partially imported list.
+    quantities.value = restored
+    return restored.size === Object.keys(values).length
+      && Object.entries(values).every(([id, value]) => restored.get(id) === value)
   }
 
-  const snapshot = computed(() => Object.fromEntries(quantities))
+  const snapshot = computed(() => Object.fromEntries(quantities.value))
   const lines = computed(() => products.flatMap(product =>
     product.variants.filter(quantity).map(variant => ({
       product, variant, count: quantity(variant), subtotal: quantity(variant) * variant.price,
@@ -58,5 +63,5 @@ export function useSelection(products: Product[]) {
   const count = computed(() => lines.value.reduce((sum, line) => sum + line.count, 0))
   const total = computed(() => lines.value.reduce((sum, line) => sum + line.subtotal, 0))
 
-  return { quantity, productCount, canAdd, change, lines, count, total, snapshot, restore, clear: () => quantities.clear() }
+  return { quantity, productCount, canAdd, change, lines, count, total, snapshot, restore, clear: () => quantities.value.clear() }
 }
