@@ -5,5 +5,405 @@
   "currency": "HKD",
   "themeColor": "#3377AA",
   "cover": "/events/mygo-9th-hk/cover.svg",
-  "products": []
+  "subtitle": "「つなぎ目の向こうに」- 香港還想編 -",
+  "sections": [
+    {"name": "香港主题", "series": ["香港還想編"]},
+    {"name": "日本同款", "series": ["9th LIVE", "神戸再景編"]},
+    {"name": "其他", "series": ["BanG Dream!"]}
+  ],
+  "members": {
+    "Tomori": {"name": "高松灯", "color": "#6bc4df"},
+    "Anon": {"name": "千早爱音", "color": "#ff88a7"},
+    "Rāna": {"name": "要乐奈", "color": "#80d598"},
+    "Soyo": {"name": "长崎素世", "color": "#ffca68"},
+    "Taki": {"name": "椎名立希", "color": "#8989cb"}
+  },
+  "date": "2027-01-03",
+  "venue": "亚洲国际博览馆",
+  "artwork": "/events/mygo-9th-hk/key-visual.webp",
+  "lineupUrl": "https://x.com/EUPD_official/status/2131237539654549608",
+  "rulesUrl": "https://x.com/EUPD_official/status/2134936936242425905",
+  "saleHours": "09:00 – 18:00",
+  "saleHall": "3 号馆",
+  "showHall": "5 号馆",
+  "showTime": "19:00",
+  "products": [
+    {
+      "id": "1",
+      "name": "集换式马口铁圆形襟章",
+      "shortName": "马口铁圆形徽章",
+      "officialName": "集換式馬口鐵圓形襟章",
+      "category": "徽章",
+      "series": "香港還想編",
+      "image": "/events/mygo-9th-hk/1.webp",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/1.webp", "width": 640, "height": 410},
+      "exclusive": true,
+      "variants": [
+        {"id": "1-single", "unit": "枚", "price": 40, "limit": 10},
+        {"id": "1-box", "unit": "盒", "price": 200, "limit": 2}
+      ]
+    },
+    {
+      "id": "2",
+      "name": "亚加力立牌",
+      "shortName": "亚克力立牌",
+      "officialName": "亞加力立牌",
+      "category": "立牌",
+      "series": "香港還想編",
+      "image": "/events/mygo-9th-hk/2.webp",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/2.webp", "width": 640, "height": 410},
+      "variants": [
+        {"id": "2-1", "style": "Tomori", "price": 120, "limit": 2, "image": "/events/mygo-9th-hk/2-1.webp"},
+        {"id": "2-2", "style": "Anon", "price": 120, "limit": 2, "image": "/events/mygo-9th-hk/2-2.webp"},
+        {"id": "2-3", "style": "Rāna", "price": 120, "limit": 2, "image": "/events/mygo-9th-hk/2-3.webp"},
+        {"id": "2-4", "style": "Soyo", "price": 120, "limit": 2, "image": "/events/mygo-9th-hk/2-4.webp"},
+        {"id": "2-5", "style": "Taki", "price": 120, "limit": 2, "image": "/events/mygo-9th-hk/2-5.webp"}
+      ]
+    },
+    {
+      "id": "3",
+      "name": "邮票风格磁石贴收藏卡纪念套装",
+      "shortName": "邮票磁贴收藏卡套装",
+      "officialName": "郵票風格磁石貼收藏卡紀念套裝",
+      "category": "收藏",
+      "series": "香港還想編",
+      "image": "/events/mygo-9th-hk/3.webp",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/3.webp", "width": 640, "height": 292},
+      "variants": [
+        {"id": "3-1", "style": "Tomori", "price": 65, "limit": 2, "image": "/events/mygo-9th-hk/3-1.webp"},
+        {"id": "3-2", "style": "Anon", "price": 65, "limit": 2, "image": "/events/mygo-9th-hk/3-2.webp"},
+        {"id": "3-3", "style": "Rāna", "price": 65, "limit": 2, "image": "/events/mygo-9th-hk/3-3.webp"},
+        {"id": "3-4", "style": "Soyo", "price": 65, "limit": 2, "image": "/events/mygo-9th-hk/3-4.webp"},
+        {"id": "3-5", "style": "Taki", "price": 65, "limit": 2, "image": "/events/mygo-9th-hk/3-5.webp"}
+      ]
+    },
+    {
+      "id": "4",
+      "name": "应援手环",
+      "officialName": "應援手環",
+      "category": "应援",
+      "series": "香港還想編",
+      "image": "/events/mygo-9th-hk/4.webp",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/4.webp", "width": 640, "height": 292},
+      "limit": 2,
+      "variants": [
+        {"id": "4", "price": 50}
+      ]
+    },
+    {
+      "id": "5",
+      "name": "LOGO 应援毛巾",
+      "officialName": "LOGO應援毛巾",
+      "category": "应援",
+      "series": "香港還想編",
+      "image": "/events/mygo-9th-hk/5.webp",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/5.webp", "width": 640, "height": 292},
+      "limit": 2,
+      "variants": [
+        {"id": "5", "price": 120}
+      ]
+    },
+    {
+      "id": "6",
+      "name": "主视觉应援毛巾",
+      "officialName": "主視覺應援毛巾",
+      "category": "应援",
+      "series": "香港還想編",
+      "image": "/events/mygo-9th-hk/6.webp",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/6.webp", "width": 640, "height": 292},
+      "limit": 2,
+      "variants": [
+        {"id": "6", "price": 140}
+      ]
+    },
+    {
+      "id": "7",
+      "name": "纪念手链",
+      "officialName": "紀念手鏈",
+      "category": "配饰",
+      "series": "香港還想編",
+      "image": "/events/mygo-9th-hk/7.webp",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/7.webp", "width": 640, "height": 410},
+      "limit": 2,
+      "variants": [
+        {"id": "7", "price": 160}
+      ]
+    },
+    {
+      "id": "8",
+      "name": "亚加力画板",
+      "shortName": "亚克力画板",
+      "officialName": "亞加力畫板",
+      "category": "收藏",
+      "series": "香港還想編",
+      "image": "/events/mygo-9th-hk/8.webp",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/8.webp", "width": 640, "height": 410},
+      "limit": 2,
+      "variants": [
+        {"id": "8", "price": 240}
+      ]
+    },
+    {
+      "id": "9",
+      "name": "多功能挂绳",
+      "officialName": "多功能掛繩",
+      "category": "配饰",
+      "series": "香港還想編",
+      "image": "/events/mygo-9th-hk/9.webp",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/9.webp", "width": 640, "height": 410},
+      "limit": 2,
+      "variants": [
+        {"id": "9", "price": 130}
+      ]
+    },
+    {
+      "id": "10",
+      "name": "角色丝带挂饰",
+      "officialName": "角色絲帶掛飾",
+      "category": "挂件",
+      "series": "香港還想編",
+      "image": "/events/mygo-9th-hk/10.webp",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/10.webp", "width": 640, "height": 410},
+      "variants": [
+        {"id": "10-1", "style": "Tomori", "price": 50, "limit": 2, "image": "/events/mygo-9th-hk/10-1.webp"},
+        {"id": "10-2", "style": "Anon", "price": 50, "limit": 2, "image": "/events/mygo-9th-hk/10-2.webp"},
+        {"id": "10-3", "style": "Rāna", "price": 50, "limit": 2, "image": "/events/mygo-9th-hk/10-3.webp"},
+        {"id": "10-4", "style": "Soyo", "price": 50, "limit": 2, "image": "/events/mygo-9th-hk/10-4.webp"},
+        {"id": "10-5", "style": "Taki", "price": 50, "limit": 2, "image": "/events/mygo-9th-hk/10-5.webp"}
+      ]
+    },
+    {
+      "id": "11",
+      "name": "Q 版港式奶茶角色磁石贴",
+      "shortName": "奶茶角色磁贴",
+      "officialName": "Q版港式奶茶角色磁石貼",
+      "category": "收藏",
+      "series": "香港還想編",
+      "image": "/events/mygo-9th-hk/11.webp",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/11.webp", "width": 640, "height": 410},
+      "variants": [
+        {"id": "11-1", "style": "Tomori", "price": 50, "limit": 2, "image": "/events/mygo-9th-hk/11-1.webp"},
+        {"id": "11-2", "style": "Anon", "price": 50, "limit": 2, "image": "/events/mygo-9th-hk/11-2.webp"},
+        {"id": "11-3", "style": "Rāna", "price": 50, "limit": 2, "image": "/events/mygo-9th-hk/11-3.webp"},
+        {"id": "11-4", "style": "Soyo", "price": 50, "limit": 2, "image": "/events/mygo-9th-hk/11-4.webp"},
+        {"id": "11-5", "style": "Taki", "price": 50, "limit": 2, "image": "/events/mygo-9th-hk/11-5.webp"}
+      ]
+    },
+    {
+      "id": "12",
+      "name": "Q 版港式奶茶角色刺绣襟章",
+      "shortName": "奶茶角色刺绣徽章",
+      "officialName": "Q版港式奶茶角色刺繡襟章",
+      "category": "徽章",
+      "series": "香港還想編",
+      "image": "/events/mygo-9th-hk/12.webp",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/12.webp", "width": 640, "height": 410},
+      "variants": [
+        {"id": "12-1", "style": "Tomori", "price": 50, "limit": 2, "image": "/events/mygo-9th-hk/12-1.webp"},
+        {"id": "12-2", "style": "Anon", "price": 50, "limit": 2, "image": "/events/mygo-9th-hk/12-2.webp"},
+        {"id": "12-3", "style": "Rāna", "price": 50, "limit": 2, "image": "/events/mygo-9th-hk/12-3.webp"},
+        {"id": "12-4", "style": "Soyo", "price": 50, "limit": 2, "image": "/events/mygo-9th-hk/12-4.webp"},
+        {"id": "12-5", "style": "Taki", "price": 50, "limit": 2, "image": "/events/mygo-9th-hk/12-5.webp"}
+      ]
+    },
+    {
+      "id": "13",
+      "name": "Q 版港式奶茶角色影相棒",
+      "shortName": "奶茶角色拍照棒",
+      "officialName": "Q版港式奶茶角色影相棒",
+      "category": "应援",
+      "series": "香港還想編",
+      "image": "/events/mygo-9th-hk/13.webp",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/13.webp", "width": 640, "height": 410},
+      "limit": 2,
+      "variants": [
+        {"id": "13", "price": 50}
+      ]
+    },
+    {
+      "id": "14",
+      "name": "透明包",
+      "officialName": "透明包",
+      "category": "服饰",
+      "series": "香港還想編",
+      "image": "/events/mygo-9th-hk/14.webp",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/14.webp", "width": 640, "height": 410},
+      "limit": 2,
+      "variants": [
+        {"id": "14", "price": 135}
+      ]
+    },
+    {
+      "id": "15",
+      "name": "T-shirt",
+      "shortName": "T 恤",
+      "officialName": "T-shirt",
+      "category": "服饰",
+      "series": "香港還想編",
+      "image": "/events/mygo-9th-hk/15.webp",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/15.webp", "width": 640, "height": 292},
+      "limit": 2,
+      "variants": [
+        {"id": "15-white-m", "style": "白色", "size": "M", "price": 240, "image": "/events/mygo-9th-hk/15-white.webp"},
+        {"id": "15-white-l", "style": "白色", "size": "L", "price": 240, "image": "/events/mygo-9th-hk/15-white.webp"},
+        {"id": "15-white-xl", "style": "白色", "size": "XL", "price": 240, "image": "/events/mygo-9th-hk/15-white.webp"},
+        {"id": "15-white-2xl", "style": "白色", "size": "2XL", "price": 240, "image": "/events/mygo-9th-hk/15-white.webp"},
+        {"id": "15-black-m", "style": "黑色", "size": "M", "price": 240, "image": "/events/mygo-9th-hk/15-black.webp"},
+        {"id": "15-black-l", "style": "黑色", "size": "L", "price": 240, "image": "/events/mygo-9th-hk/15-black.webp"},
+        {"id": "15-black-xl", "style": "黑色", "size": "XL", "price": 240, "image": "/events/mygo-9th-hk/15-black.webp"},
+        {"id": "15-black-2xl", "style": "黑色", "size": "2XL", "price": 240, "image": "/events/mygo-9th-hk/15-black.webp"}
+      ]
+    },
+    {
+      "id": "16",
+      "name": "亚加力立牌",
+      "shortName": "亚克力立牌",
+      "officialName": "亞加力立牌",
+      "category": "立牌",
+      "series": "9th LIVE",
+      "image": "/events/mygo-9th-hk/16.jpg",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/16.webp", "width": 640, "height": 592},
+      "variants": [
+        {"id": "16-1", "style": "Tomori", "price": 110, "limit": 1, "image": "/events/mygo-9th-hk/16-1.jpg"},
+        {"id": "16-2", "style": "Anon", "price": 110, "limit": 1, "image": "/events/mygo-9th-hk/16-2.jpg"},
+        {"id": "16-3", "style": "Rāna", "price": 110, "limit": 1, "image": "/events/mygo-9th-hk/16-3.jpg"},
+        {"id": "16-4", "style": "Soyo", "price": 110, "limit": 1, "image": "/events/mygo-9th-hk/16-4.jpg"},
+        {"id": "16-5", "style": "Taki", "price": 110, "limit": 1, "image": "/events/mygo-9th-hk/16-5.jpg"}
+      ]
+    },
+    {
+      "id": "17",
+      "name": "集换式襟章",
+      "shortName": "集换式徽章",
+      "officialName": "集換式襟章",
+      "category": "徽章",
+      "series": "9th LIVE",
+      "image": "/events/mygo-9th-hk/17.jpg",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/17.webp", "width": 640, "height": 592},
+      "exclusive": true,
+      "variants": [
+        {"id": "17-single", "unit": "枚", "price": 40, "limit": 10},
+        {"id": "17-box", "unit": "盒", "price": 400, "limit": 1}
+      ]
+    },
+    {
+      "id": "18",
+      "name": "含贴纸纪念锁匙扣",
+      "shortName": "纪念钥匙扣",
+      "officialName": "含貼紙紀念鎖匙扣",
+      "category": "挂件",
+      "series": "9th LIVE",
+      "image": "/events/mygo-9th-hk/18.jpg",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/18.webp", "width": 640, "height": 592},
+      "limit": 1,
+      "variants": [
+        {"id": "18", "price": 90}
+      ]
+    },
+    {
+      "id": "19",
+      "name": "亚加力立牌",
+      "shortName": "亚克力立牌",
+      "officialName": "亞加力立牌",
+      "category": "立牌",
+      "series": "神戸再景編",
+      "image": "/events/mygo-9th-hk/19.jpg",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/19.webp", "width": 640, "height": 592},
+      "variants": [
+        {"id": "19-1", "style": "Tomori", "price": 110, "limit": 1, "image": "/events/mygo-9th-hk/19-1.jpg"},
+        {"id": "19-2", "style": "Anon", "price": 110, "limit": 1, "image": "/events/mygo-9th-hk/19-2.jpg"},
+        {"id": "19-3", "style": "Rāna", "price": 110, "limit": 1, "image": "/events/mygo-9th-hk/19-3.jpg"},
+        {"id": "19-4", "style": "Soyo", "price": 110, "limit": 1, "image": "/events/mygo-9th-hk/19-4.jpg"},
+        {"id": "19-5", "style": "Taki", "price": 110, "limit": 1, "image": "/events/mygo-9th-hk/19-5.jpg"}
+      ]
+    },
+    {
+      "id": "20",
+      "name": "集换式襟章",
+      "shortName": "集换式徽章",
+      "officialName": "集換式襟章",
+      "category": "徽章",
+      "series": "神戸再景編",
+      "image": "/events/mygo-9th-hk/20.jpg",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/20.webp", "width": 640, "height": 592},
+      "exclusive": true,
+      "variants": [
+        {"id": "20-single", "unit": "枚", "price": 40, "limit": 10},
+        {"id": "20-box", "unit": "盒", "price": 400, "limit": 1}
+      ]
+    },
+    {
+      "id": "21",
+      "name": "纪念亚加力锁匙扣",
+      "shortName": "亚克力钥匙扣",
+      "officialName": "紀念亞加力鎖匙扣",
+      "category": "挂件",
+      "series": "神戸再景編",
+      "image": "/events/mygo-9th-hk/21.jpg",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/21.webp", "width": 640, "height": 592},
+      "limit": 1,
+      "variants": [
+        {"id": "21", "price": 90}
+      ]
+    },
+    {
+      "id": "22",
+      "name": "服饰亚加力挂饰",
+      "shortName": "服饰亚克力挂饰",
+      "officialName": "服飾亞加力掛飾",
+      "category": "挂件",
+      "series": "神戸再景編",
+      "image": "/events/mygo-9th-hk/22.jpg",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/22.webp", "width": 640, "height": 592},
+      "variants": [
+        {"id": "22-1", "style": "Tomori", "price": 70, "limit": 1, "image": "/events/mygo-9th-hk/22-1.jpg"},
+        {"id": "22-2", "style": "Anon", "price": 70, "limit": 1, "image": "/events/mygo-9th-hk/22-2.jpg"},
+        {"id": "22-3", "style": "Rāna", "price": 70, "limit": 1, "image": "/events/mygo-9th-hk/22-3.jpg"},
+        {"id": "22-4", "style": "Soyo", "price": 70, "limit": 1, "image": "/events/mygo-9th-hk/22-4.jpg"},
+        {"id": "22-5", "style": "Taki", "price": 70, "limit": 1, "image": "/events/mygo-9th-hk/22-5.jpg"}
+      ]
+    },
+    {
+      "id": "23",
+      "name": "头巾 MyGO!!!!!",
+      "shortName": "头巾",
+      "officialName": "頭巾 MyGO!!!!!",
+      "category": "服饰",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-hk/23.jpg",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/23.webp", "width": 640, "height": 592},
+      "limit": 1,
+      "variants": [
+        {"id": "23", "price": 120}
+      ]
+    },
+    {
+      "id": "24",
+      "name": "饮品水杯随身包 MyGO!!!!!",
+      "shortName": "饮品水杯随身包",
+      "officialName": "飲品水杯隨身包 MyGO!!!!!",
+      "category": "配饰",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-hk/24.jpg",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/24.webp", "width": 640, "height": 592},
+      "limit": 1,
+      "variants": [
+        {"id": "24", "price": 140}
+      ]
+    },
+    {
+      "id": "25",
+      "name": "集换式主题徽章 MyGO!!!!!",
+      "shortName": "集换式主题徽章",
+      "officialName": "集換式主題徽章MyGO!!!!!",
+      "category": "徽章",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-hk/25.jpg",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/25.webp", "width": 640, "height": 592},
+      "limit": 5,
+      "variants": [
+        {"id": "25", "price": 60, "unit": "枚"}
+      ]
+    }
+  ]
 }
