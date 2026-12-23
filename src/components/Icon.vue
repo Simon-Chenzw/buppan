@@ -1,5 +1,8 @@
 <script setup lang="ts">
 const paths = {
+  share: 'M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2',
+  copy: 'M9 9h12v12H9zM15 6V3H3v12h3',
+  download: 'M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4',
   gift: 'M3 8h18v4H3ZM5 12v9h14v-9M12 8v13M12 8H8a3 3 0 1 1 3-3Zm0 0h4a3 3 0 1 0-3-3Z',
   exchange: 'M3 7h17l-4-4M21 17H4l4 4',
   next: 'm9 6 6 6-6 6',
