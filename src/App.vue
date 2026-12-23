@@ -1,14 +1,22 @@
 <script setup lang="ts">
+import { nextTick, useTemplateRef } from 'vue'
 import { concerts } from './events'
 import MerchPage from './MerchPage.vue'
-import { usePlanner } from './usePlanner'
+import { usePlanner, type Plan } from './usePlanner'
 import './style.css'
 
 const { plans, active, username, exchange, status, ready } = usePlanner(concerts)
+const page = useTemplateRef('page')
+
+async function showImported(plan: Plan) {
+  active.value = plan
+  await nextTick()
+  page.value?.openCart()
+}
 </script>
 
 <template>
-  <MerchPage v-if="ready" :key="active.concert.id" :plan="active" :plans="plans" :status="status"
+  <MerchPage v-if="ready" ref="page" :key="active.concert.id" :plan="active" :plans="plans" :status="status" @imported="showImported"
     :username="username" :exchange="exchange" @rename="username = $event" @switch="active = $event" />
   <p v-else class="empty" role="status">正在读取本地清单…</p>
 </template>

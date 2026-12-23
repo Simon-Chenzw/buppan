@@ -38,6 +38,20 @@ cached in the browser's IndexedDB. If a request fails, the app shows the
 dated local estimate when available and otherwise shows the original total
 alone. No exchange rate table is bundled with the app.
 
+## Importing a list
+
+Open the link, scan the code with a phone camera or paste the link or token
+under **导入**. Preview the items before confirming. An identical list opens
+without adding quantities. Replacing a different list for the same performance
+requires a second confirmation. Other shows and local settings stay intact.
+
+The `#list=` URL fragment contains
+the format version, concert ID, catalog revision, optional UTF-8 name and a
+quantity byte for each variant in sorted ID order. Names and counts use
+base64url. Keep catalog revisions in sync with the variant set. The receiver
+rejects mismatched revisions and checks quantities against local purchase
+limits. Prices, gifts and exchange rates are calculated on the receiving device.
+
 ## Development
 
 Use the Node.js version in [.node-version](.node-version).
@@ -47,7 +61,7 @@ npm ci
 npm run dev
 ```
 
-Run `npm test` to check the catalog, purchase limits, totals, gift thresholds and currency handling.
+Run `npm test` to check the catalog, purchase limits, totals, gifts, currencies and sharing.
 Run `npm run build` to type-check the project and generate static files in `dist/`.
 Run `npm run preview` to serve the build locally.
 
