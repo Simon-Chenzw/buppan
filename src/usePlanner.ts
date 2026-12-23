@@ -2,12 +2,12 @@ import { computed, onScopeDispose, reactive, ref, shallowRef, watch } from 'vue'
 import { readExchange } from './checkout'
 import type { Concert } from './events'
 import { LIST_VERSION, openStorage, readStorage, writeStorage, type SavedList } from './storage'
-import { useSelection } from './useSelection'
+import { useGroup } from './useGroup'
 
 function createPlan(concert: Concert) {
   return {
     concert,
-    selection: useSelection(concert.products),
+    ...useGroup(concert.products),
     newer: ref(false),
     adjusted: ref(false),
     currency: new Intl.NumberFormat('zh-CN', {
@@ -56,10 +56,10 @@ export function usePlanner(concerts: Concert[]) {
   // Bind each watcher to one concert so a rapid switch can never redirect a pending write.
   for (const plan of plans) {
     const { id, catalogVersion } = plan.concert
-    watch(plan.selection.snapshot, quantities => {
+    watch(plan.snapshot, snapshot => {
       if (!ready.value || plan.newer.value) return
       plan.adjusted.value = false
-      void save(id, { version: LIST_VERSION, catalogVersion, quantities })
+      void save(id, { version: LIST_VERSION, catalogVersion, ...snapshot })
     }, { flush: 'sync' })
   }
   watch(username, value => save('username', value), { flush: 'sync' })
@@ -77,13 +77,13 @@ export function usePlanner(concerts: Concert[]) {
       active.value = plans.find(p => p.concert.id === saved.activeEvent) ?? plans[0]
       plans.forEach((plan, i) => {
         const list = saved.lists[i]
-        if (!list) return
+        if (!list || list.version < LIST_VERSION) return
         if (list.version !== LIST_VERSION || !Number.isSafeInteger(list.catalogVersion)
           || list.catalogVersion > plan.concert.catalogVersion) {
           plan.newer.value = true
           return
         }
-        plan.adjusted.value = !plan.selection.restore(list.quantities)
+        plan.adjusted.value = !plan.restoreGroup(list)
       })
     } catch {
       disconnect()

@@ -8,8 +8,8 @@ import Sheet from './Sheet.vue'
 
 const props = defineProps<{ plan: Plan; username: string }>()
 defineEmits<{ close: [] }>()
-const { concert, currency, selection } = props.plan
-const { count, total, snapshot } = selection
+const { concert, currency, selection, current, multiple } = props.plan
+const { count, total, snapshot } = selection.value
 const includeName = ref(false)
 const field = useTemplateRef('field')
 const notice = ref('')
@@ -81,7 +81,7 @@ async function share() {
 </script>
 
 <template>
-  <Sheet title="分享清单" @close="$emit('close')">
+  <Sheet :title="multiple ? '分享个人清单' : '分享清单'" @close="$emit('close')">
     <div class="share-panel">
       <p>{{ concert.name }} · {{ concert.location }}站 {{ concert.day }}</p>
       <strong>{{ count }} 件 · {{ currency.format(total) }}</strong>
@@ -92,7 +92,7 @@ async function share() {
       </div>
       <label v-if="username">
         <input v-model="includeName" type="checkbox" />
-        <span>附上用户名「<bdi>{{ username }}</bdi>」</span>
+        <span>附上{{ current.id === 'me' ? '用户名' : '称呼' }}「<bdi>{{ username }}</bdi>」</span>
       </label>
     </div>
     <template #footer>
