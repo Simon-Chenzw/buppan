@@ -31,20 +31,19 @@ versions are tracked separately in [storage.ts](src/storage.ts).
 ## Shopping for friends
 
 Switch between **我的清单** and **代购清单** using the tabs on the home page.
-Under **代购清单 → 按人收单**, choose **导入朋友清单** or **手动添加**.
+Under **代购清单**, choose **导入朋友清单** or **手动添加**.
 Open a friend's list to adjust quantities, rename the friend or remove the list.
 Tap **手动补选** to browse the catalog for that friend. Both manual entry and
 supplementary shopping use a draft. Choose **查看购物车 → 保存并返回** to save
 the draft. Cancelling from the catalog or reloading discards unsaved changes.
 The **一起买** switch includes your list in the combined purchase.
 
-Tap **现场采购** to see the combined order. Tap **展开分配** to see who
-ordered each variant. All three views show the total in the same bottom bar.
-Different sizes, colours and packaging stay separate. The app
-checks limits for each person while shopping. If the combined order exceeds
-a limit or mixes incompatible packaging, the summary flags the affected goods
-and keeps every requested quantity. Gift estimates assume a single order.
-If you split the purchase, each transaction earns gifts separately.
+The bottom bar shows the combined total. When buying for multiple people,
+expand **商品分配** to see who ordered each variant. Tap a name to open
+that person's list. If a purchase limit or packaging rule requires separate
+transactions, the summary flags the affected items and keeps the full quantity.
+Gift estimates assume one transaction. Each transaction earns gifts separately
+when you split an order.
 
 ## Currency estimates and gifts
 
@@ -66,15 +65,15 @@ only the original total appears. No exchange rate table is bundled with the app.
 
 ## Purchase images
 
-Tap **采购图** in **我的清单** for your own items or in **代购清单 → 现场采购**
+Tap **采购图** in **我的清单** for your own items or in **代购清单**
 for the combined order. The combined image follows the **一起买** switch.
-It adds up identical variants, keeps sizes and packaging separate and flags
-items that require separate transactions. Both images omit names, links and
-QR codes.
+It adds up identical variants and keeps sizes, colours and packaging separate.
 
 The browser generates 1080-pixel-wide PNGs locally. Each page shows up to
-eight variants with photos, item numbers, quantities and prices in the show's
-currency. Longer orders include a subtotal for each page and the full total.
+eight rows with the item number, photo, variant, name and quantity. The footer
+shows the full order count and total in the show's currency, plus a page
+number for longer orders. Buyer names, links, individual prices, gift estimates
+and purchase warnings stay off the image.
 Tap **查看原图** to zoom in or **保存图片** to download. For multiple pages,
 use **保存本张** on each page. On supported phones, press and hold the image
 to save it to your photo library.
@@ -101,7 +100,7 @@ anyone's identity.
 Choose **代购链接** in the same sheet to copy a link or save a QR code.
 Anyone with the link can read this snapshot. Later edits do not change it.
 The buyer opens the link, scans the code or pastes the link or token under
-**代购清单 → 按人收单 → 导入朋友清单**. All three paths open the same order confirmation.
+**代购清单 → 导入朋友清单**. All three paths open the same order confirmation.
 The buyer can set a local name and confirm the order. Their personal list
 stays intact. Older anonymous links get a suggested name based on the show
 and contents. An identical order opens without adding quantities. When a
