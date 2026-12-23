@@ -68,13 +68,13 @@ only the original total appears. No exchange rate table is bundled with the app.
 
 Tap **采购图** in **我的清单** for your own items or in **代购清单 → 现场采购**
 for the combined order. The combined image follows the **一起买** switch.
-It adds up identical variants, keeps sizes and packaging separate and flags
-items that require separate transactions. Both images omit names, links and
-QR codes.
+It adds up identical variants and keeps sizes, colours and packaging separate.
 
 The browser generates 1080-pixel-wide PNGs locally. Each page shows up to
-eight variants with photos, item numbers, quantities and prices in the show's
-currency. Longer orders include a subtotal for each page and the full total.
+eight rows with the item number, photo, variant, name and quantity. The footer
+shows the full order count and total in the show's currency, plus a page
+number for longer orders. Buyer names, links, individual prices, gift estimates
+and purchase warnings stay off the image.
 Tap **查看原图** to zoom in or **保存图片** to download. For multiple pages,
 use **保存本张** on each page. On supported phones, press and hold the image
 to save it to your photo library.
