@@ -32,7 +32,8 @@ Tap **手动补选** to browse the catalog for that friend. Both manual entry an
 supplementary shopping use a draft. Tap **完成并返回** to save it or **取消**
 to discard it. The **一起买** switch includes your list in the combined purchase.
 
-Tap **现场采购** to see the combined total and who ordered each variant.
+Tap **现场采购** to see the combined order. Tap **展开分配** to see who
+ordered each variant. All three views show the total in the same bottom bar.
 Different sizes, colours and packaging stay separate. The app
 checks limits for each person while shopping. If the combined order exceeds
 a limit or mixes incompatible packaging, the summary flags the affected goods
