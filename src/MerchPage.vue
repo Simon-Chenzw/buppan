@@ -4,7 +4,8 @@ import type { Plan, StorageStatus } from './usePlanner'
 import { giftProgress, type ExchangeSettings } from './checkout'
 import { useExchange } from './useExchange'
 import { LIST_HASH } from './share'
-import { limitText, matchesProduct, printedNumber, variantName, type Product, type Variant } from './catalog'
+import { limitText, matchesProduct, variantName, type Product, type Variant } from './catalog'
+import CartSheet from './components/CartSheet.vue'
 import PeopleSheet from './components/PeopleSheet.vue'
 import EventPicker from './components/EventPicker.vue'
 import ExchangeSheet from './components/ExchangeSheet.vue'
@@ -27,8 +28,9 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ switch: [plan: Plan]; rename: [name: string]; imported: [plan: Plan] }>()
 // App keys this page by concert ID, so searches and open sheets belong to this concert only.
-const { concert, current, selection, multiple, currency, adjusted } = props.plan
+const { concert, current, people, selection, multiple, summary, currency, adjusted } = props.plan
 const sender = computed(() => current.value.id === 'me' ? props.username : current.value.name)
+const merged = ref(false)
 const fromCart = ref(false)
 const { products, members } = concert
 const [artist, ...show] = concert.name.split(' ')
@@ -44,10 +46,10 @@ const incoming = ref<string>()
 const preview = shallowRef<{ product: Product; variant?: Variant }>()
 const count = computed(() => selection.value.count.value)
 const total = computed(() => selection.value.total.value)
-const lines = computed(() => selection.value.lines.value)
+const checkoutTotal = computed(() => merged.value && panel.value === 'cart' ? summary.value.total : total.value)
 const gift = computed(() => giftProgress(total.value, concert.gift))
-const exchange = useExchange(concert.currency, props.exchange, total)
-const { converted, editing, manual, failed, loading, quote } = exchange
+const exchange = useExchange(concert.currency, props.exchange, checkoutTotal)
+const { converted, editing } = exchange
 const eventLabel = [concert.location + '站', concert.day].filter(Boolean).join(' ')
 const storageWarning = computed(() => {
   if (props.status === 'unavailable') return '本地存储不可用，当前更改仅在此页面保留。'
@@ -84,7 +86,8 @@ function closeImport(plan?: Plan) {
   if (plan) emit('imported', plan)
 }
 
-function openCart() {
+function openCart(all = false) {
+  merged.value = all
   panel.value = 'cart'
 }
 
@@ -94,7 +97,7 @@ function managePeople() {
 }
 
 function closePeople() {
-  if (fromCart.value) openCart()
+  if (fromCart.value) openCart(merged.value && multiple.value)
   else panel.value = undefined
 }
 
@@ -199,6 +202,9 @@ const subtotal = computed(() => {
           <button class="shopping-person" aria-haspopup="dialog" @click="managePeople">
             <Icon name="people" />为 <bdi>{{ current.name }}</bdi> 选购 <Icon name="down" />
           </button>
+          <button class="shopping-total" @click="openCart(true)">
+            {{ people.length }} 人汇总 <strong>{{ currency.format(summary.total) }}</strong><Icon name="next" />
+          </button>
         </div>
       </div>
       <section v-if="filtered.length" class="wrap products" :class="layout" aria-label="物贩商品">
@@ -228,7 +234,7 @@ const subtotal = computed(() => {
       <span class="primary"><Icon name="list" />查看清单</span>
     </button>
 
-    <ImportSheet v-if="incoming !== undefined" :key="incoming" :input="incoming" :plans="plans" :for-guest="panel === 'people'"
+    <ImportSheet v-if="incoming !== undefined" :key="incoming" :input="incoming" :plans="plans" :for-guest="panel === 'people' || (panel === 'cart' && merged)"
       :unavailable="status === 'unavailable'" @close="closeImport()" @imported="closeImport" />
     <PeopleSheet v-else-if="panel === 'people'" :plan="plan" @close="closePeople"
       @shop="panel = undefined" @import="incoming = ''" />
@@ -264,75 +270,11 @@ const subtotal = computed(() => {
       </template>
     </Sheet>
 
-    <ExchangeSheet v-else-if="editing" :exchange="exchange" :amount="currency.format(total)" />
-    <Sheet v-else-if="panel === 'cart'" :title="sender ? sender + '的清单' : '我的清单'" cart @close="panel = undefined">
-      <template #actions>
-        <button class="import-button" aria-label="导入清单" @click="incoming = ''">导入</button>
-        <button v-if="count" class="share-button" aria-label="分享清单" @click="panel = 'share'">
-          <Icon name="share" />分享
-        </button>
-      </template>
-      <div class="cart-heading">
-        <strong>{{ eventLabel }} · {{ concert.date.replaceAll('-', '.') }}</strong>
-        <button @click="managePeople"><Icon name="people" />{{ multiple ? '管理成员' : '多人代购' }}</button>
-        <button v-if="lines.length" @click="panel = 'clear'">清空</button>
-      </div>
-      <section v-if="gift && count" class="gift" aria-label="满赠进度">
-        <div aria-live="polite">
-          <strong><Icon name="gift" />{{ gift.name }} × {{ gift.earned }}</strong>
-          <span>再选 <b>{{ currency.format(gift.remaining) }}</b> {{ gift.earned ? '多' : '得' }} 1 {{ gift.unit }}</span>
-        </div>
-        <progress :max="gift.threshold" :value="gift.progress" :aria-label="'下一' + gift.unit + gift.name"
-          :aria-valuetext="'还差' + currency.format(gift.remaining)" />
-        <p>单笔每满 {{ currency.format(gift.threshold) }} 赠 1 {{ gift.unit }}，{{ gift.note }}</p>
-      </section>
-      <div v-if="!lines.length" class="empty">
-        <Icon name="bag" />
-        <h3>还没有选购商品</h3>
-        <p>点击商品旁的 + 加入清单</p>
-      </div>
-      <template v-else>
-        <div v-for="line in lines" :key="line.variant.id" class="line">
-          <button class="thumb" :aria-label="'放大 ' + line.product.name + variantName(line.variant)"
-            @click="preview = { product: line.product, variant: line.variant }">
-            <ProductImage :product="line.product" :variant="line.variant" />
-          </button>
-          <div class="line-info">
-            <strong>
-              <span class="code">{{ printedNumber(line.variant) ?? line.product.id.padStart(2, '0') }}</span>
-              {{ line.product.shortName ?? line.product.name }}
-            </strong>
-            <p>{{ [member(line.variant)?.name ?? variantName(line.variant), line.product.series].filter(Boolean).join(' · ') }}</p>
-            <div class="line-controls">
-              <b>{{ currency.format(line.subtotal) }}</b>
-              <QuantityStepper :label="line.product.name + variantName(line.variant)" :count="line.count"
-                :can-add="selection.canAdd(line.product, line.variant)" @change="selection.change(line.product, line.variant, $event)" />
-            </div>
-          </div>
-        </div>
-      </template>
-      <p class="notice" role="status">{{ storageWarning || (status === 'saving' ? '正在保存…' : '清单自动保存在本机浏览器') }}</p>
-      <template #footer="{ close }">
-        <div class="checkout">
-          <button class="exchange-toggle" aria-haspopup="dialog" @click="editing = true">
-            <span>
-              <Icon name="exchange" />
-              <template v-if="converted">
-                ≈ {{ converted }}
-                <small v-if="manual">手动</small>
-                <small v-else-if="failed || loading">缓存 · {{ quote.date }}</small>
-              </template>
-              <template v-else>原币结算 · {{ concert.currency }}</template>
-            </span>
-            <span>汇率设置 <Icon name="next" /></span>
-          </button>
-          <div class="checkout-total">
-            <div class="total">合计 {{ count }} 件<strong>{{ currency.format(total) }}</strong></div>
-            <button class="primary" @click="close">继续选购</button>
-          </div>
-        </div>
-      </template>
-    </Sheet>
+    <ExchangeSheet v-else-if="editing" :exchange="exchange" :amount="currency.format(checkoutTotal)" />
+    <CartSheet v-else-if="panel === 'cart'" :plan="plan" :username="username" :event-label="eventLabel"
+      :merged="merged" :exchange="exchange" :notice="storageWarning || (status === 'saving' ? '正在保存…' : '清单自动保存在本机浏览器')"
+      @close="panel = undefined" @clear="panel = 'clear'" @import="incoming = ''" @share="panel = 'share'"
+      @people="managePeople" @merge="merged = $event" @zoom="(product, variant) => preview = { product, variant }" />
 
     <Sheet v-else-if="panel" :title="panel.shortName ?? panel.name" :code="panel.id.padStart(2, '0')" @close="panel = undefined">
       <div class="detail" :class="{ compact: member(panel.variants[0]) }">

@@ -30,6 +30,13 @@ Use the name above the products to switch shoppers. The bag and bottom bar
 show the active person's items and subtotal. Change a name or remove a member
 under **管理成员**. Clearing a list keeps the member.
 
+Tap **汇总** to see each person's subtotal, the combined total and who ordered
+each variant. Different sizes, colours and packaging stay separate. The app
+checks limits for each person while shopping. If the combined order exceeds
+a limit or mixes incompatible packaging, the summary flags the affected goods
+and keeps every requested quantity. Gift estimates assume a single order.
+If you split the purchase, each transaction earns gifts separately.
+
 ## Currency estimates and gifts
 
 The order total and gift thresholds use the show's original currency. In

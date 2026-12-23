@@ -443,6 +443,8 @@ input::placeholder { color: #7789a5; font-size: 14px; }
 .shopping-bar button { min-height: 42px; font-size: 14px; gap: 5px; white-space: nowrap; }
 .shopping-bar .icon { width: 16px; }
 .shopping-person { color: var(--accent); min-width: 0; }
+.shopping-total { font-weight: 500; color: var(--muted); flex: none; }
+.shopping-total strong { color: #13294c; font-variant-numeric: tabular-nums; }
 .shopping-person bdi, .total bdi {
   overflow: hidden;
   white-space: nowrap;
