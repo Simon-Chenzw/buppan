@@ -128,12 +128,11 @@ const samples = computed(() => ['徽章', '立牌', '收藏'].map((category, ind
 
 <style scoped>
 .list-page {
-  --list-width: min(700px, 100% - 2 * (var(--safe-side) + var(--gutter)));
   display: flex;
   flex-direction: column;
   flex: 1;
 }
-.list-nav, #list-content, .list-footer .checkout { width: var(--list-width); margin-inline: auto; }
+.list-nav, #list-content { width: var(--list-width); margin-inline: auto; }
 .list-nav {
   position: sticky;
   top: env(safe-area-inset-top);
@@ -203,20 +202,7 @@ const samples = computed(() => ['徽章', '立牌', '收藏'].map((category, ind
 }
 .samples img:nth-child(2) { transform: translateY(-8px); z-index: 1; margin-inline: -10px; }
 .samples img:nth-child(3) { transform: rotate(13deg) translateY(9px); }
-.list-footer {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
-  background: white;
-  padding: 4px 0 calc(12px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
-  box-shadow: 0 -4px 20px #123a7309;
-}
-.list-footer .checkout { margin-top: 0; }
-.list-footer .primary { width: 48%; gap: 6px; }
 @media (max-width: 380px) {
-  .list-footer .primary { font-size: 14px; }
-  .list-footer .icon { width: 16px; }
   .empty-list p { font-size: 13px; }
 }
 @media (max-height: 650px) {
@@ -229,22 +215,5 @@ const samples = computed(() => ['徽章', '立牌', '收藏'].map((category, ind
   .samples { grid-row: 1 / 3; padding-block: 8px; }
   .samples img { width: min(10vw, 16dvh, 74px); padding: 4px; }
   .empty-list h3 { align-self: end; margin: 0 0 4px; }
-  .list-footer { padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
-  .list-footer .checkout {
-    display: grid;
-    grid-template-columns: 1fr minmax(0, 1.4fr) 1fr;
-    gap: 10px;
-    align-items: center;
-  }
-  .list-footer :deep(.checkout-total) { display: contents; }
-  .list-footer :deep(.exchange-toggle) {
-    grid-area: 1 / 2;
-    flex-direction: column;
-    justify-content: center;
-    border: 0;
-    margin: 0;
-    font-size: 12px;
-  }
-  .list-footer .primary { width: 100%; min-height: 44px; font-size: 14px; }
 }
 </style>

@@ -8,7 +8,8 @@ import { LIST_HASH } from './share'
 import type { Product, Variant } from './catalog'
 import ListPage, { type ListView } from './ListPage.vue'
 import ShopPage from './ShopPage.vue'
-import CartSheet from './components/CartSheet.vue'
+import CartPage from './CartPage.vue'
+import GuestSheet from './components/GuestSheet.vue'
 import PeopleSheet from './components/PeopleSheet.vue'
 import EventPicker from './components/EventPicker.vue'
 import ExchangeSheet from './components/ExchangeSheet.vue'
@@ -32,23 +33,23 @@ const emit = defineEmits<{ switch: [plan: Plan]; rename: [name: string]; importe
 const { concert, me, friends, summary, currency, adjusted } = props.plan
 const [artist, ...show] = concert.name.split(' ')
 const view = ref<ListView>('mine')
-const panel = ref<'info' | 'profile' | 'events' | 'clear' | 'share' | 'guest' | 'add' | 'manage' | 'review'>()
+const panel = ref<'info' | 'profile' | 'events' | 'clear' | 'share' | 'guest' | 'add' | 'manage'>()
 const incoming = ref<string>()
 const preview = shallowRef<{ product: Product; variant?: Variant }>()
 const guestId = ref('')
 const guest = computed(() => friends.value.find(p => p.id === guestId.value))
 const draft = shallowRef<Person>()
-const shopping = ref(false)
+const page = ref<'list' | 'shop' | 'cart'>('list')
 const { count, total } = me.selection
-const sheetPerson = computed(() => panel.value === 'guest' ? guest.value : panel.value === 'review' ? draft.value : undefined)
 const checkoutTotal = computed(() => {
-  if (sheetPerson.value) return sheetPerson.value.selection.total.value
-  if (shopping.value || view.value === 'mine') return total.value
+  if (draft.value) return draft.value.selection.total.value
+  if (panel.value === 'guest' && guest.value) return guest.value.selection.total.value
+  if (page.value !== 'list' || view.value === 'mine') return total.value
   return summary.value.total
 })
 const gift = computed(() => giftProgress(total.value, concert.gift))
 const exchange = useExchange(concert.currency, props.exchange, checkoutTotal)
-const { converted, editing } = exchange
+const { editing } = exchange
 const eventLabel = [concert.location + '站', concert.day].filter(Boolean).join(' ')
 const storageWarning = computed(() => {
   if (props.status === 'unavailable') return '本地存储不可用，当前更改仅在此页面保留。'
@@ -101,60 +102,80 @@ function closeImport(plan?: Plan, id?: string) {
   }
   incoming.value = undefined
   if (!plan || !id) return
-  if (shopping.value) {
-    shopping.value = false
+  if (page.value !== 'list') {
+    page.value = 'list'
     history.replaceState(null, '', '/')
+    window.scrollTo(0, 0)
   }
   emit('imported', plan, id)
 }
 
-// Only the list and the catalog are pages. Editing a friend's order never
-// puts a name, selection or resumable draft in the URL or browser history.
+// Remember only the navigation path. Names and draft items stay out of history.
 let listScroll = 0
+let shopScroll = 0
 let returning = false
 function openShop(order?: Person) {
   listScroll = window.scrollY
+  shopScroll = 0
   draft.value = order
   panel.value = undefined
   history.pushState({ shopFromList: true, draft: !!order }, '', '/shop')
-  shopping.value = true
+  page.value = 'shop'
+  window.scrollTo(0, 0)
+}
+
+function openCart() {
+  shopScroll = window.scrollY
+  history.pushState({ shopFromList: !!history.state?.shopFromList, cartFromShop: true, draft: !!draft.value }, '', '/cart')
+  page.value = 'cart'
   window.scrollTo(0, 0)
 }
 
 function readPage() {
   returning = false
-  let next = location.pathname === '/shop' || location.pathname === '/shop/'
-  if (next && history.state?.draft && !draft.value) {
+  const path = location.pathname.replace(/\/$/, '')
+  let next: typeof page.value = path === '/shop' ? 'shop' : path === '/cart' ? 'cart' : 'list'
+  if (next !== 'list' && history.state?.draft && !draft.value) {
     // A refresh or Forward after leaving a draft cannot recreate its owner.
     history.replaceState(null, '', '/')
     view.value = 'people'
-    next = false
+    next = 'list'
   }
-  if (shopping.value === next) return
+  if (page.value === next) return
   preview.value = undefined
   incoming.value = undefined
   if (editing.value) exchange.close(false)
   panel.value = undefined
-  shopping.value = next
-  if (next) {
-    view.value = 'mine'
-  } else if (draft.value) {
+  if (page.value === 'shop' && next === 'cart') shopScroll = window.scrollY
+  page.value = next
+  if (next === 'list' && draft.value) {
     draft.value = undefined
     if (guest.value) panel.value = 'guest'
+  } else if (next !== 'list' && !draft.value) {
+    view.value = 'mine'
   }
-  nextTick(() => window.scrollTo(0, next ? 0 : listScroll))
+  nextTick(() => window.scrollTo(0, next === 'list' ? listScroll : next === 'shop' ? shopScroll : 0))
+}
+
+function goBack(steps: number, fallback: string) {
+  if (returning) return
+  if (steps) {
+    returning = true
+    history.go(-steps)
+  } else {
+    // Deep links do not necessarily have an in-app Back entry.
+    history.replaceState(null, '', fallback)
+    readPage()
+  }
+}
+
+function continueShopping() {
+  goBack(history.state?.cartFromShop ? 1 : 0, '/shop')
 }
 
 function returnToList() {
-  if (returning) return
-  if (history.state?.shopFromList) {
-    returning = true
-    history.back()
-  } else {
-    // A direct visit to /shop has no in-app Back entry.
-    history.replaceState(null, '', '/')
-    readPage()
-  }
+  const { shopFromList, cartFromShop } = history.state ?? {}
+  goBack(shopFromList ? (cartFromShop ? 2 : 1) : 0, '/')
 }
 
 function startDraft(name: string, person?: Person) {
@@ -171,8 +192,9 @@ function saveDraft() {
 }
 
 readPage()
-watch([shopping, view], () => {
-  const title = shopping.value ? '商城' : view.value === 'mine' ? '我的清单' : '代购清单'
+watch([page, view], () => {
+  const titles = { shop: '商城', cart: '购物车', list: view.value === 'mine' ? '我的清单' : '代购清单' }
+  const title = titles[page.value]
   document.title = title + ' · ' + concert.name + ' ' + eventLabel
 }, { immediate: true })
 
@@ -188,8 +210,10 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="app" :class="{ 'lists-home': !shopping }" :style="{ '--accent': concert.themeColor }">
-    <header v-if="shopping" class="shop-header">
+  <div class="app" :style="{ '--accent': concert.themeColor }">
+    <header v-if="page === 'shop'" class="hero shop-header" :class="concert.artworkLayout">
+      <img class="sky" :src="concert.cover" alt="" />
+      <img class="artwork" :src="concert.artwork" alt="" fetchpriority="high" />
       <div v-if="draft" class="wrap draft-bar">
         <button class="cancel-draft" @click="returnToList">取消</button>
         <strong>为<bdi>{{ draft.name }}</bdi>选购</strong>
@@ -201,7 +225,7 @@ onUnmounted(() => {
         <button class="shop-info" aria-label="物贩须知" @click="panel = 'info'"><Icon name="info" /></button>
       </div>
     </header>
-    <header v-else class="hero" :class="concert.artworkLayout">
+    <header v-else-if="page === 'list'" class="hero" :class="concert.artworkLayout">
       <img class="sky" :src="concert.cover" alt="" />
       <img class="artwork" :src="concert.artwork" alt="" fetchpriority="high" />
       <div class="topbar wrap">
@@ -230,12 +254,15 @@ onUnmounted(() => {
     <p v-if="storageWarning" class="storage-warning" role="alert">{{ storageWarning }}</p>
     <p v-else-if="adjusted" class="storage-warning" role="status">商品或限购已有变化，已按当前规则调整清单，请核对。</p>
 
-    <ListPage v-if="!shopping" v-model:view="view" :plan="plan" :exchange="exchange" :notice="storageWarning ? '' : notice"
+    <ListPage v-if="page === 'list'" v-model:view="view" :plan="plan" :exchange="exchange" :notice="storageWarning ? '' : notice"
       @shop="openShop()" @open="panel = $event" @import="incoming = ''" @select="showOrder" @zoom="zoom" />
-    <ShopPage v-if="draft" :plan="plan" :draft="draft" converted=""
-      @review="panel = 'review'" @finish="saveDraft" @zoom="zoom" />
+    <CartPage v-if="page === 'cart'" :plan="plan" :draft="draft" :exchange="exchange" :event-label="eventLabel"
+      @continue="continueShopping" @finish="draft ? saveDraft() : returnToList()" @share="panel = 'share'" @zoom="zoom" />
+    <KeepAlive v-if="draft">
+      <ShopPage v-if="page === 'shop'" :plan="plan" :draft="draft" :exchange="exchange" @cart="openCart" @zoom="zoom" />
+    </KeepAlive>
     <KeepAlive>
-      <ShopPage v-if="shopping && !draft" :plan="plan" :converted="converted" @back="returnToList" @zoom="zoom" />
+      <ShopPage v-if="page === 'shop' && !draft" :plan="plan" :exchange="exchange" @cart="openCart" @zoom="zoom" />
     </KeepAlive>
 
     <ImportSheet v-if="incoming !== undefined" :key="incoming" :input="incoming" :plans="plans"
@@ -277,7 +304,7 @@ onUnmounted(() => {
     </Sheet>
 
     <ExchangeSheet v-else-if="editing" :exchange="exchange" :amount="currency.format(checkoutTotal)" />
-    <CartSheet v-else-if="sheetPerson" :person="sheetPerson" :review="panel === 'review'"
+    <GuestSheet v-else-if="panel === 'guest' && guest" :person="guest"
       :plan="plan" :event-label="eventLabel" :exchange="exchange" :notice="notice"
       @close="panel = undefined" @manage="panel = 'manage'" @supplement="guest && startDraft(guest.name, guest)" @zoom="zoom" />
     <ImageViewer v-if="preview" v-bind="preview" @close="preview = undefined" />

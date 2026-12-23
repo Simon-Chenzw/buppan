@@ -2,23 +2,26 @@
 import { computed, nextTick, onDeactivated, ref, shallowRef } from 'vue'
 import type { Person } from './useGroup'
 import type { Plan } from './usePlanner'
-import { giftProgress } from './checkout'
+import type { Exchange } from './useExchange'
 import { limitText, matchesProduct, variantName, type Product, type Variant } from './catalog'
 import Icon from './components/Icon.vue'
+import GiftProgress from './components/GiftProgress.vue'
+import OrderTotal from './components/OrderTotal.vue'
 import ProductCard from './components/ProductCard.vue'
 import ProductImage from './components/ProductImage.vue'
 import QuantityStepper from './components/QuantityStepper.vue'
 import Sheet from './components/Sheet.vue'
 
-const props = defineProps<{ plan: Plan; draft?: Person; converted: string }>()
-defineEmits<{ back: []; review: []; finish: []; zoom: [product: Product, variant?: Variant] }>()
+const props = defineProps<{ plan: Plan; draft?: Person; exchange: Exchange }>()
+defineEmits<{ cart: []; zoom: [product: Product, variant?: Variant] }>()
 
 const { concert, me, currency } = props.plan
 const { products, members } = concert
 const selection = computed(() => props.draft?.selection ?? me.selection)
 const count = computed(() => selection.value.count.value)
 const total = computed(() => selection.value.total.value)
-const gift = computed(() => giftProgress(total.value, concert.gift))
+// A friend may want to save a draft after removing its last item.
+const showCheckout = computed(() => count.value > 0 || !!props.draft)
 const panel = shallowRef<Product>()
 onDeactivated(() => { panel.value = undefined })
 
@@ -60,7 +63,7 @@ const subtotal = computed(() => panel.value?.variants.reduce(
 </script>
 
 <template>
-  <main>
+  <main class="storefront">
     <div class="toolbar">
       <div class="tabs wrap">
         <nav aria-label="物贩系列">
@@ -106,25 +109,14 @@ const subtotal = computed(() => panel.value?.variants.reduce(
     </footer>
   </main>
 
-  <div v-if="draft" class="summary draft-summary">
-    <button class="review-order" @click="$emit('review')">
-      <Icon name="bag" /><span>已选 {{ count }} 件<strong>{{ currency.format(total) }}</strong></span><Icon name="next" />
-    </button>
-    <button class="primary finish-draft" :disabled="!draft.id && !count" @click="$emit('finish')">
-      <Icon name="check" />完成并返回
-    </button>
-  </div>
-  <button v-else-if="count" class="summary" :aria-label="'返回清单，已选 ' + count + ' 件，合计 ' + currency.format(total)" @click="$emit('back')">
-    <span class="bag"><Icon name="bag" /><span>{{ count }}</span></span>
-    <span class="summary-amount">
-      <span>
-        <strong>{{ currency.format(total) }}</strong>
-        <span v-if="gift?.earned" class="gift-count"><Icon name="gift" />×{{ gift.earned }}</span>
-      </span>
-      <small v-if="converted">≈ {{ converted }}</small>
-    </span>
-    <span class="primary"><Icon name="list" />返回清单</span>
-  </button>
+  <footer v-if="showCheckout || concert.gift" class="summary list-footer">
+    <GiftProgress :plan="plan" :total="total" compact />
+    <OrderTotal v-if="showCheckout" :plan="plan" :count="count" :total="total" :exchange="exchange">
+      <button class="primary open-cart" @click="$emit('cart')">
+        <Icon name="bag" />查看购物车
+      </button>
+    </OrderTotal>
+  </footer>
 
   <Sheet v-if="panel" :title="panel.shortName ?? panel.name" :code="panel.id.padStart(2, '0')" @close="panel = undefined">
     <div class="detail" :class="{ compact: member(panel.variants[0]) }">
