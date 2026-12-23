@@ -8,9 +8,10 @@ Built with Vue 3, TypeScript and Vite.
 
 Tap the show title to switch between Hong Kong and either day in Kobe.
 Hong Kong includes items 01–25. Both Kobe dates include items 01–18 from
-the first official merchandise sheet.
+the first official merchandise sheet. The profile button sets the optional
+name shown on all your lists.
 
-IndexedDB stores the last selected show and a separate list for each
+IndexedDB stores the name, last selected show and a separate list for each
 performance in the current browser. Preview and production URLs have separate
 storage. Clearing site data removes these lists. If storage is unavailable,
 the app warns you and keeps changes only until the page reloads.
