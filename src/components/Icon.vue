@@ -1,0 +1,26 @@
+<script setup lang="ts">
+const paths = {
+  bag: 'M5.5 7.5h13a1.5 1.5 0 0 1 1.5 1.4l.7 10.5a1.5 1.5 0 0 1-1.5 1.6H4.8a1.5 1.5 0 0 1-1.5-1.6L4 8.9a1.5 1.5 0 0 1 1.5-1.4ZM8.5 10V6a3.5 3.5 0 1 1 7 0v4',
+  info: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5.5M12 7.5v.2',
+  pin: 'M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+  calendar: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4m10-4v4M3 10h18',
+  search: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5',
+  zoom: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5M7 10.5h7M10.5 7v7',
+  grid: 'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z',
+  list: 'M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11',
+  plus: 'M5 12h14M12 5v14',
+  minus: 'M5 12h14',
+  close: 'm5 5 14 14M5 19 19 5',
+  check: 'm4 12 5 5L20 6',
+  edit: 'm4 16 12-12a2.83 2.83 0 0 1 4 4L8 20l-5 1 1-5Zm10-10 4 4',
+  external: 'M10 5H5v14h14v-5M11 13 21 3M13 3h8v8',
+}
+defineProps<{ name: keyof typeof paths }>()
+</script>
+
+<template>
+  <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path :d="paths[name]" />
+  </svg>
+</template>

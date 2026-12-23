@@ -1,55 +1,50 @@
 <script setup lang="ts">
+import { shallowRef } from 'vue'
 import concert from './events/mygo-9th-hk/event.json'
+import Icon from './components/Icon.vue'
+import Sheet from './components/Sheet.vue'
+import './style.css'
+
+const [artist, ...show] = concert.name.split(' ')
+const panel = shallowRef<'info'>()
 </script>
 
 <template>
-  <main :style="{ '--theme': concert.themeColor }">
-    <header><strong>buppan</strong>演出物贩清单</header>
-    <section>
-      <img :src="concert.cover" alt="" />
-      <h1>{{ concert.name }}</h1>
-      <span>{{ concert.location }}站　/　{{ concert.currency }}</span>
-    </section>
-    <p>物贩清单准备中</p>
-  </main>
+  <div class="app" :style="{ '--theme': concert.themeColor }">
+    <header class="hero">
+      <img class="sky" :src="concert.cover" alt="" />
+      <img class="artwork" :src="concert.artwork" alt="" fetchpriority="high" />
+      <div class="topbar wrap">
+        <h1 class="branding"><strong>{{ artist }}</strong> {{ show.join(' ') }}</h1>
+        <button class="info-button" aria-label="物贩须知" @click="panel = 'info'"><Icon name="info" />须知</button>
+      </div>
+      <div class="details wrap">
+        <h2>{{ concert.location }}站物贩</h2>
+        <span class="stripes" aria-hidden="true"></span>
+        <span class="venue">{{ concert.venue }}</span>
+        <time :datetime="concert.date">{{ concert.date.replaceAll('-', '.') }}</time>
+      </div>
+    </header>
+
+    <main>
+      <footer class="copyright">
+        <a :href="concert.lineupUrl" target="_blank" rel="noopener">官方物贩图 <Icon name="external" /></a>
+        <span>商品图与演出主视觉 ©BanG Dream! Project</span>
+      </footer>
+    </main>
+
+    <Sheet v-if="panel === 'info'" title="物贩须知" @close="panel = undefined">
+      <div class="instructions">
+        <h3>{{ concert.name }} · {{ concert.location }}站</h3>
+        <p>{{ concert.subtitle }}</p>
+        <p>{{ concert.date.replaceAll('-', '.') }} · {{ concert.venue }}</p>
+        <p>物贩　{{ concert.saleHall }}　{{ concert.saleHours }}<br />
+          演出　{{ concert.showHall }}　{{ concert.showTime }} 开演（预计）</p>
+        <p>仅限持票观众购买。日间场贩需通过 THE GULU 提前预约，演出结束后另开放 1 小时免预约排队购买。</p>
+        <a :href="concert.lineupUrl" target="_blank" rel="noopener">官方物贩图 <Icon name="external" /></a>
+        <a :href="concert.rulesUrl" target="_blank" rel="noopener">预约及现场规则 <Icon name="external" /></a>
+      </div>
+    </Sheet>
+
+  </div>
 </template>
-
-<style>
-body {
-  margin: 0;
-  display: grid;
-  place-items: center;
-  min-height: 100svh;
-  background: #f5f8fc;
-  color: #152340;
-  font: 15px/1.5 system-ui, sans-serif;
-}
-
-main { width: min(920px, 100vw - 40px); }
-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
-strong { color: var(--theme); font-size: 28px; font-style: italic; letter-spacing: -1px; }
-section {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: clamp(24px, 5vw, 50px);
-  border-radius: 18px;
-  color: white;
-  background: var(--theme);
-}
-img {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 82% center;
-}
-h1 { margin: 0 0 8px; font-size: clamp(23px, 7vw, 42px); font-style: italic; letter-spacing: -.04em; }
-p { margin: 24px 0; color: #566884; text-align: center; }
-@media (max-width: 720px) {
-  section { padding-bottom: 110px; background: #0b2262; }
-  img { mask-image: linear-gradient(transparent, black 70%); }
-}
-</style>
