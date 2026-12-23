@@ -1,0 +1,11 @@
+{
+  "name": "buppan",
+  "compatibility_date": "2026-12-22",
+  "build": {
+    "command": "npm run build"
+  },
+  "assets": {
+    "directory": "./dist"
+  },
+  "previews": {}
+}
