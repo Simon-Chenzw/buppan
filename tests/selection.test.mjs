@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import concert from '../src/events/mygo-9th-hk/event.json' with { type: 'json' }
+import kobe from '../src/events/mygo-9th-kobe/event.json' with { type: 'json' }
 import { useSelection } from '../src/useSelection.ts'
 
 const products = concert.products
@@ -58,4 +59,20 @@ test('removal never produces a negative count or stale items', () => {
   assert.equal(cart.count.value, 0)
   assert.equal(cart.total.value, 0)
   assert.deepEqual(cart.lines.value, [])
+})
+
+test('Kobe packs and boxes consume the same pack allowance', () => {
+  const cart = useSelection(kobe.products)
+  const badges = kobe.products.find(p => p.id === '6')
+  const [pack, box] = badges.variants
+  cart.change(badges, pack, 1)
+  for (let i = 0; i < 3; i++) cart.change(badges, box, 1)
+  assert.equal(cart.quantity(box), 2)
+  assert.equal(cart.total.value, 11550)
+  assert.equal(cart.canAdd(badges, box), false)
+  assert.equal(cart.canAdd(badges, pack), true)
+  cart.change(badges, pack, -1)
+  cart.change(badges, box, 1)
+  assert.equal(cart.canAdd(badges, pack), false)
+  assert.equal(cart.total.value, 16500)
 })

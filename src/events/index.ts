@@ -1,0 +1,34 @@
+import hongKong from './mygo-9th-hk/event.json' with { type: 'json' }
+import kobe from './mygo-9th-kobe/event.json' with { type: 'json' }
+import type { Product } from '../catalog'
+
+export interface Concert {
+  id: string
+  catalogVersion: number
+  name: string
+  location: string
+  currency: string
+  themeColor: string
+  cover: string
+  subtitle: string
+  sections: { name: string; series: string[] }[]
+  members: Record<string, { name: string; color: string }>
+  day?: string
+  date: string
+  venue: string
+  artwork: string
+  artworkLayout?: string
+  lineupUrl: string
+  rulesUrl: string
+  saleNote: string
+  catalogNote: string
+  saleHours: string
+  saleHall: string
+  showHall: string
+  showTime: string
+  products: Product[]
+}
+
+// The two Kobe performances share a catalog but have distinct, stable storage keys.
+const { days, ...catalog } = kobe
+export const concerts: Concert[] = [hongKong, ...days.map(day => ({ ...catalog, ...day }))]

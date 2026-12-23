@@ -3,21 +3,64 @@ import { existsSync } from 'node:fs'
 import test from 'node:test'
 import event from '../src/events/mygo-9th-hk/event.json' with { type: 'json' }
 import { matchesProduct } from '../src/catalog.ts'
+import { concerts } from '../src/events/index.ts'
 
 const { products } = event
 
-test('Hong Kong lineup has 25 numbered products and unique sellable variants', () => {
+test('performances have distinct storage keys, dated themes and valid catalog assets', () => {
+  assert.deepEqual(concerts.map(c => c.id), ['mygo-9th-hk', 'mygo-9th-kobe-day1', 'mygo-9th-kobe-day2'])
+  assert.equal(new Set(concerts.map(c => c.themeColor)).size, concerts.length)
+  for (const concert of concerts) {
+    assert.match(concert.date, /^\d{4}-\d{2}-\d{2}$/)
+    assert.ok(Number.isSafeInteger(concert.catalogVersion) && concert.catalogVersion > 0)
+    const files = [concert.cover, concert.artwork]
+    const ids = new Set()
+    for (const product of concert.products) {
+      assert.equal(concert.sections.filter(s => s.series.includes(product.series)).length, 1)
+      files.push(product.image, product.thumbnail.src)
+      for (const variant of product.variants) {
+        assert.ok(variant.id && !ids.has(variant.id), concert.id + ' / ' + variant.id)
+        ids.add(variant.id)
+        if (variant.image) files.push(variant.image)
+      }
+    }
+    for (const path of files) assert.ok(existsSync(new URL('../public' + path, import.meta.url)), path)
+  }
+})
+
+test('Hong Kong lineup has 25 numbered products', () => {
   assert.equal(event.currency, 'HKD')
   assert.deepEqual(products.map(p => p.id), Array.from({ length: 25 }, (_, i) => String(i + 1)))
-  const ids = new Set()
-  for (const product of products) {
-    assert.ok(product.name && product.category && product.series, product.id)
-    assert.equal(event.sections.filter(s => s.series.includes(product.series)).length, 1, product.id)
-    for (const { id } of product.variants) {
-      assert.ok(id && !ids.has(id), `Missing or duplicate variant ID on product ${product.id}`)
-      ids.add(id)
+  for (const product of products) assert.ok(product.name && product.category && product.series, product.id)
+})
+
+// Bushiroad's first Kobe lineup sheet, items 01–18.
+// https://x.com/Bushi_goods/status/2121152771118465122/photo/2
+test('both Kobe dates share the same JPY prices, sizes and per-order limits', () => {
+  const [, first, second] = concerts
+  assert.deepEqual([first.date, second.date], ['2026-11-14', '2026-11-15'])
+  assert.equal(first.currency, 'JPY')
+  assert.equal(second.currency, 'JPY')
+  assert.deepEqual(first.products, second.products)
+  const prices = [4400, 2420, 3300, 1210, 1760, 550, 1650, 660, 880, 1100, 6600, 990, 4400, 1760, 550, 1650, 550, 880]
+  assert.equal(first.products.length, prices.length)
+  first.products.forEach(({ id, variants, limit }, i) => {
+    assert.equal(id, String(i + 1))
+    if (['6', '12', '15'].includes(id)) {
+      const packs = id === '12' ? 5 : 10
+      assert.equal(limit, packs * 3)
+      assert.deepEqual(variants.map(v => [v.unit, v.price, v.units ?? 1]), [
+        ['包', prices[i], 1], ['盒', prices[i] * packs, packs],
+      ])
+    } else {
+      for (const variant of variants) {
+        assert.equal(variant.price, prices[i])
+        assert.equal(variant.limit ?? limit, 3)
+      }
     }
-  }
+    if (['1', '13'].includes(id)) assert.deepEqual(variants.map(v => v.size), ['M', 'L', 'XL'])
+    if (id === '11') assert.deepEqual(variants.map(v => v.size), ['L', 'XL'])
+  })
 })
 
 test('cards use separate thumbnails and every character or colour has a full image', () => {

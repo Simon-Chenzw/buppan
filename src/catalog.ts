@@ -1,10 +1,11 @@
-// Prices are in the event's original currency (whole HKD for Hong Kong).
+// Prices are in whole units of each concert's original currency.
 export interface Variant {
   id: string // Unique within the concert, using the printed variant number when available.
   price: number
   style?: string
   size?: string
   unit?: string
+  units?: number // Number of packs in a box for a shared purchase limit.
   image?: string
   limit?: number
 }
@@ -30,6 +31,7 @@ export function printedNumber(variant: Variant) {
 export function variantName(variant: Variant) {
   if (variant.unit === '盒') return '整盒'
   if (variant.unit === '枚') return '单枚'
+  if (variant.unit === '包') return '单包'
   return [variant.style, variant.size].filter(Boolean).join(' · ')
 }
 
@@ -38,6 +40,8 @@ export function limitText(product: Product) {
     return '限购 ' + product.variants.map(v => `${v.limit} ${v.unit}`).join(' 或 ')
   }
   const first = product.variants[0]
+  const box = product.variants.find(v => v.units)
+  if (box) return `每盒 ${box.units} 包，合计限购 ${product.limit} 包`
   if (product.limit === undefined) return `每款限购 ${first.limit} 件`
   return `${product.variants.length > 1 ? '合计' : ''}限购 ${product.limit} ${first.unit ?? '件'}`
 }
