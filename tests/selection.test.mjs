@@ -61,13 +61,50 @@ test('removal never produces a negative count or stale items', () => {
   assert.deepEqual(cart.lines.value, [])
 })
 
+test('snapshots store only variant counts and use current prices when restored', () => {
+  const cart = useSelection(products)
+  const band = byId('4')
+  cart.change(band, band.variants[0], 1)
+  const saved = cart.snapshot.value
+  assert.deepEqual(saved, { 4: 1 })
+  cart.clear()
+  assert.deepEqual(cart.snapshot.value, {})
+  assert.equal(cart.restore(saved), true)
+  assert.equal(cart.total.value, 50)
+
+  const day1 = useSelection(kobe.products)
+  const day2 = useSelection(kobe.products)
+  day1.restore({ 4: 2 })
+  day2.restore({ 4: 3 })
+  day1.clear()
+  assert.equal(day1.total.value, 0)
+  assert.equal(day2.total.value, 3630)
+  assert.equal(cart.total.value, 50)
+})
+
+test('restoring a list drops missing or invalid variants and reapplies current limits', () => {
+  const cart = useSelection(products)
+  assert.equal(cart.restore({
+    4: 9, 5: -1, 6: '1', 7: 0.5, 8: Infinity, removed: 1, '2-1': 3,
+    '15-white-m': 1, '15-black-xl': 2, '1-single': 2, '1-box': 1,
+  }), false)
+  assert.deepEqual(cart.snapshot.value, {
+    4: 2, '2-1': 2, '15-white-m': 1, '15-black-xl': 1, '1-single': 2,
+  })
+  assert.equal(cart.total.value, 900)
+  assert.equal(cart.restore(cart.snapshot.value), true)
+  for (const value of [null, [], 'invalid', { missing: undefined }]) {
+    assert.equal(cart.restore(value), false)
+    assert.equal(cart.total.value, 0)
+  }
+})
+
 test('Kobe packs and boxes consume the same pack allowance', () => {
   const cart = useSelection(kobe.products)
   const badges = kobe.products.find(p => p.id === '6')
   const [pack, box] = badges.variants
-  cart.change(badges, pack, 1)
-  for (let i = 0; i < 3; i++) cart.change(badges, box, 1)
-  assert.equal(cart.quantity(box), 2)
+  assert.equal(cart.restore({ '6-pack': 1, '6-box': 3 }), false)
+  assert.deepEqual(cart.snapshot.value, { '6-pack': 1, '6-box': 2 })
   assert.equal(cart.total.value, 11550)
   assert.equal(cart.canAdd(badges, box), false)
   assert.equal(cart.canAdd(badges, pack), true)
