@@ -1,3 +1,4 @@
+import { drawPhoto, loadImage, loadPhoto, painter, png } from './imageCanvas.ts'
 import { printedNumber, variantName } from './catalog.ts'
 import type { Plan } from './usePlanner'
 
@@ -22,52 +23,6 @@ export function listImageLayout(length: number) {
   })
 }
 
-// A missing photo must not prevent saving the item number, variant and price.
-function loadImage(url: string, signal?: AbortSignal) {
-  return new Promise<HTMLImageElement | undefined>(resolve => {
-    const image = new Image()
-    const timer = setTimeout(cancel, 4000)
-    function finish(result?: HTMLImageElement) {
-      clearTimeout(timer)
-      signal?.removeEventListener('abort', cancel)
-      image.onload = image.onerror = null
-      resolve(result)
-    }
-    function cancel() {
-      finish()
-      image.removeAttribute('src')
-    }
-    image.onload = () => finish(image)
-    image.onerror = () => finish()
-    signal?.addEventListener('abort', cancel, { once: true })
-    image.src = url
-  })
-}
-
-function png(canvas: HTMLCanvasElement) {
-  return new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('图片生成失败，请重试。')), 'image/png')
-  })
-}
-
-function painter(ctx: CanvasRenderingContext2D) {
-  function label(value: string, x: number, y: number, size: number, color: string,
-    maxWidth: number, weight = 700, align: CanvasTextAlign = 'left') {
-    ctx.fillStyle = color
-    ctx.textAlign = align
-    ctx.font = `${weight} ${size}px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif`
-    ctx.fillText(value, x, y, maxWidth)
-  }
-  function box(x: number, y: number, w: number, h: number, radius: number, color: string) {
-    ctx.fillStyle = color
-    ctx.beginPath()
-    if (ctx.roundRect) ctx.roundRect(x, y, w, h, radius)
-    else ctx.rect(x, y, w, h)
-    ctx.fill()
-  }
-  return { label, box }
-}
-
 export async function createListImages(plan: Plan, sender: string, signal?: AbortSignal): Promise<File[]> {
   signal?.throwIfAborted()
   const { concert, currency, me } = plan
@@ -90,12 +45,8 @@ export async function createListImages(plan: Plan, sender: string, signal?: Abor
     for (const [page, { start, end, rowHeight, height }] of layout.entries()) {
       signal?.throwIfAborted()
       const items = lines.slice(start, end)
-      const photos = await Promise.all(items.map(async ({ product, variant }) => {
-        const url = variant.image ?? product.image
-        const image = await loadImage(url, signal)
-        if (image || signal?.aborted || url === product.thumbnail.src) return image
-        return loadImage(product.thumbnail.src, signal)
-      }))
+      const photos = await Promise.all(items.map(({ product, variant }) =>
+        loadPhoto(variant.image ?? product.image, product.thumbnail.src, signal)))
       const cover = await artwork
       signal?.throwIfAborted()
       const bottom = height - footer
@@ -130,15 +81,7 @@ export async function createListImages(plan: Plan, sender: string, signal?: Abor
         const image = photos[index]
         const size = Math.min(280, rowHeight - 42)
         const x = 84 + size
-        if (image) {
-          const scale = size / Math.max(image.naturalWidth, image.naturalHeight)
-          const w = image.naturalWidth * scale
-          const h = image.naturalHeight * scale
-          ctx.drawImage(image, 54 + (size - w) / 2, y - h / 2, w, h)
-        } else {
-          box(54, y - size / 2, size, size, 20, '#eff4fb')
-          label('暂无图片', 54 + size / 2, y, 32, muted, size, 500, 'center')
-        }
+        drawPhoto(ctx, image, 54, y - size / 2, size, size)
         const code = printedNumber(variant) ?? product.id.padStart(2, '0')
         const style = concert.members[variant.style ?? '']?.name ?? variant.style
         const detail = [variantName({ ...variant, style }), product.series].filter(Boolean).join(' · ')

@@ -64,6 +64,21 @@ cached in the browser's IndexedDB. If a request fails, the app marks a cached
 estimate with **缓存**. Tap the amount to check the date. Without a rate,
 only the original total appears. No exchange rate table is bundled with the app.
 
+## Purchase images
+
+Tap **采购图** in **我的清单** for your own items or in **代购清单 → 现场采购**
+for the combined order. The combined image follows the **一起买** switch.
+It adds up identical variants, keeps sizes and packaging separate and flags
+items that require separate transactions. Both images omit names, links and
+QR codes.
+
+The browser generates 1080-pixel-wide PNGs locally. Each page shows up to
+eight variants with photos, item numbers, quantities and prices in the show's
+currency. Longer orders include a subtotal for each page and the full total.
+Tap **查看原图** to zoom in or **保存图片** to download. For multiple pages,
+use **保存本张** on each page. On supported phones, press and hold the image
+to save it to your photo library.
+
 ## Sharing a list
 
 Open your personal list and tap **分享**. The browser prepares a PNG with
@@ -110,7 +125,7 @@ npm ci
 npm run dev
 ```
 
-Run `npm test` to check the catalog, purchase limits, group lists, totals, gifts, currencies and sharing.
+Run `npm test` to check the catalog, purchase limits, group lists, totals, gifts, currencies, purchase images and sharing.
 Run `npm run build` to type-check the project and generate static files in `dist/`.
 Run `npm run preview` to serve the build locally.
 When hosting elsewhere, serve `index.html` for direct visits to `/shop` and `/cart`.
