@@ -19,6 +19,7 @@
   "devDependencies": {
     "@types/node": "^24.0.0",
     "@vitejs/plugin-vue": "^6.1.2",
+    "fake-indexeddb": "^6.2.9",
     "typescript": "~6.0.3",
     "vite": "^8.4.5",
     "vue-tsc": "^3.4.4"

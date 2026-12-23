@@ -10,6 +10,20 @@ export interface SavedList extends GroupSnapshot {
   catalogVersion: number
 }
 
+export function openStorageChannel(name: string) {
+  try {
+    return new BroadcastChannel(name)
+  } catch {
+    // Some private browsing contexts block cross-tab communication.
+    return undefined
+  }
+}
+
+export async function deleteOfflineFiles(storage: CacheStorage) {
+  const names = (await storage.keys()).filter(name => /^buppan-static-v\d+$/.test(name))
+  await Promise.all(names.map(name => storage.delete(name)))
+}
+
 export function openStorage(onDisconnect: () => void) {
   return new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open('buppan', DB_VERSION)
@@ -71,19 +85,42 @@ export function readStorage(db: IDBDatabase, eventIds: string[]) {
   })
 }
 
-export function writeStorage(db: IDBDatabase, key: string, value: string | SavedList) {
-  // Start the transaction immediately, including when the user reloads after tapping +.
-  return new Promise<void>((resolve, reject) => {
-    const store = typeof value === 'string' ? 'settings' : 'lists'
-    const tx = db.transaction(store, 'readwrite')
-    tx.oncomplete = () => resolve()
+export function clearStorage(db: IDBDatabase) {
+  const alias = randomName()
+  return new Promise<string>((resolve, reject) => {
+    const tx = db.transaction(['settings', 'lists'], 'readwrite')
+    tx.oncomplete = () => resolve(alias)
     tx.onabort = () => reject(tx.error)
-    const records = tx.objectStore(store)
-    if (typeof value !== 'string' && value.includeMe && value.people.length === 1
-      && !Object.keys(value.people[0].quantities).length) {
-      records.delete(key)
-    } else {
-      records.put(value, key)
+    try {
+      tx.objectStore('lists').clear()
+      const settings = tx.objectStore('settings')
+      settings.clear()
+      settings.put(alias, 'defaultName')
+    } catch (error) {
+      tx.abort()
+      reject(error)
+    }
+  })
+}
+
+export function writeStorage(db: IDBDatabase, key: string, value: string | SavedList, alias: string) {
+  // Start the transaction immediately, including when the user reloads after tapping +.
+  return new Promise<string>((resolve, reject) => {
+    const store = typeof value === 'string' ? 'settings' : 'lists'
+    const tx = db.transaction(store === 'lists' ? ['settings', 'lists'] : 'settings', 'readwrite')
+    const current = tx.objectStore('settings').get('defaultName')
+    tx.oncomplete = () => resolve(current.result)
+    tx.onabort = () => reject(tx.error)
+    current.onsuccess = () => {
+      // A sleeping tab must not restore old orders after another tab resets this profile.
+      if (current.result !== alias) return
+      const records = tx.objectStore(store)
+      if (typeof value !== 'string' && value.includeMe && value.people.length === 1
+        && !Object.keys(value.people[0].quantities).length) {
+        records.delete(key)
+      } else {
+        records.put(value, key)
+      }
     }
   })
 }

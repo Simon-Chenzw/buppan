@@ -1,8 +1,8 @@
 import { computed, onScopeDispose, reactive, ref, shallowRef, watch } from 'vue'
 import { readExchange } from './checkout'
 import type { Concert } from './events'
-import { profileName, randomName } from './identity'
-import { LIST_VERSION, openStorage, readStorage, writeStorage, type SavedList } from './storage'
+import { isDefaultName, profileName, randomName } from './identity'
+import { LIST_VERSION, clearStorage, openStorage, openStorageChannel, readStorage, writeStorage, type SavedList } from './storage'
 import { useGroup } from './useGroup'
 
 function createPlan(concert: Concert) {
@@ -31,6 +31,7 @@ export function usePlanner(concerts: Concert[]) {
   const pending = ref(0)
   let db: IDBDatabase | undefined
   let disposed = false
+  const resets = openStorageChannel('buppan-reset')
 
   function disconnect() {
     unavailable.value = true
@@ -43,11 +44,42 @@ export function usePlanner(concerts: Concert[]) {
     return pending.value > 0 ? 'saving' : 'saved'
   })
 
+  function resetProfile(alias: string) {
+    if (disposed || !isDefaultName(alias) || defaultName.value === alias) return
+    // Suspend synchronous persistence while discarding the previous profile.
+    ready.value = false
+    for (const plan of plans) {
+      plan.me.selection.clear()
+      plan.friends.value = []
+      plan.includeMe.value = true
+      plan.adjusted.value = plan.newer.value = false
+    }
+    username.value = ''
+    defaultName.value = alias
+    Object.assign(exchange, readExchange())
+    active.value = plans[0]
+    ready.value = true
+  }
+
+  if (resets) resets.onmessage = ({ data }) => {
+    if (ready.value && data?.previous === defaultName.value) resetProfile(data.alias)
+  }
+
+  async function clearData() {
+    if (!db || unavailable.value) throw new Error('本机存储不可用')
+    const previous = defaultName.value
+    const alias = await clearStorage(db)
+    resetProfile(alias)
+    if (!disposed) resets?.postMessage({ previous, alias })
+  }
+
   async function save(key: string, value: string | SavedList) {
     if (!ready.value || !db || unavailable.value) return
     pending.value++
     try {
-      await writeStorage(db, key, value)
+      const previous = defaultName.value
+      const current = await writeStorage(db, key, value, previous)
+      if (previous === defaultName.value && current !== previous) resetProfile(current)
     } catch {
       disconnect()
     } finally {
@@ -103,9 +135,10 @@ export function usePlanner(concerts: Concert[]) {
   void initialize().finally(() => clearTimeout(timeout))
   onScopeDispose(() => {
     disposed = true
+    resets?.close()
     clearTimeout(timeout)
     db?.close()
   })
 
-  return { plans, active, username, defaultName, exchange, status, ready }
+  return { plans, active, username, defaultName, exchange, status, ready, clearData }
 }
