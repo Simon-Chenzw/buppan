@@ -30,14 +30,20 @@ test('an empty personal list cannot export a friend’s items', async () => {
   await assert.rejects(createListImages(plan, '爱音', AbortSignal.abort()), { name: 'AbortError' })
 })
 
-test('PNG export captures only the initial personal order and its original currency', async t => {
+test('an empty group cannot export the excluded personal order', async () => {
+  const concert = concerts[0]
+  const plan = { concert, ...useGroup(concert.products) }
+  plan.me.selection.restore({ 4: 1 })
+  plan.includeMe.value = false
+  await assert.rejects(createListImages(plan, '', undefined, 'group'), /请先选择商品/)
+})
+
+function recordImages(t) {
   const concert = concerts[0]
   const currency = new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'HKD', minimumFractionDigits: 0 })
   const plan = { concert, currency, ...useGroup(concert.products) }
-  plan.addPerson('小灯', { 5: 1 })
-  plan.me.selection.restore({ '12-2': 2 })
-
   // Record the text sent to the canvas without depending on platform fonts or PNG encoders.
+  const pages = []
   const labels = []
   const ctx = {
     fillText(text) { labels.push(text) },
@@ -46,7 +52,10 @@ test('PNG export captures only the initial personal order and its original curre
   }
   const canvas = {
     getContext: () => ctx,
-    toBlob(callback, type) { callback(new Blob(['test'], { type })) },
+    toBlob(callback, type) {
+      pages.push(labels.splice(0))
+      callback(new Blob(['test'], { type }))
+    },
   }
   t.after(() => {
     delete globalThis.document
@@ -58,13 +67,63 @@ test('PNG export captures only the initial personal order and its original curre
     naturalHeight = 400
     set src(_) { queueMicrotask(() => this.onload()) }
   }
+  return { plan, currency, canvas, pages }
+}
+
+test('PNG export captures only the initial personal order and its original currency', async t => {
+  const { plan, currency, canvas, pages } = recordImages(t)
+  plan.addPerson('小灯', { 5: 1 })
+  plan.me.selection.restore({ '12-2': 2 })
   const rendering = createListImages(plan, '爱音')
   plan.me.selection.restore({ 4: 1 })
   const [file] = await rendering
+  const [labels] = pages
   assert.equal(file.type, 'image/png')
-  assert.ok(file.name.endsWith('.png'))
+  assert.equal(file.name, `${plan.concert.id}-list-1.png`)
   for (const text of ['爱音', '12-2', '×2', currency.format(100)]) assert.ok(labels.includes(text))
   for (const text of ['小灯', '04', '05', currency.format(120)]) assert.ok(!labels.includes(text))
   assert.equal(canvas.width, 0)
   assert.equal(canvas.height, 0)
+})
+
+test('group images combine quantities past the limit, honor the owner switch and omit private names', async t => {
+  const { plan, currency, pages } = recordImages(t)
+  plan.me.selection.restore({ 4: 1, 5: 1 })
+  plan.addPerson('朋友甲', { 4: 2, '15-white-m': 1 }, '原始昵称')
+  plan.addPerson('朋友乙', { 4: 1, '15-white-l': 1 })
+  plan.addPerson('空清单')
+  const [file] = await createListImages(plan, '本人昵称', undefined, 'group')
+  assert.equal(file.name, `${plan.concert.id}-group-list-1.png`)
+  assert.equal(file.type, 'image/png')
+  const [all] = pages
+  for (const text of ['代购汇总 · 3 人', '×4', '单价 ' + currency.format(50), currency.format(200), currency.format(800)]) {
+    assert.ok(all.includes(text), text)
+  }
+  assert.equal(all.filter(text => text === '04').length, 1)
+  assert.ok(all.some(text => text.includes('白色 · M')))
+  assert.ok(all.some(text => text.includes('白色 · L')))
+
+  plan.includeMe.value = false
+  await createListImages(plan, '', undefined, 'group')
+  const friends = pages[1]
+  assert.ok(friends.includes('代购汇总 · 2 人') && friends.includes('×3') && friends.includes(currency.format(630)))
+  assert.ok(!friends.includes('05'))
+  assert.doesNotMatch(pages.flat().join(' '), /朋友甲|朋友乙|原始昵称|空清单|本人昵称|分配|#list=|https?:\/\//)
+})
+
+test('every page of a group export uses the same snapshot, including when the owner list is empty', async t => {
+  const { plan, currency, pages } = recordImages(t)
+  const items = Object.fromEntries(plan.concert.products.map(p => [p.variants[0].id, 1]))
+  const friend = plan.addPerson('朋友甲', items)
+  const { total, count } = plan.summary.value
+  const rendering = createListImages(plan, '', undefined, 'group')
+  plan.removePerson(friend.id)
+  const files = await rendering
+  assert.equal(files.length, 3)
+  assert.equal(pages.flat().filter(text => text === '×1').length, count)
+  for (const [index, labels] of pages.entries()) {
+    assert.ok(labels.includes(`第 ${index + 1} / 3 页`))
+    assert.ok(labels.includes('代购汇总 · 1 人'))
+    assert.equal(labels.at(-1), currency.format(total))
+  }
 })

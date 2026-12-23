@@ -16,6 +16,11 @@ adjust quantities or share your list at `/cart`. Choose **继续选购** to retu
 to your place in the catalog or **完成选购** to go back to your personal list.
 The cart is a planning tool and does not place an order.
 
+Once a list contains items, its bottom bar keeps **采购图** and **分享图**
+in the same positions on both tabs. The third button opens the catalog
+(**继续选购**) on your own list or imports a friend's order (**导入清单**)
+on the group list.
+
 IndexedDB stores the profile, last selected show, friends, individual lists
 and purchase preferences for each performance in the current browser. List
 format v3 starts fresh and skips v1 and v2 local lists. Preview and production URLs
@@ -31,12 +36,14 @@ versions are tracked separately in [storage.ts](src/storage.ts).
 ## Shopping for friends
 
 Switch between **我的清单** and **代购清单** using the tabs on the home page.
-Under **代购清单**, choose **导入朋友清单** or **手动添加**.
+Under **代购清单**, use the import button at the bottom or tap **手动添加**
+beside **收单明细**.
 Open a friend's list to adjust quantities, rename the friend or remove the list.
 Tap **手动补选** to browse the catalog for that friend. Both manual entry and
 supplementary shopping use a draft. Choose **查看购物车 → 保存并返回** to save
 the draft. Cancelling from the catalog or reloading discards unsaved changes.
-The **一起买** switch includes your list in the combined purchase.
+The **一起买** switch at the top of the roster controls whether the combined
+total, purchase image and share image include your own items.
 
 The bottom bar shows the combined total. When buying for multiple people,
 expand **商品分配** to see who ordered each variant. Tap a name to open
@@ -80,12 +87,15 @@ to save it to your photo library.
 
 ## Sharing a list
 
-Open your personal list and tap **分享**. The browser prepares a PNG with
-your name, show, items, quantities and prices. Tap **分享图片** to send the
-image via your device's share sheet, or **保存图片** to download it. Recipients
-can read it in their chat app. Images are 1080 pixels wide and show up to
-12 variants each. On devices that support sharing several files, you can
-send all pages at once. Only your own items are shared.
+Tap **分享图** on either list. From **我的清单** or the cart's **分享**
+button, the image shows your name and personal order. From **代购清单**,
+it shows the number of buyers and combined quantities for each variant.
+The group image omits names, individual allocations and import links.
+
+Both images include the show, items, quantities and prices. Tap **分享图片**
+to send the PNG via your device's share sheet, or **保存图片** to download it.
+Images are 1080 pixels wide and show up to 12 variants each. On devices that
+support sharing several files, you can send all pages at once.
 
 Changing the name in the share sheet automatically saves it to your profile
 for all shows in this browser. You can also set it from the profile button.
@@ -97,10 +107,12 @@ anyone's identity.
 
 ### Asking a friend to buy for you
 
-Choose **代购链接** in the same sheet to copy a link or save a QR code.
+Go to **我的清单 → 分享图 → 代购链接** to copy a link or save a QR code.
+Links and QR codes contain only your own order.
 Anyone with the link can read this snapshot. Later edits do not change it.
 The buyer opens the link, scans the code or pastes the link or token under
-**代购清单 → 导入朋友清单**. All three paths open the same order confirmation.
+**代购清单 → 导入清单** (labelled **导入朋友清单** on an empty list).
+All three paths open the same order confirmation.
 The buyer can set a local name and confirm the order. Their personal list
 stays intact. Older anonymous links get a suggested name based on the show
 and contents. An identical order opens without adding quantities. When a

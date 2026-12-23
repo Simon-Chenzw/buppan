@@ -1,5 +1,6 @@
 import { computed, ref, shallowRef, watch, type Ref } from 'vue'
 import { createListImages } from './listImage'
+import type { PurchaseScope } from './purchaseImage'
 import type { Plan } from './usePlanner'
 
 function canSend(files: File[]) {
@@ -8,23 +9,24 @@ function canSend(files: File[]) {
 }
 
 // Prepare the files in advance. On iOS the native share call must run in the tap handler.
-export function useImageShare(plan: Plan, sender: Ref<string>) {
+export function useImageShare(plan: Plan, sender: Ref<string>, scope: PurchaseScope = 'mine') {
   const pages = shallowRef<{ file: File; url: string }[]>([])
   const index = ref(0)
   const current = computed(() => pages.value[index.value])
   const failed = ref(false)
   const retry = ref(0)
   const message = ref('')
-  watch([sender, plan.me.selection.snapshot, retry], ([name], previous, cleanup) => {
+  const order = scope === 'group' ? plan.summary : plan.me.selection.snapshot
+  watch([sender, order, retry], ([name], previous, cleanup) => {
     failed.value = false
     message.value = ''
     index.value = 0
     pages.value = []
-    if (!name) return
+    if (scope === 'mine' && !name) return
     const job = new AbortController()
     const timer = window.setTimeout(async () => {
       try {
-        const files = await createListImages(plan, name, job.signal)
+        const files = await createListImages(plan, name, job.signal, scope)
         if (job.signal.aborted) return
         if (!files.length) throw new Error('Empty list')
         pages.value = files.map(file => ({ file, url: URL.createObjectURL(file) }))

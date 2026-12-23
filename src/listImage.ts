@@ -1,5 +1,6 @@
 import { drawPhoto, loadImage, loadPhoto, painter, png } from './imageCanvas.ts'
 import { printedNumber, variantName } from './catalog.ts'
+import type { PurchaseScope } from './purchaseImage'
 import type { Plan } from './usePlanner'
 
 const width = 1080
@@ -23,14 +24,18 @@ export function listImageLayout(length: number) {
   })
 }
 
-export async function createListImages(plan: Plan, sender: string, signal?: AbortSignal): Promise<File[]> {
+export async function createListImages(plan: Plan, sender: string, signal?: AbortSignal,
+  scope: PurchaseScope = 'mine'): Promise<File[]> {
   signal?.throwIfAborted()
   const { concert, currency, me } = plan
   // Capture the entire order before awaiting images. Every page describes the same snapshot.
-  const lines = me.selection.lines.value
-  const count = me.selection.count.value
-  const total = me.selection.total.value
+  const combined = scope === 'group' ? plan.summary.value : undefined
+  const lines = combined?.lines ?? me.selection.lines.value
+  const count = combined?.count ?? me.selection.count.value
+  const total = combined?.total ?? me.selection.total.value
   if (!lines.length) throw new Error('请先选择商品。')
+  const name = combined ? `代购汇总 · ${plan.orders.value.length} 人` : sender || '我'
+  const filePrefix = combined ? 'group-list' : 'list'
   const layout = listImageLayout(lines.length)
   const files: File[] = []
   const canvas = document.createElement('canvas')
@@ -39,7 +44,6 @@ export async function createListImages(plan: Plan, sender: string, signal?: Abor
   const { label, box } = painter(ctx)
   const accent = concert.themeColor
   const colors = Object.values(concert.members)
-  const name = sender || '我'
   const artwork = loadImage(concert.artwork, signal)
   try {
     for (const [page, { start, end, rowHeight, height }] of layout.entries()) {
@@ -98,7 +102,7 @@ export async function createListImages(plan: Plan, sender: string, signal?: Abor
       label(currency.format(total), 1024, bottom + 78, 64, accent, 524, 750, 'right')
       const blob = await png(canvas)
       signal?.throwIfAborted()
-      files.push(new File([blob], `${concert.id}-list-${page + 1}.png`, { type: 'image/png' }))
+      files.push(new File([blob], `${concert.id}-${filePrefix}-${page + 1}.png`, { type: 'image/png' }))
     }
     return files
   } finally {
