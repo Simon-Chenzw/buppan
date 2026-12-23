@@ -38,8 +38,10 @@ a { color: var(--accent); }
   --accent-dark: color-mix(in srgb, var(--accent) 88%, #09224c);
   background: var(--page);
   min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  --list-width: min(700px, 100% - 2 * (var(--safe-side) + var(--gutter)));
 }
-.lists-home { display: flex; flex-direction: column; }
 .wrap { width: min(1240px, 100% - 2 * (var(--safe-side) + var(--gutter))); margin-inline: auto; }
 .topbar, .details, .tabs, nav, .tools, .layouts, .search, .limits, .line, .option, .line-controls {
   display: flex;
@@ -492,17 +494,12 @@ input::placeholder { color: #7789a5; font-size: 14px; }
 .draft-bar small, .draft-bar button { flex: none; }
 .draft-bar strong { display: flex; gap: 5px; flex: 1; justify-content: center; min-width: 0; font-size: 16px; white-space: nowrap; }
 .draft-bar bdi, .total bdi { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.draft-summary { display: flex; align-items: center; justify-content: space-between; z-index: 1; gap: 6px; }
-.review-order { text-align: left; color: var(--muted); min-height: 44px; gap: 6px; font-size: 13px; }
-.review-order strong { display: block; color: #102341; }
-.review-order .icon:last-child { width: 15px; }
 .total bdi { display: inline-block; max-width: min(16vw, 104px); vertical-align: bottom; }
 .clear-note { overflow-wrap: anywhere; }
 @media (max-width: 350px) {
   .topbar { gap: 4px; }
   .branding { font-size: 11px; }
   .branding strong { font-size: 17px; }
-  .draft-summary .primary { min-width: 115px; }
 }
 
 @media (max-width: 640px) {
@@ -511,4 +508,21 @@ input::placeholder { color: #7789a5; font-size: 14px; }
 @media (min-width: 521px) and (max-height: 520px) {
   .hero.shop-header { --art-height: 43px; }
   .shop-header.kobe .artwork { --art-width: 456px; }
+}
+
+.storefront { flex: 1; }
+.list-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: white;
+  padding: 9px 0 calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -4px 20px #123a7309;
+}
+.list-footer .checkout, .list-footer .gift { width: var(--list-width); margin-inline: auto; }
+.checkout .primary { width: 42%; gap: 6px; min-height: 48px; }
+@media (max-width: 380px) {
+  .checkout .primary { font-size: 14px; }
+  .checkout .primary .icon { width: 16px; }
 }
