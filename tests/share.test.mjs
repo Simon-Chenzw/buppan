@@ -8,6 +8,48 @@ import { useSelection } from '../src/useSelection.ts'
 const [hongKong, day1, day2] = concerts
 const items = { '1-box': 2, '2-1': 1, '15-black-xl': 2 }
 
+test('published event codes are stable and small orders have short share codes', () => {
+  assert.deepEqual(concerts.map(c => c.shareId), ['hk', 'k1', 'k2'])
+  assert.equal(new Set(concerts.map(c => c.shareId)).size, concerts.length)
+  for (const concert of concerts) {
+    assert.ok(encodeList(concert, { 4: 1 }).length <= 12)
+  }
+  assert.ok(encodeList(hongKong, items).length <= 18)
+})
+
+test('previously shared links still resolve to their original concert and quantities', () => {
+  const hk = '1.mygo-9th-hk.1..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAA'
+  const kobe = '1.mygo-9th-kobe-day2.1.54Gv.AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgoAAAA'
+  assert.deepEqual(decodeList('#list=' + hk, concerts), { concert: hongKong, name: '', quantities: { 4: 1 } })
+  assert.deepEqual(decodeList(kobe, concerts), {
+    concert: day2, name: '灯', quantities: { '6-pack': 10, '6-box': 2, '1-1': 1 },
+  })
+  assert.throws(() => decodeList(kobe.slice(0, -2), concerts))
+})
+
+test('packed quantities round-trip at each width and reject truncation or nonzero padding', () => {
+  const ids = hongKong.products.flatMap(p => p.variants.map(v => v.id))
+  for (const max of [3, 4, 15, 16, 255]) {
+    const counts = Object.fromEntries(ids.map((id, i) => [id, (i % max) + 1]))
+    counts[ids.at(-1)] = max
+    const token = encodeList(hongKong, counts)
+    assert.deepEqual(decodeList(token, concerts).quantities, counts)
+    const prefix = token.slice(0, token.lastIndexOf('.') + 1)
+    const data = Buffer.from(token.slice(prefix.length), 'base64url')
+    assert.throws(() => decodeList(prefix + data.subarray(0, -1).toString('base64url'), concerts))
+    if (max < 16) {
+      data[data.length - 1] |= 0x80
+      assert.throws(() => decodeList(prefix + data.toString('base64url'), concerts))
+    }
+  }
+})
+
+test('partial, duplicate, out-of-order and unknown item indexes are rejected', () => {
+  for (const data of [[2, 0, 1], [2, 1, 2, 1, 1], [2, 1, 2, 0, 1], [1, 67, 1], [1, 0, 0], [0, 3, 1]]) {
+    assert.throws(() => decodeList('2.hk.1..' + Buffer.from(data).toString('base64url'), concerts))
+  }
+})
+
 test('anonymous snapshots round-trip without the sender URL query or old fragment', () => {
   const token = encodeList(hongKong, items)
   const url = shareLink('https://example.org/shop/?other=private#old', token)

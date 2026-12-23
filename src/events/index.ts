@@ -5,6 +5,8 @@ import type { GiftRule } from '../checkout'
 
 export interface Concert {
   id: string
+  /** Stable across catalog updates. Never reuse a published share ID. */
+  shareId: string
   catalogVersion: number
   name: string
   location: string
