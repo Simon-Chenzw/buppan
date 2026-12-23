@@ -6,7 +6,7 @@ import Sheet from './Sheet.vue'
 
 const props = defineProps<{ status: StorageStatus; clearData: (withCache: boolean) => Promise<void> }>()
 const emit = defineEmits<{ close: [] }>()
-const cacheAvailable = computed(() => 'caches' in window && pwa.offline !== 'cleared')
+const cacheAvailable = computed(() => !pwa.preview && 'caches' in window && pwa.offline !== 'cleared')
 const cache = ref(cacheAvailable.value)
 const data = ref(false)
 const busy = ref(false)
@@ -42,7 +42,8 @@ async function clear() {
       <label>
         <input id="clear-cache" v-model="cache" type="checkbox" :disabled="busy || !cacheAvailable" />
         <span>离线缓存
-          <small v-if="cacheAvailable">清除应用页面和商品图片。下次联网打开时会重新下载。</small>
+          <small v-if="pwa.preview">预览版不缓存离线资源，图片按需加载。</small>
+          <small v-else-if="cacheAvailable">清除应用页面和商品图片。下次联网打开时会重新下载。</small>
           <small v-else>{{ pwa.offline === 'cleared' ? '已清除离线缓存' : '此浏览器不支持离线缓存' }}</small>
         </span>
       </label>
