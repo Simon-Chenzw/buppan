@@ -11,8 +11,10 @@ Hong Kong and either day in Kobe. Hong Kong includes items 01–25. Both Kobe
 dates include items 01–18 from the first official merchandise sheet.
 
 Tap **去商城选购** or **继续选购** to open the catalog at `/shop`. Each change
-updates your personal list immediately. Tap **我的清单** in the header,
-**返回清单** at the bottom or use the browser's Back button to return.
+updates your personal list immediately. Tap **查看购物车** to check the items,
+adjust quantities or share your list at `/cart`. Choose **继续选购** to return
+to your place in the catalog or **完成选购** to go back to your personal list.
+The cart is a planning tool and does not place an order.
 
 IndexedDB stores the profile, last selected show, friends, individual lists
 and purchase preferences for each performance in the current browser. List
@@ -32,8 +34,9 @@ Switch between **我的清单** and **代购清单** using the tabs on the home 
 Under **代购清单 → 按人收单**, choose **导入朋友清单** or **手动添加**.
 Open a friend's list to adjust quantities, rename the friend or remove the list.
 Tap **手动补选** to browse the catalog for that friend. Both manual entry and
-supplementary shopping use a draft. Tap **完成并返回** to save it or **取消**
-to discard it. The **一起买** switch includes your list in the combined purchase.
+supplementary shopping use a draft. Choose **查看购物车 → 保存并返回** to save
+the draft. Cancelling from the catalog or reloading discards unsaved changes.
+The **一起买** switch includes your list in the combined purchase.
 
 Tap **现场采购** to see the combined order. Tap **展开分配** to see who
 ordered each variant. All three views show the total in the same bottom bar.
@@ -108,7 +111,7 @@ npm run dev
 Run `npm test` to check the catalog, purchase limits, group lists, totals, gifts, currencies and sharing.
 Run `npm run build` to type-check the project and generate static files in `dist/`.
 Run `npm run preview` to serve the build locally.
-When hosting elsewhere, serve `index.html` for direct visits to `/shop`.
+When hosting elsewhere, serve `index.html` for direct visits to `/shop` and `/cart`.
 
 ## Product images
 

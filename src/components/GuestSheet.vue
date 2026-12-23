@@ -11,7 +11,6 @@ import Sheet from './Sheet.vue'
 defineProps<{
   plan: Plan
   person: Person
-  review?: boolean
   eventLabel: string
   notice: string
   exchange: Exchange
@@ -25,32 +24,30 @@ defineEmits<{
 </script>
 
 <template>
-  <Sheet :title="review ? '为' + person.name + '选购' : person.name + '的清单'" cart @close="$emit('close')">
+  <Sheet :title="person.name + '的清单'" cart @close="$emit('close')">
     <template #actions>
-      <button v-if="!review" class="edit-person sheet-action" @click="$emit('manage')">
+      <button class="edit-person sheet-action" @click="$emit('manage')">
         <Icon name="edit" />管理
       </button>
     </template>
     <div class="cart-heading">
       <strong>{{ eventLabel }} · {{ plan.concert.date.replaceAll('-', '.') }}</strong>
-      <span v-if="review">尚未保存</span>
-      <button v-else class="return-group" @click="$emit('close')">返回代购</button>
+      <button class="return-group" @click="$emit('close')">返回代购</button>
     </div>
     <OrderItems :plan="plan" :person="person" @zoom="(p, v) => $emit('zoom', p, v)">
       <template #empty>
         <div class="empty">
           <Icon name="bag" />
           <h3>还没有选购商品</h3>
-          <p>{{ review ? '继续选购后再保存清单' : '点击下方「手动补选」添加商品' }}</p>
+          <p>点击下方「手动补选」添加商品</p>
         </div>
       </template>
     </OrderItems>
-    <p v-if="!review" class="notice" role="status">{{ notice }}</p>
+    <p class="notice" role="status">{{ notice }}</p>
     <template #footer>
-      <OrderTotal :plan="plan" :exchange="exchange" :review="review"
+      <OrderTotal :plan="plan" :exchange="exchange"
         :count="person.selection.count.value" :total="person.selection.total.value">
-        <button v-if="review" class="primary" @click="$emit('close')">继续选购</button>
-        <button v-else class="primary supplement-button" @click="$emit('supplement')">
+        <button class="primary supplement-button" @click="$emit('supplement')">
           <Icon name="plus" />手动补选
         </button>
       </OrderTotal>

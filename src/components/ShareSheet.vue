@@ -27,7 +27,7 @@ const imageDescription = computed(() => {
 const field = useTemplateRef('field')
 const notice = ref('')
 const canShare = typeof navigator.share === 'function'
-const link = computed(() => shareLink(location.href,
+const link = computed(() => shareLink(location.origin,
   encodeList(concert, snapshot.value, sender.value)))
 watch([sender, handoff], () => {
   notice.value = ''

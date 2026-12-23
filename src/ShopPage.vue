@@ -11,7 +11,7 @@ import QuantityStepper from './components/QuantityStepper.vue'
 import Sheet from './components/Sheet.vue'
 
 const props = defineProps<{ plan: Plan; draft?: Person; converted: string }>()
-defineEmits<{ back: []; review: []; finish: []; zoom: [product: Product, variant?: Variant] }>()
+defineEmits<{ cart: []; zoom: [product: Product, variant?: Variant] }>()
 
 const { concert, me, currency } = props.plan
 const { products, members } = concert
@@ -60,7 +60,7 @@ const subtotal = computed(() => panel.value?.variants.reduce(
 </script>
 
 <template>
-  <main>
+  <main class="storefront">
     <div class="toolbar">
       <div class="tabs wrap">
         <nav aria-label="物贩系列">
@@ -106,15 +106,7 @@ const subtotal = computed(() => panel.value?.variants.reduce(
     </footer>
   </main>
 
-  <div v-if="draft" class="summary draft-summary">
-    <button class="review-order" @click="$emit('review')">
-      <Icon name="bag" /><span>已选 {{ count }} 件<strong>{{ currency.format(total) }}</strong></span><Icon name="next" />
-    </button>
-    <button class="primary finish-draft" :disabled="!draft.id && !count" @click="$emit('finish')">
-      <Icon name="check" />完成并返回
-    </button>
-  </div>
-  <button v-else-if="count" class="summary" :aria-label="'返回清单，已选 ' + count + ' 件，合计 ' + currency.format(total)" @click="$emit('back')">
+  <button v-if="count || draft" class="summary" :aria-label="'查看购物车，已选 ' + count + ' 件，合计 ' + currency.format(total)" @click="$emit('cart')">
     <span class="bag"><Icon name="bag" /><span>{{ count }}</span></span>
     <span class="summary-amount">
       <span>
@@ -123,7 +115,7 @@ const subtotal = computed(() => panel.value?.variants.reduce(
       </span>
       <small v-if="converted">≈ {{ converted }}</small>
     </span>
-    <span class="primary"><Icon name="list" />返回清单</span>
+    <span class="primary"><Icon name="bag" />查看购物车</span>
   </button>
 
   <Sheet v-if="panel" :title="panel.shortName ?? panel.name" :code="panel.id.padStart(2, '0')" @close="panel = undefined">
