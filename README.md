@@ -9,12 +9,13 @@ Built with Vue 3, TypeScript and Vite.
 Tap the show title to switch between Hong Kong and either day in Kobe.
 Hong Kong includes items 01–25. Both Kobe dates include items 01–18 from
 the first official merchandise sheet. The profile button sets the optional
-name shown on all your lists.
+name shown on your own lists.
 
-IndexedDB stores the name, last selected show and a separate list for each
-performance in the current browser. Preview and production URLs have separate
-storage. Clearing site data removes these lists. If storage is unavailable,
-the app warns you and keeps changes only until the page reloads.
+IndexedDB stores the profile, last selected show, members, selected person
+and individual lists for each performance in the current browser. List
+format v2 starts fresh and skips v1 local lists. Preview and production URLs
+have separate storage. Clearing site data removes these lists. If storage is
+unavailable, the app keeps changes only until the page reloads and shows a warning.
 
 Concert IDs in [the event registry](src/events/index.ts) are permanent list keys.
 Keep variant IDs stable within a concert and increment `catalogVersion` when
@@ -66,7 +67,7 @@ npm ci
 npm run dev
 ```
 
-Run `npm test` to check the catalog, purchase limits, totals, gifts, currencies and sharing.
+Run `npm test` to check the catalog, purchase limits, group lists, totals, gifts, currencies and sharing.
 Run `npm run build` to type-check the project and generate static files in `dist/`.
 Run `npm run preview` to serve the build locally.
 

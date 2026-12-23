@@ -37,9 +37,9 @@ if (text.value) parse()
 const concert = computed(() => preview.value?.plan.concert)
 const gift = computed(() => giftProgress(preview.value?.selection.total.value ?? 0, concert.value?.gift))
 const duplicate = computed(() => !!preview.value && sameList(
-  preview.value.plan.selection.snapshot.value, preview.value.selection.snapshot.value,
+  preview.value.plan.selection.value.snapshot.value, preview.value.selection.snapshot.value,
 ))
-const conflict = computed(() => !duplicate.value && !!preview.value?.plan.selection.count.value)
+const conflict = computed(() => !duplicate.value && !!preview.value?.plan.selection.value.count.value)
 
 function accept() {
   if (!preview.value) return
@@ -48,7 +48,7 @@ function accept() {
     return
   }
   const { plan, selection } = preview.value
-  if (!duplicate.value) plan.selection.restore(selection.snapshot.value)
+  if (!duplicate.value) plan.selection.value.restore(selection.snapshot.value)
   emit('imported', plan)
 }
 </script>
@@ -65,7 +65,7 @@ function accept() {
       <p v-if="gift?.earned" class="bonus"><Icon name="gift" />{{ gift.name }} × {{ gift.earned }}</p>
       <p v-if="duplicate" class="message">与本场已有清单相同，无需重复导入。</p>
       <p v-else-if="conflict" class="message warning">
-        本场已有 {{ preview.plan.selection.count.value }} 件，合计 {{ preview.plan.currency.format(preview.plan.selection.total.value) }}。
+        本场已有 {{ preview.plan.selection.value.count.value }} 件，合计 {{ preview.plan.currency.format(preview.plan.selection.value.total.value) }}。
         {{ confirming ? '原清单将被替换，其他场次不受影响。' : '导入会替换本场清单，数量不会叠加。' }}
       </p>
       <p v-if="unavailable" class="message warning">本地存储不可用，导入结果仅在当前页面保留。</p>

@@ -39,7 +39,7 @@ const layout = ref<'grid' | 'list'>('grid')
 const panel = shallowRef<'info' | 'cart' | 'profile' | 'events' | 'clear' | 'share' | Product>()
 const incoming = ref<string>()
 const preview = shallowRef<{ product: Product; variant?: Variant }>()
-const { quantity, productCount, canAdd, change, lines, count, total } = selection
+const { quantity, productCount, canAdd, change, lines, count, total } = selection.value
 const gift = computed(() => giftProgress(total.value, concert.gift))
 const exchange = useExchange(concert.currency, props.exchange, total)
 const { converted, editing, manual, failed, loading, quote } = exchange
