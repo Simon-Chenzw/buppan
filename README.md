@@ -4,7 +4,13 @@ A mobile-first concert merch planner for fans and friends.
 
 Built with Vue 3, TypeScript and Vite.
 
-Cloudflare Workers serves [buppan.gokoruri.com](https://buppan.gokoruri.com/) and the original
+## Installation
+
+Open [buppan.gokoruri.com](https://buppan.gokoruri.com/) online and tap the
+profile icon. Choose **添加到主屏幕** to install. On iPhone or iPad, use
+Safari's **分享 → 添加到主屏幕**.
+
+Cloudflare Workers serves the custom domain and the original
 `buppan.simonchenzw.workers.dev` address. They have separate browser storage.
 Existing lists stay at the address where you created them. New links and QR
 codes from either production address use the custom domain. Branch previews
