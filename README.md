@@ -41,8 +41,10 @@ unregisters. Reload once to see the new page if the previous one is still open.
 
 ## Shows and local lists
 
-Select a show to open **我的清单** at `/event/<id>`. Use the back arrow
-in the header to choose another show.
+The home page lists shows in chronological order. It highlights the next
+merchandise sale that has yet to start. Show and sale times use the venue's
+local time. Select a show to open **我的清单** at `/event/<id>`. Use the
+back arrow in the header to return to the directory.
 Hong Kong includes items 01–25. Both Kobe
 dates include items 01–18 from the first official merchandise sheet.
 
