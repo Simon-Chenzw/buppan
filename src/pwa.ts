@@ -1,17 +1,27 @@
-import { reactive } from 'vue'
+import { computed, reactive } from 'vue'
 
 interface InstallPrompt extends Event {
   prompt(): Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 
+type Offline = 'unsupported' | 'preparing' | 'ready' | 'failed'
+type Update = 'idle' | 'checking' | 'current' | 'waiting' | 'applying' | 'reload' | 'failed'
+
 // Shared across concerts. Switching shows must not discard a pending install prompt.
 export const pwa = reactive({
   enabled: import.meta.env.PROD,
+  online: navigator.onLine,
+  offline: 'unsupported' as Offline,
+  update: 'idle' as Update,
+  dismissed: false,
   installed: matchMedia('(display-mode: standalone)').matches || !!(navigator as Navigator & { standalone?: boolean }).standalone,
   canInstall: false,
 })
+export const updateReady = computed(() => pwa.update === 'waiting' || pwa.update === 'reload')
 
 let prompt: InstallPrompt | undefined
+let registration: ServiceWorkerRegistration | undefined
+let lastCheck = 0
 
 export async function install() {
   if (!prompt) return false
@@ -26,6 +36,81 @@ export async function install() {
   }
 }
 
+function observe(worker: ServiceWorker) {
+  function changed() {
+    if (worker.state === 'installing' && registration?.active) pwa.update = 'checking'
+    if (worker.state === 'installed' && registration?.active) {
+      pwa.dismissed = false
+      pwa.update = 'waiting'
+    }
+    if (worker.state === 'activated') {
+      pwa.offline = 'ready'
+      if (pwa.update === 'checking') pwa.update = 'current'
+    }
+    if (worker.state === 'redundant' && pwa.update === 'checking') {
+      pwa.update = 'failed'
+      if (!registration?.active) pwa.offline = 'failed'
+    }
+  }
+  worker.addEventListener('statechange', changed)
+  changed()
+}
+
+function verify(worker: ServiceWorker) {
+  const channel = new MessageChannel()
+  const timeout = window.setTimeout(() => finish(false), 60000)
+  function finish(ready: boolean) {
+    clearTimeout(timeout)
+    channel.port1.close()
+    if (registration?.active === worker) pwa.offline = ready ? 'ready' : 'failed'
+  }
+  channel.port1.onmessage = event => finish(event.data === true)
+  worker.postMessage('CHECK_OFFLINE', [channel.port2])
+}
+
+export async function checkUpdates() {
+  if (pwa.update === 'checking' || pwa.update === 'applying' || pwa.update === 'reload') return
+  lastCheck = Date.now()
+  pwa.update = 'checking'
+  if (pwa.offline !== 'ready') pwa.offline = 'preparing'
+  try {
+    if (!registration?.active) {
+      // Re-registering a working offline app can stall while the browser checks the network.
+      const existing = await navigator.serviceWorker.getRegistration('/')
+      const reuse = existing?.active?.scriptURL === new URL('/sw.js', location.origin).href
+      if (!reuse && !pwa.online) {
+        pwa.offline = 'failed'
+        pwa.update = 'idle'
+        return
+      }
+      const reg = reuse ? existing : await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+      registration = reg
+      reg.addEventListener('updatefound', () => {
+        if (reg.installing) observe(reg.installing)
+      })
+      if (reg.installing) observe(reg.installing)
+      if (reg.active?.state === 'activating') observe(reg.active)
+    }
+    const { active } = registration
+    if (active?.state === 'activated') {
+      verify(active)
+      if (pwa.online && !registration.waiting && !registration.installing) await registration.update()
+    }
+    if (registration.waiting && active) pwa.update = 'waiting'
+    else if (!registration.installing) pwa.update = pwa.online ? 'current' : 'idle'
+  } catch {
+    pwa.update = 'failed'
+    if (!registration?.active) pwa.offline = 'failed'
+  }
+}
+
+export function applyUpdate() {
+  if (pwa.update === 'reload') return location.reload()
+  if (!registration?.waiting) return
+  pwa.update = 'applying'
+  registration.waiting.postMessage('APPLY_UPDATE')
+}
+
 export function startPwa() {
   if (!pwa.enabled) return
   window.addEventListener('beforeinstallprompt', event => {
@@ -38,4 +123,24 @@ export function startPwa() {
     pwa.canInstall = false
     pwa.installed = true
   })
+  if (!('serviceWorker' in navigator) || !window.isSecureContext) return
+  let controlled = !!navigator.serviceWorker.controller
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (pwa.update === 'applying') return location.reload()
+    // Other tabs may have unsaved drafts. Only reload the tab that opted in.
+    if (controlled) {
+      pwa.dismissed = false
+      pwa.update = 'reload'
+    }
+    controlled = true
+  })
+  window.addEventListener('offline', () => { pwa.online = false })
+  window.addEventListener('online', () => {
+    pwa.online = true
+    void checkUpdates()
+  })
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && pwa.online && Date.now() - lastCheck > 3600000) void checkUpdates()
+  })
+  void checkUpdates()
 }

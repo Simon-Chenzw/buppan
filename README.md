@@ -4,11 +4,22 @@ A mobile-first concert merch planner for fans and friends.
 
 Built with Vue 3, TypeScript and Vite.
 
-## Installation
+## Installation and offline use
 
 Open [buppan.gokoruri.com](https://buppan.gokoruri.com/) online and tap the
 profile icon. Choose **添加到主屏幕** to install. On iPhone or iPad, use
-Safari's **分享 → 添加到主屏幕**.
+Safari's **分享 → 添加到主屏幕**. Open the installed app online before the
+show and wait for **所有场次均可离线选购和出图** in **个人设置**.
+
+The first visit caches the app and all listed merchandise photos (about
+9 MB). You can then reopen the list, shop or cart, import a saved link and
+generate images offline. Live rates and external sites need a connection.
+If the browser evicts files, reconnect and tap **重试** in settings.
+
+When a new version finishes downloading, choose **立即更新** or **稍后**
+on the list. You can also check for updates in **个人设置**. A failed
+download leaves the current version available. Only the tab that requests
+the update reloads immediately.
 
 Cloudflare Workers serves the custom domain and the original
 `buppan.simonchenzw.workers.dev` address. They have separate browser storage.
@@ -151,7 +162,11 @@ npm run dev
 
 Run `npm test` to check the catalog, purchase limits, group lists, totals, gifts, currencies, purchase images and sharing.
 Run `npm run build` to type-check the project and generate static files in `dist/`.
-Run `npm run preview` to serve the build locally.
+Run `npm run preview` to serve the build locally. Test offline behavior on
+localhost or HTTPS with a production build. The development server skips
+service worker registration. Vite generates `dist/sw.js` from the build
+outputs. A release reuses unchanged files and validates new downloads
+against their build hashes before activation.
 When hosting elsewhere, serve `index.html` for direct visits to `/shop` and `/cart`.
 
 ## Product images

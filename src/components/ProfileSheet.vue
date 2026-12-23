@@ -22,7 +22,7 @@ function save() {
     <form id="profile" @submit.prevent="save">
       <UsernameField v-model="name" :default-name="defaultName" :unavailable="status === 'unavailable'" />
     </form>
-    <AppSettings v-if="pwa.enabled && !pwa.installed" />
+    <AppSettings v-if="pwa.enabled" :can-reload="name === username && status !== 'saving' && status !== 'unavailable'" />
     <template #footer>
       <button class="cancel" @click="emit('close')">取消</button>
       <button class="primary" type="submit" form="profile"><Icon name="check" />保存</button>
