@@ -38,14 +38,6 @@ export function useGroup(products: Product[]) {
     (p.id !== me.id || includeMe.value) && Object.keys(p.quantities).length))
   const summary = computed(() => purchaseSummary(products, orders.value))
 
-  const activeId = ref(me.id)
-  const current = computed(() => people.value.find(p => p.id === activeId.value) ?? me)
-  const selection = computed(() => current.value.selection)
-  const multiple = computed(() => people.value.length > 1)
-  function selectPerson(id: string) {
-    if (people.value.some(p => p.id === id)) activeId.value = id
-  }
-
   function nameError(name: string, exceptId?: string) {
     return validateName(people.value, name.trim(), exceptId)
   }
@@ -68,7 +60,6 @@ export function useGroup(products: Product[]) {
     const id = crypto.getRandomValues(new Uint32Array(4)).join('-')
     const person = { id, name: name.trim(), selection, source }
     friends.value = [...friends.value, person]
-    selectPerson(id)
     return person
   }
 
@@ -111,7 +102,6 @@ export function useGroup(products: Product[]) {
   }
 
   return {
-    current, selection, multiple, selectPerson,
     me, friends, people, includeMe, orders, snapshot, summary, nameError, suggestName, addPerson,
     replacePerson, renamePerson, removePerson, restoreGroup,
   }
