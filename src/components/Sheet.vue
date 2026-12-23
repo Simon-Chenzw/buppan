@@ -12,7 +12,7 @@ onMounted(() => dialog.value?.showModal())
   <dialog ref="dialog" aria-labelledby="sheet-heading" @close="$emit('close')" @click.self="dialog?.close()">
     <div class="sheet" :class="{ cart }">
       <header>
-        <h2 id="sheet-heading">{{ title }}<span v-if="code" class="code">{{ code }}</span></h2>
+        <h2 id="sheet-heading" tabindex="-1" autofocus>{{ title }}<span v-if="code" class="code">{{ code }}</span></h2>
         <div v-if="$slots.actions" class="actions"><slot name="actions" /></div>
         <button type="button" aria-label="关闭" @click="dialog?.close()"><Icon name="close" /></button>
       </header>
@@ -61,6 +61,7 @@ header button {
 }
 header button:hover { color: var(--accent); }
 header .icon { width: 18px; height: 18px; }
+h2:focus { outline: none; }
 h2 {
   margin: 0;
   font-size: clamp(18px, 5.4vw, 21px);
