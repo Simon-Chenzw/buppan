@@ -118,9 +118,9 @@ textarea {
   width: 100%;
   margin: 8px 0;
   padding: 10px;
-  background: var(--page);
+  background: #f7f8fa;
   color: inherit;
-  border: 1px solid var(--line);
+  border: 1px solid #d2d8e0;
   border-radius: 12px;
   font: inherit;
   font-size: 16px;
@@ -128,5 +128,5 @@ textarea {
 }
 textarea:focus { outline: 2px solid var(--accent); }
 p[role=alert] { color: #b83333; }
-button:disabled { opacity: .5; cursor: default; }
+button:disabled { background: #edf0f4; color: #647185; cursor: default; }
 </style>

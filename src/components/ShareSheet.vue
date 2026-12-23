@@ -16,7 +16,28 @@ const notice = ref('')
 const canShare = typeof navigator.share === 'function'
 const link = computed(() => shareLink(location.href,
   encodeList(concert, snapshot.value, includeName.value ? props.username : '')))
-watch(link, () => { notice.value = '' })
+watch(link, () => {
+  notice.value = ''
+  field.value?.scrollTo({ left: 0 })
+})
+
+// Touch and trackpads scroll natively. Only capture primary mouse drags.
+let dragOrigin = 0
+function startDrag(event: PointerEvent) {
+  const el = field.value
+  if (!el || event.pointerType !== 'mouse' || event.button !== 0) return
+  event.preventDefault()
+  el.focus({ preventScroll: true })
+  dragOrigin = el.scrollLeft + event.clientX
+  el.setPointerCapture(event.pointerId)
+}
+
+function drag(event: PointerEvent) {
+  const el = field.value
+  if (event.pointerType === 'mouse' && el?.hasPointerCapture(event.pointerId)) {
+    el.scrollLeft = dragOrigin - event.clientX
+  }
+}
 
 // Render at an integer scale, with a four-module quiet zone for phone cameras.
 const qr = computed(() => {
@@ -40,8 +61,10 @@ async function copy() {
     await navigator.clipboard.writeText(link.value)
     notice.value = '链接已复制'
   } catch {
-    field.value?.focus()
-    field.value?.select()
+    if (field.value) {
+      field.value.focus({ preventScroll: true })
+      window.getSelection()?.selectAllChildren(field.value)
+    }
     notice.value = '请长按上方链接复制'
   }
 }
@@ -66,7 +89,8 @@ async function share() {
         <input v-model="includeName" type="checkbox" />
         <span>附上用户名「<bdi>{{ username }}</bdi>」</span>
       </label>
-      <input ref="field" class="share-link" :value="link" readonly aria-label="清单分享链接" @click="field?.select()" />
+      <div ref="field" class="share-link" role="textbox" aria-readonly="true" aria-label="清单分享链接"
+        tabindex="0" dir="ltr" @pointerdown="startDrag" @pointermove="drag">{{ link }}</div>
       <p role="status">{{ notice || '持链接者可查看清单，修改后需重新分享。' }}</p>
     </div>
     <template #footer>
@@ -93,7 +117,21 @@ a, label { min-height: 44px; }
 .icon { width: 18px; }
 label { display: flex; align-items: center; justify-content: center; gap: 7px; color: #253b5c; overflow-wrap: anywhere; }
 input[type=checkbox] { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
-.share-link { background: var(--page); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.share-link {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  white-space: nowrap;
+  text-align: left;
+  font-size: 16px;
+  color: #192943;
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  cursor: grab;
+  scrollbar-width: thin;
+}
+.share-link:active { cursor: grabbing; }
 .share-link:focus-visible { outline: 2px solid var(--accent); }
 p[role=status] { margin: 9px 0 15px; font-size: 13px; }
 .full { width: 100%; max-width: none; }
