@@ -1,0 +1,256 @@
+<script setup lang="ts">
+import { computed, nextTick, ref, shallowRef } from 'vue'
+import type { Plan, StorageStatus } from './usePlanner'
+import { limitText, matchesProduct, printedNumber, variantName, type Product, type Variant } from './catalog'
+import EventPicker from './components/EventPicker.vue'
+import ProfileSheet from './components/ProfileSheet.vue'
+import Icon from './components/Icon.vue'
+import ImageViewer from './components/ImageViewer.vue'
+import ProductCard from './components/ProductCard.vue'
+import ProductImage from './components/ProductImage.vue'
+import QuantityStepper from './components/QuantityStepper.vue'
+import Sheet from './components/Sheet.vue'
+
+const props = defineProps<{ plan: Plan; plans: Plan[]; username: string; status: StorageStatus }>()
+const emit = defineEmits<{ switch: [plan: Plan]; rename: [name: string] }>()
+// App keys this page by concert ID, so searches and open sheets belong to this concert only.
+const { concert, selection, currency, adjusted } = props.plan
+const { products, members } = concert
+const [artist, ...show] = concert.name.split(' ')
+const categories = ['全部分类', ...new Set(products.map(p => p.category))]
+const section = shallowRef<typeof concert.sections[number]>()
+const category = ref(categories[0])
+const searchOpen = ref(false)
+const searchInput = ref<HTMLInputElement>()
+const query = ref('')
+const layout = ref<'grid' | 'list'>('grid')
+const panel = shallowRef<'info' | 'cart' | 'profile' | 'events' | 'clear' | Product>()
+const preview = shallowRef<{ product: Product; variant?: Variant }>()
+const { quantity, productCount, canAdd, change, lines, count, total } = selection
+const eventLabel = [concert.location + '站', concert.day].filter(Boolean).join(' ')
+const storageWarning = computed(() => {
+  if (props.status === 'unavailable') return '本地存储不可用，当前更改仅在此页面保留。'
+  if (props.status === 'newer') return '此场清单版本不兼容。请更新页面，当前更改不会覆盖原清单。'
+  return ''
+})
+
+function switchEvent(next: Plan) {
+  panel.value = undefined
+  emit('switch', next)
+}
+
+function member(variant: Variant) {
+  return variant.style ? members[variant.style] : undefined
+}
+
+const filtered = computed(() => products.filter(product =>
+  (!section.value || section.value.series.includes(product.series))
+  && (category.value === categories[0] || product.category === category.value)
+  && (matchesProduct(product, query.value)
+    || product.variants.some(v => member(v)?.name.includes(query.value.trim()))),
+))
+
+function clearSearch() {
+  category.value = categories[0]
+  query.value = ''
+}
+
+async function toggleSearch() {
+  searchOpen.value = !searchOpen.value
+  if (!searchOpen.value) return clearSearch()
+  await nextTick()
+  searchInput.value?.focus()
+}
+
+const hasBox = computed(() => typeof panel.value === 'object' && panel.value.variants.some(v => v.unit === '盒'))
+const subtotal = computed(() => {
+  const product = panel.value
+  if (typeof product !== 'object') return 0
+  return product.variants.reduce((sum, v) => sum + v.price * quantity(v), 0)
+})
+</script>
+
+<template>
+  <div class="app" :style="{ '--accent': concert.themeColor }">
+    <header class="hero" :class="concert.artworkLayout">
+      <img class="sky" :src="concert.cover" alt="" />
+      <img class="artwork" :src="concert.artwork" alt="" fetchpriority="high" />
+      <div class="topbar wrap">
+        <h1 class="branding"><strong>{{ artist }}</strong> {{ show.join(' ') }}</h1>
+        <button class="profile-button" :aria-label="username ? '修改用户名，当前为' + username : '设置用户名'"
+          @click="panel = 'profile'">
+          <span v-if="username">{{ Array.from(username)[0] }}</span>
+          <Icon v-else name="user" />
+        </button>
+        <button class="info-button" aria-label="物贩须知" @click="panel = 'info'"><Icon name="info" />须知</button>
+        <button class="cart-button" :aria-label="'我的清单，已选 ' + count + ' 件'" @click="panel = 'cart'">
+          <Icon name="bag" /><span v-if="count">{{ count }}</span>
+        </button>
+      </div>
+      <div class="details wrap">
+        <h2>
+          <button class="event-button" :aria-label="'切换演出，当前为' + eventLabel" aria-haspopup="dialog"
+            @click="panel = 'events'">
+            {{ concert.location }}站物贩 <small v-if="concert.day">{{ concert.day }}</small><Icon name="down" />
+          </button>
+        </h2>
+        <span v-if="!concert.day" class="stripes" aria-hidden="true"></span>
+        <span class="venue">{{ concert.venue }}</span>
+        <time :datetime="concert.date">{{ concert.date.replaceAll('-', '.') }}</time>
+      </div>
+    </header>
+
+    <main>
+      <p v-if="storageWarning" class="storage-warning" role="alert">{{ storageWarning }}</p>
+      <p v-else-if="adjusted" class="storage-warning" role="status">商品或限购已有变化，已按当前规则调整清单，请核对。</p>
+      <div class="toolbar">
+        <div class="tabs wrap">
+          <nav aria-label="物贩系列">
+            <button :aria-pressed="!section" @click="section = undefined">全部 <small>{{ products.length }}</small></button>
+            <button v-for="item in concert.sections" :key="item.name" :aria-pressed="section === item"
+              @click="section = item">{{ item.name }}</button>
+          </nav>
+          <button class="search-toggle" :aria-expanded="searchOpen" aria-controls="filters"
+            :aria-label="searchOpen ? '关闭搜索和筛选' : '搜索和筛选'" @click="toggleSearch">
+            <Icon :name="searchOpen ? 'close' : 'search'" />
+          </button>
+        </div>
+        <div v-show="searchOpen" id="filters" class="wrap" @keydown.esc="toggleSearch">
+          <div class="tools">
+            <label class="search">
+              <Icon name="search" />
+              <input ref="searchInput" v-model="query" type="search" placeholder="搜索商品、角色或编号" aria-label="搜索商品、角色或编号" />
+            </label>
+            <div class="layouts">
+              <button aria-label="网格视图" :aria-pressed="layout === 'grid'" @click="layout = 'grid'"><Icon name="grid" /></button>
+              <button aria-label="列表视图" :aria-pressed="layout === 'list'" @click="layout = 'list'"><Icon name="list" /></button>
+            </div>
+          </div>
+          <nav class="categories" aria-label="商品分类">
+            <button v-for="item in categories" :key="item" :aria-pressed="category === item"
+              @click="category = item">{{ item }}</button>
+          </nav>
+        </div>
+      </div>
+
+      <section v-if="filtered.length" class="wrap products" :class="layout" aria-label="物贩商品">
+        <ProductCard v-for="product in filtered" :key="product.id" :product="product" :currency="currency"
+          :count="productCount(product)" @open="panel = product" @add="change(product, product.variants[0], 1)" />
+      </section>
+      <div v-else class="empty">
+        <Icon name="search" />
+        <h2>没有匹配的商品</h2>
+        <button @click="section = undefined; clearSearch()">查看全部商品</button>
+      </div>
+      <footer class="copyright">
+        <a :href="concert.lineupUrl" target="_blank" rel="noopener">官方物贩图 <Icon name="external" /></a>
+        <span>商品图与演出主视觉 ©BanG Dream! Project</span>
+      </footer>
+    </main>
+
+    <button v-if="count" class="summary" :aria-label="'查看清单，已选 ' + count + ' 件，合计 ' + currency.format(total)" @click="panel = 'cart'">
+      <span class="bag"><Icon name="bag" /><span>{{ count }}</span></span>
+      <strong>{{ currency.format(total) }}</strong>
+      <span class="primary"><Icon name="list" />查看清单</span>
+    </button>
+
+    <EventPicker v-if="panel === 'events'" :plans="plans" :active="plan" @choose="switchEvent" @close="panel = undefined" />
+    <ProfileSheet v-else-if="panel === 'profile'" :username="username" :unavailable="status === 'unavailable'"
+      @rename="emit('rename', $event)" @close="panel = undefined" />
+
+    <Sheet v-else-if="panel === 'info'" title="物贩须知" @close="panel = undefined">
+      <div class="instructions">
+        <h3>{{ concert.name }} · {{ eventLabel }}</h3>
+        <p>{{ concert.subtitle }}</p>
+        <p>{{ concert.date.replaceAll('-', '.') }} · {{ concert.venue }}</p>
+        <p>物贩　{{ concert.saleHall }}　{{ concert.saleHours }}<br />
+          演出　{{ concert.showHall }}　{{ concert.showTime }} 开演（预计）</p>
+        <p>{{ concert.saleNote }}</p>
+        <h3>选购说明</h3>
+        <p>{{ concert.catalogNote }}点击商品可查看大图、款式与限购数量。</p>
+        <p>清单仅供选购参考，不能下单或预约。{{ storageWarning || '清单按场次保存在当前浏览器，清除网站数据后会丢失。' }}</p>
+        <a :href="concert.lineupUrl" target="_blank" rel="noopener">官方物贩图 <Icon name="external" /></a>
+        <a :href="concert.rulesUrl" target="_blank" rel="noopener">现场规则 <Icon name="external" /></a>
+      </div>
+    </Sheet>
+
+    <Sheet v-else-if="panel === 'clear'" title="清空本场清单？" @close="panel = 'cart'">
+      <p class="clear-note">{{ eventLabel }}的 {{ count }} 件商品将从清单移除，其他场次不受影响。</p>
+      <template #footer>
+        <button class="cancel" @click="panel = 'cart'">取消</button>
+        <button class="primary danger" @click="selection.clear(); panel = 'cart'">确认清空</button>
+      </template>
+    </Sheet>
+
+    <Sheet v-else-if="panel === 'cart'" :title="username ? username + '的清单' : '我的清单'" cart @close="panel = undefined">
+      <div class="cart-heading">
+        <strong>{{ eventLabel }} · {{ concert.date.replaceAll('-', '.') }}</strong>
+        <button v-if="lines.length" @click="panel = 'clear'">清空</button>
+      </div>
+      <div v-if="!lines.length" class="empty">
+        <Icon name="bag" />
+        <h3>还没有选购商品</h3>
+        <p>点击商品旁的 + 加入清单</p>
+      </div>
+      <template v-else>
+        <div v-for="line in lines" :key="line.variant.id" class="line">
+          <button class="thumb" :aria-label="'放大 ' + line.product.name + variantName(line.variant)"
+            @click="preview = { product: line.product, variant: line.variant }">
+            <ProductImage :product="line.product" :variant="line.variant" />
+          </button>
+          <div class="line-info">
+            <strong>
+              <span class="code">{{ printedNumber(line.variant) ?? line.product.id.padStart(2, '0') }}</span>
+              {{ line.product.shortName ?? line.product.name }}
+            </strong>
+            <p>{{ [member(line.variant)?.name ?? variantName(line.variant), line.product.series].filter(Boolean).join(' · ') }}</p>
+            <div class="line-controls">
+              <b>{{ currency.format(line.subtotal) }}</b>
+              <QuantityStepper :label="line.product.name + variantName(line.variant)" :count="line.count"
+                :can-add="canAdd(line.product, line.variant)" @change="change(line.product, line.variant, $event)" />
+            </div>
+          </div>
+        </div>
+      </template>
+      <p class="notice" role="status">{{ storageWarning || (status === 'saving' ? '正在保存…' : '清单自动保存在本机浏览器') }}</p>
+      <template #footer="{ close }">
+        <div class="total">合计 {{ count }} 件<strong>{{ currency.format(total) }}</strong></div>
+        <button class="primary" @click="close">继续选购</button>
+      </template>
+    </Sheet>
+
+    <Sheet v-else-if="panel" :title="panel.shortName ?? panel.name" :code="panel.id.padStart(2, '0')" @close="panel = undefined">
+      <div class="detail" :class="{ compact: member(panel.variants[0]) }">
+        <button class="enlarged" :aria-label="'放大 ' + panel.name" @click="preview = { product: panel }">
+          <ProductImage :product="panel" />
+          <Icon name="zoom" />
+        </button>
+        <div class="description">
+          <p>{{ panel.series }}<template v-if="panel.shortName"> · {{ panel.name }}</template></p>
+          <div class="limits">
+            <b v-if="!hasBox">{{ currency.format(panel.variants[0].price) }}</b>
+            <span>{{ limitText(panel) }}<template v-if="panel.exclusive">，单枚和整盒二选一</template></span>
+          </div>
+        </div>
+      </div>
+      <div v-for="variant in panel.variants" :key="variant.id" class="option" :class="{ chosen: quantity(variant) }">
+        <button v-if="variant.image" class="option-image" :aria-label="'放大 ' + variantName(variant)"
+          @click="preview = { product: panel, variant }">
+          <ProductImage :product="panel" :variant="variant" />
+        </button>
+        <div class="option-info">
+          <strong>{{ member(variant)?.name || variantName(variant) || '数量' }}</strong>
+          <p v-if="member(variant)"><i :style="{ background: member(variant)?.color }"></i>{{ variantName(variant) }}</p>
+          <b v-if="hasBox">{{ currency.format(variant.price) }}</b>
+        </div>
+        <QuantityStepper :label="panel.name + variantName(variant)" :count="quantity(variant)"
+          :can-add="canAdd(panel, variant)" @change="change(panel, variant, $event)" />
+      </div>
+      <template #footer="{ close }">
+        <div class="total">已选 {{ productCount(panel) }} 件<strong>{{ currency.format(subtotal) }}</strong></div>
+        <button class="primary" @click="close"><Icon name="check" />确认选择</button>
+      </template>
+    </Sheet>
+    <ImageViewer v-if="preview" v-bind="preview" @close="preview = undefined" />
+  </div>
+</template>

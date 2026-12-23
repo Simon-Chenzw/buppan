@@ -4,6 +4,24 @@ A mobile-first concert merch planner for fans and friends.
 
 Built with Vue 3, TypeScript and Vite.
 
+## Shows and local lists
+
+Tap the show title to switch between Hong Kong and either day in Kobe.
+Hong Kong includes items 01–25. Both Kobe dates include items 01–18 from
+the first official merchandise sheet. The profile button sets the optional
+name shown on all your lists.
+
+IndexedDB stores the name, last selected show and a separate list for each
+performance in the current browser. Preview and production URLs have separate
+storage. Clearing site data removes these lists. If storage is unavailable,
+the app warns you and keeps changes only until the page reloads.
+
+Concert IDs in [the event registry](src/events/index.ts) are permanent list keys.
+Keep variant IDs stable within a concert and increment `catalogVersion` when
+revising its catalog. Lists store quantities by variant ID. The app recomputes
+prices and checks purchase limits when it loads a list. Database and list format
+versions are tracked separately in [storage.ts](src/storage.ts).
+
 ## Development
 
 Use the Node.js version in [.node-version](.node-version).
@@ -32,7 +50,9 @@ before WebP encoding. Fine print in those previews may differ from the originals
 The source code is licensed under [MIT](LICENSE).
 
 The [MyGO!!!!! 9th LIVE Hong Kong key visual](https://asiaworld-expo.kktix.cc/events/mygo-9th-live-2027),
-[merchandise posters](https://x.com/EUPD_official/status/2131237539654549608),
+[Hong Kong merchandise posters](https://x.com/EUPD_official/status/2131237539654549608),
+[Kobe key visual](https://x.com/bang_dream_mygo/status/2121196389338099863),
+[Kobe merchandise sheet](https://x.com/Bushi_goods/status/2121152771118465122/photo/2),
 and Bushiroad Store product images for [9th LIVE](https://bushiroad-store.com/pages/mygo_9th)
 and [神戸再景編](https://bushiroad-store.com/pages/mygo_9th-kobe)
 are ©BanG Dream! Project. These third-party images are excluded from the MIT license.
