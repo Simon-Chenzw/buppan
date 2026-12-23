@@ -270,7 +270,7 @@ onUnmounted(() => {
       :unavailable="status === 'unavailable'" @close="closeImport()" @imported="closeImport" />
     <PeopleSheet v-else-if="panel === 'add' || panel === 'manage'" :plan="plan" :friend="panel === 'manage' ? guest : undefined"
       @close="panel = panel === 'manage' ? 'guest' : undefined" @removed="panel = undefined" @create="startDraft" />
-    <ShareSheet v-else-if="panel === 'share'" :plan="plan" :event-label="eventLabel" :username="username"
+    <ShareSheet v-else-if="panel === 'share'" :plan="plan" :scope="page === 'list' ? view : 'mine'" :event-label="eventLabel" :username="username"
       :default-name="defaultName" :unavailable="status === 'unavailable'"
       @rename="emit('rename', $event)" @close="panel = undefined" />
     <PurchaseImageSheet v-else-if="panel === 'purchaseImage'" :plan="plan"
