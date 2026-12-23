@@ -28,6 +28,7 @@ const props = defineProps<{
   username: string
   defaultName: string
   status: StorageStatus
+  clearData: (withCache: boolean) => Promise<void>
   exchange: ExchangeSettings
 }>()
 const emit = defineEmits<{ switch: [plan: Plan]; rename: [name: string]; imported: [plan: Plan, guestId: string] }>()
@@ -261,7 +262,7 @@ onUnmounted(() => {
       <button :disabled="status === 'saving'" @click="applyUpdate">立即更新</button>
     </div>
     <p v-else-if="pwa.enabled && !pwa.online" role="status" class="offline-note">
-      {{ pwa.offline === 'failed' || pwa.offline === 'unsupported' ? '网络已断开，部分资源可能无法使用' : '离线模式' }}
+      {{ pwa.offline === 'ready' || pwa.offline === 'preparing' ? '离线模式' : '网络已断开，部分资源可能无法使用' }}
     </p>
 
     <ListPage v-if="page === 'list'" v-model:view="view" :plan="plan" :exchange="exchange" :notice="storageWarning ? '' : notice"
@@ -286,7 +287,7 @@ onUnmounted(() => {
       :scope="view" @close="panel = undefined" />
     <EventPicker v-else-if="panel === 'events'" :plans="plans" :active="plan" @choose="switchEvent" @close="panel = undefined" />
     <ProfileSheet v-else-if="panel === 'profile'" :username="username" :default-name="defaultName" :status="status"
-      @rename="emit('rename', $event)" @close="panel = undefined" />
+      :clear-data="clearData" @rename="emit('rename', $event)" @close="panel = undefined" />
 
     <Sheet v-else-if="panel === 'info'" title="物贩须知" @close="panel = undefined">
       <div class="instructions">

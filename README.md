@@ -16,6 +16,13 @@ The first visit caches the app and all listed merchandise photos (about
 generate images offline. Live rates and external sites need a connection.
 If the browser evicts files, reconnect and tap **重试** in settings.
 
+Open **个人设置 → 清除缓存和数据** to free up space. Only **离线缓存**
+is selected by default. This keeps your lists and settings. Tap **重新缓存**
+or reopen the app online to download the files again. Selecting **本机数据**
+permanently removes all shows' lists, friends, saved rates and settings
+for this site in this browser and generates a new default name. You can
+select either option or both before confirming.
+
 When a new version finishes downloading, choose **立即更新** or **稍后**
 on the list. You can also check for updates in **个人设置**. A failed
 download leaves the current version available. Only the tab that requests
@@ -160,7 +167,7 @@ npm ci
 npm run dev
 ```
 
-Run `npm test` to check the catalog, purchase limits, group lists, totals, gifts, currencies, purchase images and sharing.
+Run `npm test` to check the catalog, purchase limits, group lists, totals, gifts, currencies, purchase images, sharing and storage.
 Run `npm run build` to type-check the project and generate static files in `dist/`.
 Run `npm run preview` to serve the build locally. Test offline behavior on
 localhost or HTTPS with a production build. The development server skips
