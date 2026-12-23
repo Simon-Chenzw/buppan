@@ -8,12 +8,12 @@ Built with Vue 3, TypeScript and Vite.
 
 Tap the show title to switch between Hong Kong and either day in Kobe.
 Hong Kong includes items 01–25. Both Kobe dates include items 01–18 from
-the first official merchandise sheet. The profile button sets the optional
-name shown on your own lists.
+the first official merchandise sheet. The bag and bottom bar always show
+your personal list when browsing the main catalog.
 
-IndexedDB stores the profile, last selected show, members, selected person
-and individual lists for each performance in the current browser. List
-format v2 starts fresh and skips v1 local lists. Preview and production URLs
+IndexedDB stores the profile, last selected show, friends, individual lists
+and purchase preferences for each performance in the current browser. List
+format v3 starts fresh and skips v1 and v2 local lists. Preview and production URLs
 have separate storage. Clearing site data removes these lists. If storage is
 unavailable, the app keeps changes only until the page reloads and shows a warning.
 
@@ -25,13 +25,14 @@ versions are tracked separately in [storage.ts](src/storage.ts).
 
 ## Shopping for friends
 
-Open the bag and tap **多人代购** to add someone or import a friend's list.
-Use the name above the products to switch shoppers. The bag and bottom bar
-show the active person's items and subtotal. Change a name or remove a member
-under **管理成员**. Clearing a list keeps the member.
+Tap **代购** and choose **导入朋友清单** or **手动添加**. Under **按人收单**,
+open a friend's list to adjust quantities, rename the friend or remove the list.
+Tap **手动补选** to browse the catalog for that friend. Both manual entry and
+supplementary shopping use a draft. Tap **完成并返回** to save it or **取消**
+to discard it. The **一起买** switch includes your list in the combined purchase.
 
-Tap **汇总** to see each person's subtotal, the combined total and who ordered
-each variant. Different sizes, colours and packaging stay separate. The app
+Tap **现场采购** to see the combined total and who ordered each variant.
+Different sizes, colours and packaging stay separate. The app
 checks limits for each person while shopping. If the combined order exceeds
 a limit or mixes incompatible packaging, the summary flags the affected goods
 and keeps every requested quantity. Gift estimates assume a single order.
@@ -55,16 +56,24 @@ alone. No exchange rate table is bundled with the app.
 
 ## Sharing a list
 
-Open a nonempty individual list and tap **分享** to copy a link, save a QR
-code or use the device share sheet where available. Only that person's items
-are shared. Including their name is optional and off by default. Anyone with
-the link can read this snapshot. Later edits do not change it.
+Open your nonempty personal list and tap **分享** to copy a link, save a QR
+code or use the device share sheet where available. Only your own items
+and the displayed username are shared. Anyone with the link can read this
+snapshot. Later edits do not change it.
+
+The profile button sets your usual username. You can change it for a single
+share. A blank name uses a random 60-bit alias stored in IndexedDB for this
+browser and site. The alias is shared across shows and resets when site data
+is cleared. It uses no device attributes. Names can collide and do not verify
+anyone's identity.
 
 Open the link, scan the code with a phone camera or paste the link or token
-under **导入**. Preview the items and select an existing or new member before
-confirming. An identical list opens without adding quantities. Replacing a
-different list requires a second confirmation. Other members, shows and
-local settings stay intact.
+under **导入**. You can just view the items, tap **存到我的清单** to save a
+personal copy, or choose **帮 TA 代购** and give the friend a local name.
+Older anonymous links get a suggested name based on the show and contents.
+An identical list opens without adding quantities. When a name matches, you
+can save a separate friend or review the changes before replacing a list.
+Replacing a nonempty personal list also requires confirmation.
 
 The browser generates the QR code locally. The `#list=` URL fragment contains
 the format version, short concert ID, catalog revision, optional UTF-8 name

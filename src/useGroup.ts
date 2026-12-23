@@ -1,70 +1,97 @@
-import { computed, shallowRef } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import type { Product } from './catalog'
+import { cleanName, randomName } from './identity.ts'
 import { purchaseSummary } from './purchase.ts'
 import { useSelection } from './useSelection.ts'
 
+type Quantities = Record<string, number>
 export interface Person {
   id: string
   name: string
+  source?: string // Original sender or anonymous snapshot name, independent of a local nickname.
   selection: ReturnType<typeof useSelection>
 }
 
 export interface GroupSnapshot {
-  activeId: string
-  people: { id: string; name: string; quantities: Record<string, number> }[]
+  includeMe: boolean
+  people: { id: string; name: string; source?: string; quantities: Quantities }[]
 }
 
 function validateName(people: Person[], name: string, exceptId?: string) {
-  if (!name || !name.replace(/[\s\p{Cf}]/gu, '')) return '请输入称呼。'
-  if (name.length > 24 || /[\p{Cc}\u202a-\u202e]/u.test(name)) return '请使用不超过 24 个字符的称呼。'
-  if (people.some(p => p.id !== exceptId && p.name === name)) return '这个称呼已使用，请换一个。'
+  if (!cleanName(name)) return '请输入用户名。'
+  if (name.length > 24 || cleanName(name) !== name) return '请使用不超过 24 个字符的用户名。'
+  if (people.some(p => p.id !== exceptId && p.name === name)) return '这个用户名已使用，请换一个。'
   return ''
 }
 
 export function useGroup(products: Product[]) {
+  // The shop and every outgoing link belong to this person for the lifetime of the plan.
   const me: Person = { id: 'me', name: '我', selection: useSelection(products) }
-  // Publish the roster and active ID together so a synchronous save always has a valid target.
-  const group = shallowRef({ people: [me], activeId: me.id })
-  const people = computed(() => group.value.people)
-  const current = computed(() => people.value.find(p => p.id === group.value.activeId) ?? me)
-  const selection = computed(() => current.value.selection)
-  const multiple = computed(() => people.value.length > 1)
-  const snapshots = computed(() => people.value.map(({ id, name, selection }) =>
-    ({ id, name, quantities: selection.snapshot.value })))
-  const snapshot = computed<GroupSnapshot>(() => ({ activeId: group.value.activeId, people: snapshots.value }))
-  const summary = computed(() => purchaseSummary(products, snapshots.value))
+  const friends = shallowRef<Person[]>([])
+  const includeMe = ref(true)
+  const people = computed(() => [me, ...friends.value])
+  const snapshot = computed<GroupSnapshot>(() => ({
+    includeMe: includeMe.value,
+    people: people.value.map(({ selection, ...person }) => ({ ...person, quantities: selection.snapshot.value })),
+  }))
+  const orders = computed(() => snapshot.value.people.filter(p =>
+    (p.id !== me.id || includeMe.value) && Object.keys(p.quantities).length))
+  const summary = computed(() => purchaseSummary(products, orders.value))
 
   function nameError(name: string, exceptId?: string) {
     return validateName(people.value, name.trim(), exceptId)
   }
 
-  function selectPerson(id: string) {
-    if (id !== current.value.id && people.value.some(p => p.id === id)) {
-      group.value = { people: people.value, activeId: id }
+  function suggestName(hint = '') {
+    const base = cleanName(hint) || randomName()
+    const taken = new Set(people.value.map(p => p.name))
+    let candidate = base
+    for (let i = 2; taken.has(candidate); i++) {
+      const suffix = '-' + i
+      candidate = base.slice(0, 24 - suffix.length).replace(/[\uD800-\uDBFF]$/, '') + suffix
     }
+    return candidate
   }
 
-  function addPerson(name: string, quantities?: Record<string, number>) {
+  function addPerson(name: string, quantities?: Quantities, source?: string) {
     if (nameError(name)) return
     const selection = useSelection(products)
     if (quantities && !selection.restore(quantities)) return
-    // getRandomValues also works when a phone opens the dev server over HTTP.
     const id = crypto.getRandomValues(new Uint32Array(4)).join('-')
-    const person: Person = { id, name: name.trim(), selection }
-    group.value = { people: [...people.value, person], activeId: id }
+    const person = { id, name: name.trim(), selection, source }
+    friends.value = [...friends.value, person]
     return person
   }
 
+  function replacePerson(id: string, quantities: Quantities, source?: string) {
+    const person = friends.value.find(p => p.id === id)
+    if (!person) return false
+    const selection = useSelection(products)
+    if (!selection.restore(quantities)) return false
+    friends.value = friends.value.map(p => p.id === id ? { ...p, selection, source: source ?? p.source } : p)
+    return true
+  }
+
+  // Changes to a friend's order stay outside the persistent roster until explicitly accepted.
+  function createDraft(name: string, friend?: Person): Person {
+    const selection = useSelection(products)
+    if (friend) selection.restore(friend.selection.snapshot.value)
+    return { id: friend?.id ?? '', name, selection }
+  }
+
+  function saveDraft(draft: Person) {
+    const quantities = draft.selection.snapshot.value
+    if (draft.id) return replacePerson(draft.id, quantities) ? draft.id : undefined
+    if (draft.selection.count.value) return addPerson(draft.name, quantities)?.id
+  }
+
   function renamePerson(id: string, name: string) {
-    if (id === me.id || nameError(name, id)) return
-    const updated = people.value.map(p => p.id === id ? { ...p, name: name.trim() } : p)
-    group.value = { people: updated, activeId: current.value.id }
+    if (nameError(name, id)) return
+    friends.value = friends.value.map(p => p.id === id ? { ...p, name: name.trim() } : p)
   }
 
   function removePerson(id: string) {
-    if (id === me.id) return
-    const activeId = current.value.id === id ? me.id : current.value.id
-    group.value = { people: people.value.filter(p => p.id !== id), activeId }
+    friends.value = friends.value.filter(p => p.id !== id)
   }
 
   function restoreGroup(saved: GroupSnapshot) {
@@ -79,15 +106,16 @@ export function useGroup(products: Product[]) {
       }
       const selection = useSelection(products)
       if (!selection.restore(entry.quantities)) intact = false
-      restored.push({ id: entry.id, name: entry.name.trim(), selection })
+      const source = typeof entry.source === 'string' ? cleanName(entry.source) : undefined
+      restored.push({ id: entry.id, name: entry.name.trim(), source, selection })
     }
-    const activeId = restored.find(p => p.id === saved.activeId)?.id ?? me.id
-    group.value = { people: restored, activeId }
+    friends.value = restored.slice(1)
+    includeMe.value = saved.includeMe !== false
     return intact
   }
 
   return {
-    people, current, selection, multiple, snapshot, summary,
-    nameError, addPerson, selectPerson, renamePerson, removePerson, restoreGroup,
+    me, friends, people, includeMe, orders, snapshot, summary, nameError, suggestName, addPerson,
+    replacePerson, createDraft, saveDraft, renamePerson, removePerson, restoreGroup,
   }
 }
