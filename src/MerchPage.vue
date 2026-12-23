@@ -29,9 +29,8 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ switch: [plan: Plan]; rename: [name: string]; imported: [plan: Plan, guestId?: string] }>()
 // App keys this page by concert ID, so searches and open sheets belong to this concert only.
-const { concert, current, people, selection, multiple, summary, currency, adjusted } = props.plan
+const { concert, current, orders, selection, multiple, summary, currency, adjusted } = props.plan
 const merged = ref(false)
-const fromCart = ref(false)
 const { products, members } = concert
 const [artist, ...show] = concert.name.split(' ')
 const categories = ['全部分类', ...new Set(products.map(p => p.category))]
@@ -41,7 +40,7 @@ const searchOpen = ref(false)
 const searchInput = ref<HTMLInputElement>()
 const query = ref('')
 const layout = ref<'grid' | 'list'>('grid')
-const panel = shallowRef<'info' | 'cart' | 'profile' | 'events' | 'clear' | 'share' | 'people' | Product>()
+const panel = shallowRef<'info' | 'cart' | 'profile' | 'events' | 'clear' | 'share' | 'add' | 'manage' | Product>()
 const incoming = ref<string>()
 const preview = shallowRef<{ product: Product; variant?: Variant }>()
 const count = computed(() => selection.value.count.value)
@@ -91,14 +90,8 @@ function openCart(all = false) {
   panel.value = 'cart'
 }
 
-function managePeople() {
-  fromCart.value = panel.value === 'cart'
-  panel.value = 'people'
-}
-
-function closePeople() {
-  if (fromCart.value) openCart(merged.value && multiple.value)
-  else panel.value = undefined
+function addFriend(name: string) {
+  if (props.plan.addPerson(name)) panel.value = undefined
 }
 
 function showImported(id?: string) {
@@ -204,11 +197,11 @@ const subtotal = computed(() => {
 
       <div v-if="multiple" class="shopping-bar">
         <div class="wrap">
-          <button class="shopping-person" aria-haspopup="dialog" @click="managePeople">
+          <button class="shopping-person" aria-haspopup="dialog" @click="openCart(true)">
             <Icon name="people" />为 <bdi>{{ current.name }}</bdi> 选购 <Icon name="down" />
           </button>
           <button class="shopping-total" @click="openCart(true)">
-            {{ people.length }} 人汇总 <strong>{{ currency.format(summary.total) }}</strong><Icon name="next" />
+            {{ orders.length }} 人汇总 <strong>{{ currency.format(summary.total) }}</strong><Icon name="next" />
           </button>
         </div>
       </div>
@@ -239,10 +232,10 @@ const subtotal = computed(() => {
       <span class="primary"><Icon name="list" />查看清单</span>
     </button>
 
-    <ImportSheet v-if="incoming !== undefined" :key="incoming" :input="incoming" :plans="plans" :for-guest="panel === 'people' || (panel === 'cart' && merged)"
+    <ImportSheet v-if="incoming !== undefined" :key="incoming" :input="incoming" :plans="plans" :for-guest="panel === 'cart' && merged"
       :unavailable="status === 'unavailable'" @close="closeImport()" @imported="closeImport" />
-    <PeopleSheet v-else-if="panel === 'people'" :plan="plan" @close="closePeople"
-      @shop="panel = undefined" @import="incoming = ''" />
+    <PeopleSheet v-else-if="panel === 'add' || panel === 'manage'" :plan="plan" :friend="panel === 'manage' ? current : undefined"
+      @close="panel = 'cart'" @removed="openCart(true)" @create="addFriend" />
     <ShareSheet v-else-if="panel === 'share'" :plan="plan" :username="username" :default-name="defaultName" @close="openCart()" />
     <EventPicker v-else-if="panel === 'events'" :plans="plans" :active="plan" @choose="switchEvent" @close="panel = undefined" />
     <ProfileSheet v-else-if="panel === 'profile'" :username="username" :default-name="defaultName" :unavailable="status === 'unavailable'"
@@ -276,10 +269,10 @@ const subtotal = computed(() => {
     </Sheet>
 
     <ExchangeSheet v-else-if="editing" :exchange="exchange" :amount="currency.format(checkoutTotal)" />
-    <CartSheet v-else-if="panel === 'cart'" :plan="plan" :username="username" :event-label="eventLabel"
+    <CartSheet :key="merged ? 'group' : current.id" v-else-if="panel === 'cart'" :plan="plan" :username="username" :event-label="eventLabel"
       :merged="merged" :exchange="exchange" :notice="storageWarning || (status === 'saving' ? '正在保存…' : '清单自动保存在本机浏览器')"
       @close="panel = undefined" @clear="panel = 'clear'" @import="incoming = ''" @share="panel = 'share'"
-      @people="managePeople" @merge="merged = $event" @zoom="(product, variant) => preview = { product, variant }" />
+      @open="panel = $event" @merge="merged = $event" @zoom="(product, variant) => preview = { product, variant }" />
 
     <Sheet v-else-if="panel" :title="panel.shortName ?? panel.name" :code="panel.id.padStart(2, '0')" @close="panel = undefined">
       <div class="detail" :class="{ compact: member(panel.variants[0]) }">

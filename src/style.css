@@ -431,6 +431,7 @@ input::placeholder { color: #7789a5; font-size: 14px; }
   .exchange-toggle { min-height: 36px; margin-bottom: 6px; }
 }
 
+.primary:disabled { background: #edf0f4; color: #647185; cursor: default; }
 .shopping-bar {
   position: sticky;
   top: 0;

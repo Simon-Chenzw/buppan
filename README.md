@@ -25,13 +25,12 @@ versions are tracked separately in [storage.ts](src/storage.ts).
 
 ## Shopping for friends
 
-Open the bag and tap **多人代购** to add someone or import a friend's list.
-Use the name above the products to switch shoppers. The bag and bottom bar
-show the active person's items and subtotal. Change a name or remove a member
-under **管理成员**. Clearing a list keeps the member.
+Open the bag and tap **多人代购** to import or add a friend's order. The
+**一起买** switch includes your list in the purchase. Tap a name to edit
+that person's items, or use **管理** to rename or remove a friend.
+Expand a variant in the combined order to see each person's quantity.
 
-Tap **汇总** to see each person's subtotal, the combined total and who ordered
-each variant. Different sizes, colours and packaging stay separate. The app
+Different sizes, colours and packaging stay separate. The app
 checks limits for each person while shopping. If the combined order exceeds
 a limit or mixes incompatible packaging, the summary flags the affected goods
 and keeps every requested quantity. Gift estimates assume a single order.
