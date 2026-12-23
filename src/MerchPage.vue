@@ -28,7 +28,7 @@ const props = defineProps<{
   status: StorageStatus
   exchange: ExchangeSettings
 }>()
-const emit = defineEmits<{ switch: [plan: Plan]; rename: [name: string]; imported: [plan: Plan, guestId?: string] }>()
+const emit = defineEmits<{ switch: [plan: Plan]; rename: [name: string]; imported: [plan: Plan, guestId: string] }>()
 // App keys this page by concert ID, so searches and open sheets belong to this concert only.
 const { concert, me, friends, summary, currency, adjusted } = props.plan
 const guestId = ref('')
@@ -91,7 +91,7 @@ function closeImport(plan?: Plan, id?: string) {
     history.replaceState(history.state, '', location.pathname + location.search)
   }
   incoming.value = undefined
-  if (plan) emit('imported', plan, id)
+  if (plan && id) emit('imported', plan, id)
 }
 
 function showOrder(id: string) {
@@ -104,8 +104,8 @@ function showOrder(id: string) {
   panel.value = 'guest'
 }
 
-function showImported(id?: string) {
-  showOrder(id ?? me.id)
+function showImported(id: string) {
+  showOrder(id)
   guestOrigin.value = 'people'
 }
 
@@ -279,7 +279,7 @@ const subtotal = computed(() => {
       <span class="primary"><Icon name="list" />我的清单</span>
     </button>
 
-    <ImportSheet v-if="incoming !== undefined" :key="incoming" :input="incoming" :plans="plans" :for-guest="panel === 'people'"
+    <ImportSheet v-if="incoming !== undefined" :key="incoming" :input="incoming" :plans="plans"
       :unavailable="status === 'unavailable'" @close="closeImport()" @imported="closeImport" />
     <PeopleSheet v-else-if="panel === 'add' || panel === 'manage'" :plan="plan" :friend="panel === 'manage' ? guest : undefined"
       @close="panel = panel === 'manage' ? 'guest' : 'people'" @removed="panel = 'people'" @create="startDraft" />

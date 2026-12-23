@@ -56,10 +56,12 @@ alone. No exchange rate table is bundled with the app.
 
 ## Sharing a list
 
-Open your nonempty personal list and tap **分享** to copy a link, save a QR
-code or use the device share sheet where available. Only your own items
-and the displayed username are shared. Anyone with the link can read this
-snapshot. Later edits do not change it.
+Open your personal list and tap **分享**. The browser prepares a PNG with
+your name, show, items, quantities and prices. Tap **分享图片** to send the
+image via your device's share sheet, or **保存图片** to download it. Recipients
+can read it in their chat app. Images are 1080 pixels wide and show up to
+12 variants each. On devices that support sharing several files, you can
+send all pages at once. Only your own items are shared.
 
 The profile button sets your usual username. You can change it for a single
 share. A blank name uses a random 60-bit alias stored in IndexedDB for this
@@ -67,13 +69,17 @@ browser and site. The alias is shared across shows and resets when site data
 is cleared. It uses no device attributes. Names can collide and do not verify
 anyone's identity.
 
-Open the link, scan the code with a phone camera or paste the link or token
-under **导入**. You can just view the items, tap **存到我的清单** to save a
-personal copy, or choose **帮 TA 代购** and give the friend a local name.
-Older anonymous links get a suggested name based on the show and contents.
-An identical list opens without adding quantities. When a name matches, you
-can save a separate friend or review the changes before replacing a list.
-Replacing a nonempty personal list also requires confirmation.
+### Asking a friend to buy for you
+
+Choose **代购链接** in the same sheet to copy a link or save a QR code.
+Anyone with the link can read this snapshot. Later edits do not change it.
+The buyer opens the link, scans the code or pastes the link or token under
+**代购 → 导入朋友清单**. All three paths open the same order confirmation.
+The buyer can set a local name and confirm the order. Their personal list
+stays intact. Older anonymous links get a suggested name based on the show
+and contents. An identical order opens without adding quantities. When a
+name matches, the buyer can add a separate friend or review the changes
+before replacing an order.
 
 The browser generates the QR code locally. The `#list=` URL fragment contains
 the format version, short concert ID, catalog revision, optional UTF-8 name
