@@ -13,6 +13,7 @@ const offlineText = {
   preparing: '正在缓存所有场次的商品图…',
   ready: '所有场次均可离线选购和出图',
   failed: '离线资源不完整，请联网重试',
+  cleared: '已清除离线缓存',
 }
 
 async function addToHome() {
@@ -41,6 +42,7 @@ async function addToHome() {
     <div v-if="pwa.offline !== 'unsupported'" class="row version">
       <span role="status">
         <template v-if="updateReady">新版本已就绪</template>
+        <template v-else-if="pwa.offline === 'cleared'">离线使用</template>
         <template v-else-if="pwa.update === 'applying'">正在更新…</template>
         <template v-else-if="!pwa.online">当前离线</template>
         <template v-else-if="pwa.update === 'checking'">正在检查更新…</template>
@@ -49,6 +51,7 @@ async function addToHome() {
         <template v-else>应用更新</template>
       </span>
       <button v-if="updateReady" :disabled="!canReload" @click="applyUpdate">立即更新</button>
+      <button v-else-if="pwa.offline === 'cleared'" :disabled="!pwa.online || pwa.update === 'checking'" @click="checkUpdates">重新缓存</button>
       <button v-else :disabled="!pwa.online || pwa.update === 'checking' || pwa.update === 'applying'"
         @click="checked = true; checkUpdates()">
         {{ pwa.offline === 'failed' || pwa.update === 'failed' ? '重试' : '检查更新' }}

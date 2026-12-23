@@ -1,10 +1,11 @@
 import { computed, reactive } from 'vue'
+import { deleteOfflineFiles, openStorageChannel } from './storage'
 
 interface InstallPrompt extends Event {
   prompt(): Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 
-type Offline = 'unsupported' | 'preparing' | 'ready' | 'failed'
+type Offline = 'unsupported' | 'preparing' | 'ready' | 'failed' | 'cleared'
 type Update = 'idle' | 'checking' | 'current' | 'waiting' | 'applying' | 'reload' | 'failed'
 
 // Shared across concerts. Switching shows must not discard a pending install prompt.
@@ -17,11 +18,28 @@ export const pwa = reactive({
   installed: matchMedia('(display-mode: standalone)').matches || !!(navigator as Navigator & { standalone?: boolean }).standalone,
   canInstall: false,
 })
-export const updateReady = computed(() => pwa.update === 'waiting' || pwa.update === 'reload')
+export const updateReady = computed(() => (pwa.update === 'waiting' || pwa.update === 'reload')
+  && (pwa.online || pwa.offline !== 'cleared'))
 
 let prompt: InstallPrompt | undefined
 let registration: ServiceWorkerRegistration | undefined
 let lastCheck = 0
+const offlineChanges = openStorageChannel('buppan-offline')
+if (offlineChanges) offlineChanges.onmessage = ({ data }) => {
+  if (data === 'cleared' || (data === 'ready' && pwa.offline === 'cleared')) pwa.offline = data
+}
+
+export async function clearOfflineCache() {
+  await deleteOfflineFiles(caches)
+  pwa.offline = 'cleared'
+  offlineChanges?.postMessage('cleared')
+}
+
+function markReady() {
+  if (pwa.offline === 'cleared') return
+  pwa.offline = 'ready'
+  offlineChanges?.postMessage('ready')
+}
 
 export async function install() {
   if (!prompt) return false
@@ -44,7 +62,7 @@ function observe(worker: ServiceWorker) {
       pwa.update = 'waiting'
     }
     if (worker.state === 'activated') {
-      pwa.offline = 'ready'
+      markReady()
       if (pwa.update === 'checking') pwa.update = 'current'
     }
     if (worker.state === 'redundant' && pwa.update === 'checking') {
@@ -62,7 +80,9 @@ function verify(worker: ServiceWorker) {
   function finish(ready: boolean) {
     clearTimeout(timeout)
     channel.port1.close()
-    if (registration?.active === worker) pwa.offline = ready ? 'ready' : 'failed'
+    if (registration?.active !== worker || pwa.offline === 'cleared') return
+    if (ready) markReady()
+    else pwa.offline = 'failed'
   }
   channel.port1.onmessage = event => finish(event.data === true)
   worker.postMessage('CHECK_OFFLINE', [channel.port2])
@@ -137,10 +157,11 @@ export function startPwa() {
   window.addEventListener('offline', () => { pwa.online = false })
   window.addEventListener('online', () => {
     pwa.online = true
-    void checkUpdates()
+    if (pwa.offline !== 'cleared') void checkUpdates()
   })
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && pwa.online && Date.now() - lastCheck > 3600000) void checkUpdates()
+    if (document.visibilityState === 'visible' && pwa.online && pwa.offline !== 'cleared'
+      && Date.now() - lastCheck > 3600000) void checkUpdates()
   })
   void checkUpdates()
 }
