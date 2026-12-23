@@ -49,7 +49,7 @@ const checkoutTotal = computed(() => {
 })
 const gift = computed(() => giftProgress(total.value, concert.gift))
 const exchange = useExchange(concert.currency, props.exchange, checkoutTotal)
-const { converted, editing } = exchange
+const { editing } = exchange
 const eventLabel = [concert.location + '站', concert.day].filter(Boolean).join(' ')
 const storageWarning = computed(() => {
   if (props.status === 'unavailable') return '本地存储不可用，当前更改仅在此页面保留。'
@@ -259,10 +259,10 @@ onUnmounted(() => {
     <CartPage v-if="page === 'cart'" :plan="plan" :draft="draft" :exchange="exchange" :event-label="eventLabel"
       @continue="continueShopping" @finish="draft ? saveDraft() : returnToList()" @share="panel = 'share'" @zoom="zoom" />
     <KeepAlive v-if="draft">
-      <ShopPage v-if="page === 'shop'" :plan="plan" :draft="draft" :converted="converted" @cart="openCart" @zoom="zoom" />
+      <ShopPage v-if="page === 'shop'" :plan="plan" :draft="draft" :exchange="exchange" @cart="openCart" @zoom="zoom" />
     </KeepAlive>
     <KeepAlive>
-      <ShopPage v-if="page === 'shop' && !draft" :plan="plan" :converted="converted" @cart="openCart" @zoom="zoom" />
+      <ShopPage v-if="page === 'shop' && !draft" :plan="plan" :exchange="exchange" @cart="openCart" @zoom="zoom" />
     </KeepAlive>
 
     <ImportSheet v-if="incoming !== undefined" :key="incoming" :input="incoming" :plans="plans"

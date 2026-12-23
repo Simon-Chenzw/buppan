@@ -18,8 +18,10 @@ export function useExchange(base: string, settings: ExchangeSettings, total: Com
   const failed = ref(false)
   const refreshId = ref(0)
   const rate = computed(() => manual.value ? parseRate(input.value) : quote.value?.rate)
-  const converted = computed(() => pair.value && rate.value && target.value
-    ? estimate(total.value, target.value, rate.value) : '')
+  function convert(amount: number) {
+    return pair.value && rate.value && target.value ? estimate(amount, target.value, rate.value) : ''
+  }
+  const converted = computed(() => convert(total.value))
 
   function resetRate() {
     const saved = settings.manual[pair.value]
@@ -78,7 +80,7 @@ export function useExchange(base: string, settings: ExchangeSettings, total: Com
 
   return {
     base, detected, choice, target, pair, editing, manual, input, quote, loading, failed, rate,
-    converted, refresh: () => refreshId.value++, close,
+    convert, converted, refresh: () => refreshId.value++, close,
   }
 }
 
