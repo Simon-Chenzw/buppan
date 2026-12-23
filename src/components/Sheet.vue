@@ -39,6 +39,7 @@ dialog {
 }
 dialog::backdrop { background: #0719328c; }
 .sheet { display: flex; flex-direction: column; max-height: min(88dvh, 840px); }
+.sheet.cart { height: var(--list-height, auto); }
 header, footer {
   display: flex;
   flex: none;
@@ -79,7 +80,7 @@ h2 {
   background: var(--tint);
 }
 .sheet-content { overflow-y: auto; overscroll-behavior: contain; padding-inline: var(--gutter); }
-.cart .sheet-content { background: var(--page); }
+.cart .sheet-content { flex: 1 1 auto; background: var(--page); }
 footer { border-top: 1px solid var(--line); }
 @media (max-width: 640px) {
   dialog { margin: auto auto 0; border-radius: 24px 24px 0 0; }

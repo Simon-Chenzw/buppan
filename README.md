@@ -25,7 +25,8 @@ versions are tracked separately in [storage.ts](src/storage.ts).
 
 ## Shopping for friends
 
-Tap **代购** and choose **导入朋友清单** or **手动添加**. Under **按人收单**,
+Tap **代购** and choose **导入朋友清单** or **手动添加**. The button beside
+the close icon switches between **我的清单** and **代购清单**. Under **按人收单**,
 open a friend's list to adjust quantities, rename the friend or remove the list.
 Tap **手动补选** to browse the catalog for that friend. Both manual entry and
 supplementary shopping use a draft. Tap **完成并返回** to save it or **取消**
@@ -63,8 +64,10 @@ can read it in their chat app. Images are 1080 pixels wide and show up to
 12 variants each. On devices that support sharing several files, you can
 send all pages at once. Only your own items are shared.
 
-The profile button sets your usual username. You can change it for a single
-share. A blank name uses a random 60-bit alias stored in IndexedDB for this
+Changing the name in the share sheet automatically saves it to your profile
+for all shows in this browser. You can also set it from the profile button.
+The highlighted field indicates that you are using the default name.
+Clearing the field restores the random 60-bit alias stored in IndexedDB for this
 browser and site. The alias is shared across shows and resets when site data
 is cleared. It uses no device attributes. Names can collide and do not verify
 anyone's identity.

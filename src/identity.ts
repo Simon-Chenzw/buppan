@@ -19,3 +19,9 @@ export function cleanName(value: string) {
     .trim().slice(0, 24).replace(/\p{Cs}/gu, '').trimEnd()
   return /[^\s\p{Cf}\p{M}]/u.test(name) ? name : ''
 }
+
+// An empty setting always means "use this browser's generated alias".
+export function profileName(value: string, defaultName: string) {
+  const name = cleanName(value)
+  return name === defaultName ? '' : name
+}
