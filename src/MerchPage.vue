@@ -283,7 +283,8 @@ const subtotal = computed(() => {
       :unavailable="status === 'unavailable'" @close="closeImport()" @imported="closeImport" />
     <PeopleSheet v-else-if="panel === 'add' || panel === 'manage'" :plan="plan" :friend="panel === 'manage' ? guest : undefined"
       @close="panel = panel === 'manage' ? 'guest' : 'people'" @removed="panel = 'people'" @create="startDraft" />
-    <ShareSheet v-else-if="panel === 'share'" :plan="plan" :username="username" :default-name="defaultName" @close="panel = 'cart'" />
+    <ShareSheet v-else-if="panel === 'share'" :plan="plan" :event-label="eventLabel" :username="username"
+      :default-name="defaultName" @close="panel = 'cart'" />
     <EventPicker v-else-if="panel === 'events'" :plans="plans" :active="plan" @choose="switchEvent" @close="panel = undefined" />
     <ProfileSheet v-else-if="panel === 'profile'" :username="username" :default-name="defaultName" :unavailable="status === 'unavailable'"
       @rename="emit('rename', $event)" @close="panel = undefined" />

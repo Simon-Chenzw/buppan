@@ -9,7 +9,7 @@ import { useImageShare } from '../useImageShare'
 import Icon from './Icon.vue'
 import Sheet from './Sheet.vue'
 
-const props = defineProps<{ plan: Plan; username: string; defaultName: string }>()
+const props = defineProps<{ plan: Plan; eventLabel: string; username: string; defaultName: string }>()
 defineEmits<{ close: [] }>()
 const { concert, currency, me } = props.plan
 const { count, total, snapshot } = me.selection
@@ -21,6 +21,10 @@ const { pages, index, current, failed, retry, message, shareable, send } = useIm
 )
 const layouts = computed(() => listImageLayout(me.selection.lines.value.length))
 const layout = computed(() => layouts.value[index.value])
+const imageDescription = computed(() => {
+  const page = layouts.value.length > 1 ? `第 ${index.value + 1} 张，` : ''
+  return `${props.eventLabel}物贩清单，${page}共 ${count.value} 件，合计 ${currency.format(total.value)}`
+})
 const field = useTemplateRef('field')
 const notice = ref('')
 const canShare = typeof navigator.share === 'function'
@@ -103,7 +107,7 @@ async function shareLinkWithBuyer() {
       </label>
       <p id="share-name-hint">修改仅对本次分享生效，留空使用默认名。</p>
       <template v-if="handoff">
-        <p>{{ concert.location }}站 {{ concert.day }} · {{ count }} 件 · {{ currency.format(total) }}</p>
+        <p>{{ eventLabel }} · {{ count }} 件 · {{ currency.format(total) }}</p>
         <img v-if="qr" class="share-qr" :src="qr" alt="扫码导入代购清单" />
         <div class="share-actions">
           <a v-if="qr" :href="qr" :download="concert.id + '-list.png'"><Icon name="download" />保存二维码</a>
@@ -113,8 +117,7 @@ async function shareLinkWithBuyer() {
       <div v-else-if="layout" class="poster">
         <div :key="index" class="poster-window" :class="{ multiple: layouts.length > 1 }"
           :style="{ aspectRatio: layout.width + ' / ' + layout.height }">
-          <img v-if="current" :src="current.url" class="list-image"
-            :alt="concert.location + '站 ' + concert.day + '，共 ' + count + ' 件，合计 ' + currency.format(total)" />
+          <img v-if="current" :src="current.url" class="list-image" :alt="imageDescription" />
           <p v-else class="progress" role="status">{{ failed ? '图片生成失败，请重试。' : '正在生成清单图片…' }}</p>
         </div>
         <div v-if="layouts.length > 1" class="pager">
