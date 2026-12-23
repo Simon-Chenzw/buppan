@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef } from 'vue'
 import concert from './events/mygo-9th-hk/event.json'
-import { limitText, matchesProduct, variantName, type Product, type Variant } from './catalog'
+import { limitText, matchesProduct, printedNumber, variantName, type Product, type Variant } from './catalog'
 import { useSelection } from './useSelection'
 import Icon from './components/Icon.vue'
 import ImageViewer from './components/ImageViewer.vue'
@@ -21,9 +21,9 @@ const searchOpen = ref(false)
 const searchInput = ref<HTMLInputElement>()
 const query = ref('')
 const layout = ref<'grid' | 'list'>('grid')
-const panel = shallowRef<'info' | Product>()
+const panel = shallowRef<'info' | 'cart' | Product>()
 const preview = shallowRef<{ product: Product; variant?: Variant }>()
-const { quantity, productCount, canAdd, change } = useSelection(products)
+const { quantity, productCount, canAdd, change, lines, count, total } = useSelection(products)
 const currency = new Intl.NumberFormat('zh-CN', {
   style: 'currency', currency: concert.currency, minimumFractionDigits: 0,
 })
@@ -67,6 +67,9 @@ const subtotal = computed(() => {
       <div class="topbar wrap">
         <h1 class="branding"><strong>{{ artist }}</strong> {{ show.join(' ') }}</h1>
         <button class="info-button" aria-label="物贩须知" @click="panel = 'info'"><Icon name="info" />须知</button>
+        <button class="cart-button" :aria-label="'我的清单，已选 ' + count + ' 件'" @click="panel = 'cart'">
+          <Icon name="bag" /><span v-if="count">{{ count }}</span>
+        </button>
       </div>
       <div class="details wrap">
         <h2>{{ concert.location }}站物贩</h2>
@@ -122,6 +125,12 @@ const subtotal = computed(() => {
       </footer>
     </main>
 
+    <button v-if="count" class="summary" :aria-label="'查看清单，已选 ' + count + ' 件，合计 ' + currency.format(total)" @click="panel = 'cart'">
+      <span class="bag"><Icon name="bag" /><span>{{ count }}</span></span>
+      <strong>{{ currency.format(total) }}</strong>
+      <span class="primary"><Icon name="list" />查看清单</span>
+    </button>
+
     <Sheet v-if="panel === 'info'" title="物贩须知" @close="panel = undefined">
       <div class="instructions">
         <h3>{{ concert.name }} · {{ concert.location }}站</h3>
@@ -132,9 +141,43 @@ const subtotal = computed(() => {
         <p>仅限持票观众购买。日间场贩需通过 THE GULU 提前预约，演出结束后另开放 1 小时免预约排队购买。</p>
         <h3>选购说明</h3>
         <p>商品编号与官方物贩图一致，价格以港币（{{ concert.currency }}）计算。点击商品可查看大图、款式与限购数量。</p>
+        <p>清单仅用于现场选购参考，不能下单或预约。刷新或关闭页面后清单会清空。</p>
         <a :href="concert.lineupUrl" target="_blank" rel="noopener">官方物贩图 <Icon name="external" /></a>
         <a :href="concert.rulesUrl" target="_blank" rel="noopener">预约及现场规则 <Icon name="external" /></a>
       </div>
+    </Sheet>
+
+    <Sheet v-else-if="panel === 'cart'" title="我的清单" cart @close="panel = undefined">
+      <div v-if="!lines.length" class="empty">
+        <Icon name="bag" />
+        <h3>还没有选购商品</h3>
+        <p>点击商品旁的 + 加入清单</p>
+      </div>
+      <template v-else>
+        <div v-for="line in lines" :key="line.variant.id" class="line">
+          <button class="thumb" :aria-label="'放大 ' + line.product.name + variantName(line.variant)"
+            @click="preview = { product: line.product, variant: line.variant }">
+            <ProductImage :product="line.product" :variant="line.variant" />
+          </button>
+          <div class="line-info">
+            <strong>
+              <span class="code">{{ printedNumber(line.variant) ?? line.product.id.padStart(2, '0') }}</span>
+              {{ line.product.shortName ?? line.product.name }}
+            </strong>
+            <p>{{ [member(line.variant)?.name ?? variantName(line.variant), line.product.series].filter(Boolean).join(' · ') }}</p>
+            <div class="line-controls">
+              <b>{{ currency.format(line.subtotal) }}</b>
+              <QuantityStepper :label="line.product.name + variantName(line.variant)" :count="line.count"
+                :can-add="canAdd(line.product, line.variant)" @change="change(line.product, line.variant, $event)" />
+            </div>
+          </div>
+        </div>
+        <p class="notice">清单仅保留在当前页面，刷新后会清空。</p>
+      </template>
+      <template #footer="{ close }">
+        <div class="total">合计 {{ count }} 件<strong>{{ currency.format(total) }}</strong></div>
+        <button class="primary" @click="close">继续选购</button>
+      </template>
     </Sheet>
 
     <Sheet v-else-if="panel" :title="panel.shortName ?? panel.name" :code="panel.id.padStart(2, '0')" @close="panel = undefined">
