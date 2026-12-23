@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { runInNewContext } from 'node:vm'
+
+const origin = 'https://buppan.gokoruri.com'
+const source = readFileSync('src/sw.js', 'utf8')
+const assets = { '/': 'page', '/assets/app.js': 'script', '/events/show/item.webp': 'photo' }
 
 test('the app installs on the current origin with standard, maskable and iOS icons', () => {
   const manifest = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'))
@@ -16,4 +21,82 @@ test('the app installs on the current origin with standard, maskable and iOS ico
     assert.equal(png.readUInt32BE(16), size)
     assert.equal(png.readUInt32BE(20), size)
   }
+})
+
+// Simulate two workers sharing one cache while an older tab is still open.
+function worker(revisions, saved = new Map(), unavailable = '') {
+  const handlers = {}
+  const fetched = []
+  const cache = {
+    keys: () => [...saved.keys()].map(url => ({ url })),
+    put: (url, response) => saved.set(url, response),
+    delete: request => saved.delete(request.url),
+  }
+  const self = {
+    location: { origin },
+    clients: { claim() {} },
+    addEventListener(type, handler) { handlers[type] = handler },
+  }
+  runInNewContext(source, {
+    self, URL, __PRECACHE__: revisions,
+    caches: { open: () => cache, match: async key => saved.get(key) },
+    async fetch(path, options) {
+      fetched.push(path)
+      assert.equal(options.integrity, 'sha256-' + revisions[path])
+      return { ok: path !== unavailable, version: revisions[path] }
+    },
+  })
+  function dispatch(type, data = {}) {
+    let task
+    const respond = promise => { task = promise }
+    handlers[type]({ ...data, waitUntil: respond, respondWith: respond })
+    return task
+  }
+  function get(path, mode = 'navigate', method = 'GET') {
+    return dispatch('fetch', { request: { url: new URL(path, origin).href, mode, method } })
+  }
+  return { saved, fetched, dispatch, get }
+}
+
+test('offline navigation handles deep links and excludes private and third-party URLs from the cache', async () => {
+  const app = worker(assets)
+  await app.dispatch('install')
+  await app.dispatch('activate')
+  for (const path of ['/', '/#list=private', '/shop', '/shop/?from=home', '/cart/', '/cart?q=1']) {
+    assert.equal((await app.get(path)).version, 'page')
+  }
+  assert.equal((await app.get('/events/show/item.webp', 'no-cors')).version, 'photo')
+  assert.equal(app.get('https://rates.example.org/'), undefined)
+  assert.equal(app.get('/other'), undefined)
+  assert.equal(app.get('/shop', 'navigate', 'POST'), undefined)
+  assert.deepEqual(app.fetched, Object.keys(assets))
+  assert.equal(app.saved.size, 3)
+})
+
+test('a failed upgrade preserves the last release and reuses unchanged images on retry', async () => {
+  const old = worker(assets)
+  await old.dispatch('install')
+  const next = { ...assets, '/': 'new-page', '/assets/app.js': 'new-script' }
+  const broken = worker(next, old.saved, '/')
+  await assert.rejects(broken.dispatch('install'), /Unavailable offline asset/)
+  assert.equal((await old.get('/shop')).version, 'page')
+  assert.equal((await old.get('/assets/app.js')).version, 'script')
+  const updated = worker(next, old.saved)
+  await updated.dispatch('install')
+  assert.equal((await old.get('/')).version, 'page')
+  assert.ok(![...broken.fetched, ...updated.fetched].includes('/events/show/item.webp'))
+  await updated.dispatch('activate')
+  assert.equal((await updated.get('/cart')).version, 'new-page')
+  assert.equal(updated.saved.size, Object.keys(next).length)
+})
+
+test('a missing image can be repaired without reloading the whole catalog', async () => {
+  const app = worker(assets)
+  await app.dispatch('install')
+  app.saved.delete([...app.saved.keys()].find(key => key.includes('item.webp')))
+  app.fetched.length = 0
+  let ready
+  await app.dispatch('message', { data: 'CHECK_OFFLINE', ports: [{ postMessage(value) { ready = value } }] })
+  assert.equal(ready, true)
+  assert.deepEqual(app.fetched, ['/events/show/item.webp'])
 })

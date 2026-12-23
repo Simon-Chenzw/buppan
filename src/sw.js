@@ -1,0 +1,53 @@
+// Vite supplies same-origin files and their content revisions at build time.
+const revisions = __PRECACHE__
+const cacheName = 'buppan-static-v1'
+const keys = new Map(Object.entries(revisions).map(([path, revision]) =>
+  [path, new URL(path + '?rev=' + revision, self.location.origin).href]))
+
+async function prepare() {
+  const cache = await caches.open(cacheName)
+  const saved = new Set((await cache.keys()).map(request => request.url))
+  const missing = [...keys].filter(([, key]) => !saved.has(key))
+  // Limit concurrent downloads on mobile. A retry reuses every complete response.
+  for (let i = 0; i < missing.length; i += 6) {
+    await Promise.all(missing.slice(i, i + 6).map(async ([path, key]) => {
+      // During rollout an edge can still serve the previous HTML or photo with HTTP 200.
+      const response = await fetch(path, { cache: 'reload', redirect: 'error', integrity: 'sha256-' + revisions[path] })
+      if (!response.ok) throw new Error('Unavailable offline asset: ' + path)
+      await cache.put(key, response)
+    }))
+  }
+}
+
+// An incomplete install must leave the previous version usable.
+self.addEventListener('install', event => event.waitUntil(prepare()))
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName)
+    const keep = new Set(keys.values())
+    const outdated = (await cache.keys()).filter(request => !keep.has(request.url))
+    await Promise.all(outdated.map(request => cache.delete(request)))
+    await self.clients.claim()
+  })())
+})
+
+self.addEventListener('message', event => {
+  if (event.data === 'APPLY_UPDATE') event.waitUntil(self.skipWaiting())
+  if (event.data === 'CHECK_OFFLINE') {
+    // The browser can evict cached assets independently of the registration.
+    event.waitUntil(prepare().then(
+      () => event.ports[0].postMessage(true),
+      () => event.ports[0].postMessage(false),
+    ))
+  }
+})
+
+self.addEventListener('fetch', event => {
+  const request = event.request
+  const url = new URL(request.url)
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return
+  const appPage = request.mode === 'navigate' && /^\/(?:shop\/?|cart\/?|index\.html)?$/.test(url.pathname)
+  const key = keys.get(appPage ? '/' : url.pathname)
+  if (!key) return
+  event.respondWith(caches.match(key, { cacheName }).catch(() => undefined).then(hit => hit || fetch(request)))
+})
