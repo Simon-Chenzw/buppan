@@ -57,7 +57,6 @@ export function usePlanner(concerts: Concert[]) {
     username.value = ''
     defaultName.value = alias
     Object.assign(exchange, readExchange())
-    active.value = plans[0]
     ready.value = true
   }
 
