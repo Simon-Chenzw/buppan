@@ -20,11 +20,7 @@ const count = computed(() => selection.value.count.value)
 const total = computed(() => selection.value.total.value)
 const gift = computed(() => giftProgress(total.value, concert.gift))
 const panel = shallowRef<Product>()
-function closeDetail() {
-  panel.value = undefined
-}
-onDeactivated(closeDetail)
-defineExpose({ closeDetail })
+onDeactivated(() => { panel.value = undefined })
 
 const categories = ['全部分类', ...new Set(products.map(p => p.category))]
 const section = shallowRef<typeof concert.sections[number]>()
@@ -118,7 +114,7 @@ const subtotal = computed(() => panel.value?.variants.reduce(
       <Icon name="check" />完成并返回
     </button>
   </div>
-  <button v-else-if="count" class="summary" :aria-label="'查看清单，已选 ' + count + ' 件，合计 ' + currency.format(total)" @click="$emit('back')">
+  <button v-else-if="count" class="summary" :aria-label="'返回清单，已选 ' + count + ' 件，合计 ' + currency.format(total)" @click="$emit('back')">
     <span class="bag"><Icon name="bag" /><span>{{ count }}</span></span>
     <span class="summary-amount">
       <span>
@@ -127,7 +123,7 @@ const subtotal = computed(() => panel.value?.variants.reduce(
       </span>
       <small v-if="converted">≈ {{ converted }}</small>
     </span>
-    <span class="primary"><Icon name="list" />我的清单</span>
+    <span class="primary"><Icon name="list" />返回清单</span>
   </button>
 
   <Sheet v-if="panel" :title="panel.shortName ?? panel.name" :code="panel.id.padStart(2, '0')" @close="panel = undefined">
