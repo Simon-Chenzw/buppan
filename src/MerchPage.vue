@@ -189,7 +189,9 @@ onUnmounted(() => {
 
 <template>
   <div class="app" :class="{ 'lists-home': !shopping }" :style="{ '--accent': concert.themeColor }">
-    <header v-if="shopping" class="shop-header">
+    <header v-if="shopping" class="hero shop-header" :class="concert.artworkLayout">
+      <img class="sky" :src="concert.cover" alt="" />
+      <img class="artwork" :src="concert.artwork" alt="" fetchpriority="high" />
       <div v-if="draft" class="wrap draft-bar">
         <button class="cancel-draft" @click="returnToList">取消</button>
         <strong>为<bdi>{{ draft.name }}</bdi>选购</strong>
