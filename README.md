@@ -56,16 +56,23 @@ alone. No exchange rate table is bundled with the app.
 
 ## Sharing a list
 
-Open your nonempty personal list and tap **分享** to copy a link, save a QR
-code or use the device share sheet where available. Only your own items
-and the displayed username are shared. Anyone with the link can read this
-snapshot. Later edits do not change it.
+Open your personal list and tap **分享**. The browser prepares a PNG with
+your name, show, items, quantities and prices. Tap **分享图片** to send the
+image via your device's share sheet, or **保存图片** to download it. Recipients
+can read it in their chat app. Images are 1080 pixels wide and show up to
+12 variants each. On devices that support sharing several files, you can
+send all pages at once. Only your own items are shared.
 
 The profile button sets your usual username. You can change it for a single
 share. A blank name uses a random 60-bit alias stored in IndexedDB for this
 browser and site. The alias is shared across shows and resets when site data
 is cleared. It uses no device attributes. Names can collide and do not verify
 anyone's identity.
+
+### Asking a friend to buy for you
+
+Choose **代购链接** in the same sheet to copy a link or save a QR code.
+Anyone with the link can read this snapshot. Later edits do not change it.
 
 Open the link, scan the code with a phone camera or paste the link or token
 under **导入**. You can just view the items, tap **存到我的清单** to save a
