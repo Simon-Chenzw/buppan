@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Run `npm test` to check the catalog.
+Run `npm test` to check the catalog, purchase limits and totals.
 Run `npm run build` to type-check the project and generate static files in `dist/`.
 Run `npm run preview` to serve the build locally.
 
