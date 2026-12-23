@@ -41,13 +41,16 @@ unregisters. Reload once to see the new page if the previous one is still open.
 
 ## Shows and local lists
 
-The home page opens on **我的清单**. Tap the show title to switch between
-Hong Kong and either day in Kobe. Hong Kong includes items 01–25. Both Kobe
+The home page lists shows in chronological order. It highlights the next
+merchandise sale that has yet to start. Show and sale times use the venue's
+local time. Select a show to open **我的清单** at `/event/<id>`. Use the
+back arrow in the header to return to the directory.
+Hong Kong includes items 01–25. Both Kobe
 dates include items 01–18 from the first official merchandise sheet.
 
-Tap **去商城选购** or **继续选购** to open the catalog at `/shop`. Each change
+Tap **去商城选购** or **继续选购** to open the catalog at `/event/<id>/shop`. Each change
 updates your personal list immediately. Tap **查看购物车** to check the items,
-adjust quantities or share your list at `/cart`. Choose **继续选购** to return
+adjust quantities or share your list at `/event/<id>/cart`. Choose **继续选购** to return
 to your place in the catalog or **完成选购** to go back to your personal list.
 The cart is a planning tool and does not place an order.
 
@@ -62,7 +65,9 @@ format v3 starts fresh and skips v1 and v2 local lists. Preview and production U
 have separate storage. Clearing site data removes these lists. If storage is
 unavailable, the app keeps changes only until the page reloads and shows a warning.
 
-Concert IDs in [the event registry](src/events/index.ts) are permanent list keys.
+Concert IDs in [the event registry](src/events/index.ts) are permanent URL segments and list keys.
+Use ISO 8601 timestamps with explicit venue offsets for `showStartsAt`,
+`saleStartsAt` and `saleEndsAt`.
 Keep variant IDs stable within a concert and increment `catalogVersion` when
 revising its catalog. Lists store quantities by variant ID. The app recomputes
 prices and checks purchase limits when it loads a list. Database and list format
@@ -70,7 +75,7 @@ versions are tracked separately in [storage.ts](src/storage.ts).
 
 ## Shopping for friends
 
-Switch between **我的清单** and **代购清单** using the tabs on the home page.
+Switch between **我的清单** and **代购清单** using the tabs on a show's page.
 Under **代购清单**, use the import button at the bottom or tap **手动添加**
 beside **收单明细**.
 Open a friend's list to adjust quantities, rename the friend or remove the list.
@@ -179,7 +184,9 @@ localhost or HTTPS with a production build. The development server skips
 service worker registration. Vite generates `dist/sw.js` from the build
 outputs. A release reuses unchanged files and validates new downloads
 against their build hashes before activation.
-When hosting elsewhere, serve `index.html` for direct visits to `/shop` and `/cart`.
+When hosting elsewhere, serve `index.html` for direct visits to `/event/*`.
+Older `/shop` and `/cart` links use the last selected show and also need this
+rewrite. Existing `/#list=` links still import into the show encoded in the link.
 
 ## Product images
 

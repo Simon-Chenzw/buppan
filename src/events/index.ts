@@ -18,6 +18,9 @@ export interface Concert {
   sections: { name: string; series: string[] }[]
   members: Record<string, { name: string; color: string }>
   day?: string
+  showStartsAt: string
+  saleStartsAt: string
+  saleEndsAt: string
   date: string
   venue: string
   artwork: string
@@ -35,4 +38,17 @@ export interface Concert {
 
 // The two Kobe performances share a catalog but have distinct, stable storage keys.
 const { days, ...catalog } = kobe
-export const concerts: Concert[] = [hongKong, ...days.map(day => ({ ...catalog, ...day }))]
+export const concerts: Concert[] = [hongKong, ...days.map(day => ({ ...catalog, ...day }))].map(event => {
+  // Display the venue's local times even when the viewer is in another time zone.
+  const date = event.showStartsAt.slice(0, 10)
+  function saleTime(instant: string) {
+    const day = instant.slice(0, 10)
+    return (day === date ? '' : day.replaceAll('-', '.') + ' ') + instant.slice(11, 16)
+  }
+  return {
+    ...event,
+    date,
+    showTime: event.showStartsAt.slice(11, 16),
+    saleHours: saleTime(event.saleStartsAt) + ' – ' + saleTime(event.saleEndsAt),
+  }
+})

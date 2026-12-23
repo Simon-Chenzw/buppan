@@ -31,11 +31,13 @@ button { transition: color .15s, background .15s, box-shadow .15s; }
 button:focus-visible, a:focus-visible, .search:focus-within { outline: 3px solid #639cff; outline-offset: 2px; }
 a { color: var(--accent); }
 .icon { flex: none; }
-.app {
+.app, .panels {
   --tint: color-mix(in srgb, var(--accent) 10%, white);
   --page: color-mix(in srgb, var(--accent) 5%, #fafbfd);
   --line: color-mix(in srgb, var(--accent) 13%, #f9fafd);
   --accent-dark: color-mix(in srgb, var(--accent) 88%, #09224c);
+}
+.app {
   background: var(--page);
   min-height: 100dvh;
   display: flex;
@@ -114,9 +116,9 @@ a { color: var(--accent); }
 .profile-button .icon { width: 18px; }
 .details { gap: 15px; text-shadow: 0 1px 4px #061e4e73; }
 .details h2 { font-size: 28px; }
-.event-button { min-height: 42px; gap: 6px; font-weight: 700; text-shadow: inherit; }
-.event-button .icon { stroke-width: 3; }
-.event-button small {
+.back-to-events { width: 34px; height: 44px; margin-left: -8px; transform: rotate(180deg); flex: none; }
+.event-title { display: flex; min-height: 42px; gap: 6px; align-items: center; }
+.event-title small {
   padding: 3px 6px;
   font: 700 12px/1.25 system-ui, sans-serif;
   border: 1px solid #ffffff80;

@@ -26,17 +26,17 @@
     "Soyo": {"name": "长崎素世", "color": "#ffca68"},
     "Taki": {"name": "椎名立希", "color": "#8989cb"}
   },
-  "date": "2027-01-03",
+  "showStartsAt": "2027-01-03T19:00:00+08:00",
   "venue": "亚洲国际博览馆",
   "artwork": "/events/mygo-9th-hk/key-visual.webp",
   "lineupUrl": "https://x.com/EUPD_official/status/2131237539654549608",
   "rulesUrl": "https://x.com/EUPD_official/status/2134936936242425905",
   "saleNote": "仅限持票观众购买。日间场贩需通过 THE GULU 提前预约，演出结束后另开放 1 小时免预约排队购买。",
   "catalogNote": "收录官方物贩图 01–25 号商品，价格以港币（HKD）计算。",
-  "saleHours": "09:00 – 18:00",
+  "saleStartsAt": "2027-01-03T09:00:00+08:00",
+  "saleEndsAt": "2027-01-03T18:00:00+08:00",
   "saleHall": "3 号馆",
   "showHall": "5 号馆",
-  "showTime": "19:00",
   "products": [
     {
       "id": "1",

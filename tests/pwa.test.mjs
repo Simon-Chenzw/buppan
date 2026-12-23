@@ -92,12 +92,16 @@ test('offline navigation handles deep links and excludes private and third-party
   const app = worker(assets)
   await app.dispatch('install')
   await app.dispatch('activate')
-  for (const path of ['/', '/#list=private', '/shop', '/shop/?from=home', '/cart/', '/cart?q=1']) {
+  for (const path of ['/', '/#list=private', '/shop', '/shop/?from=home', '/cart/', '/cart?q=1',
+    '/event/mygo-9th-hk', '/event/mygo-9th-hk/#list=private', '/event/mygo-9th-kobe-day1/shop',
+    '/event/mygo-9th-kobe-day2/cart/?from=shop']) {
     assert.equal((await app.get(path)).version, 'page')
   }
   assert.equal((await app.get('/events/show/item.webp', 'no-cors')).version, 'photo')
   assert.equal(app.get('https://rates.example.org/'), undefined)
   assert.equal(app.get('/other'), undefined)
+  assert.equal(app.get('/event/mygo-9th-hk', 'no-cors'), undefined)
+  assert.equal(app.get('/event/mygo-9th-hk/image.webp'), undefined)
   assert.equal(app.get('/shop', 'navigate', 'POST'), undefined)
   assert.deepEqual(app.fetched, Object.keys(assets))
   assert.equal(app.saved.size, 3)
