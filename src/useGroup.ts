@@ -72,6 +72,19 @@ export function useGroup(products: Product[]) {
     return true
   }
 
+  // Changes to a friend's order stay outside the persistent roster until explicitly accepted.
+  function createDraft(name: string, friend?: Person): Person {
+    const selection = useSelection(products)
+    if (friend) selection.restore(friend.selection.snapshot.value)
+    return { id: friend?.id ?? '', name, selection }
+  }
+
+  function saveDraft(draft: Person) {
+    const quantities = draft.selection.snapshot.value
+    if (draft.id) return replacePerson(draft.id, quantities) ? draft.id : undefined
+    if (draft.selection.count.value) return addPerson(draft.name, quantities)?.id
+  }
+
   function renamePerson(id: string, name: string) {
     if (nameError(name, id)) return
     friends.value = friends.value.map(p => p.id === id ? { ...p, name: name.trim() } : p)
@@ -103,6 +116,6 @@ export function useGroup(products: Product[]) {
 
   return {
     me, friends, people, includeMe, orders, snapshot, summary, nameError, suggestName, addPerson,
-    replacePerson, renamePerson, removePerson, restoreGroup,
+    replacePerson, createDraft, saveDraft, renamePerson, removePerson, restoreGroup,
   }
 }

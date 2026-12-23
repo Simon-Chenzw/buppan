@@ -38,7 +38,7 @@ function save() {
         enterkeyhint="done" :aria-invalid="!!error" />
       <p v-if="error" role="alert">{{ error }}</p>
       <p v-else-if="friend">修改本场称呼不影响朋友发来的链接。</p>
-      <p v-else>留空将使用「{{ fallback }}」。</p>
+      <p v-else>留空将使用「{{ fallback }}」。完成选购后才会保存。</p>
       <button v-if="friend" type="button" class="remove-person" @click="removing = true">移除清单</button>
     </form>
     <template #footer>

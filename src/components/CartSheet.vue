@@ -82,6 +82,7 @@ function toggle(id: string) {
       </template>
       <button v-else-if="mode === 'guest'" class="return-group" @click="emit('open', 'people')">返回代购</button>
       <span v-else-if="group && orders.some(p => p.id === 'me')">含我的清单</span>
+      <span v-else-if="mode === 'review'">尚未保存</span>
     </div>
     <OrderRoster v-if="mode === 'people'" :plan="plan" @select="emit('select', $event)" @own="emit('open', 'cart')" />
     <template v-else>

@@ -1,11 +1,57 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { watch } from 'vue'
 import { concerts } from '../src/events/index.ts'
 import { isDefaultName } from '../src/identity.ts'
 import { useGroup } from '../src/useGroup.ts'
 
 const [hk, kobe] = concerts
 const band = hk.products.find(p => p.id === '4')
+
+test('shopping for friends keeps drafts out of personal lists, totals and storage until confirmed', () => {
+  const group = useGroup(hk.products)
+  const writes = []
+  const stop = watch(group.snapshot, value => writes.push(structuredClone(value)), { flush: 'sync' })
+  group.me.selection.change(band, band.variants[0], 1)
+  const guest = group.addPerson('  灯  ', { 4: 1, 5: 1 }, 'Tomori')
+  const draft = group.createDraft(guest.name, guest)
+  draft.selection.change(band, band.variants[0], 1)
+  assert.equal(group.summary.value.total, 220)
+  assert.equal(group.summary.value.warnings, 0)
+  assert.equal(writes.length, 2)
+  assert.equal(group.saveDraft(draft), guest.id)
+  assert.equal(writes.length, 3)
+  assert.equal(group.summary.value.warnings, 1)
+  assert.equal(group.summary.value.total, 270)
+  assert.equal(group.me.selection.total.value, 50)
+  assert.deepEqual(writes[2].people[1].quantities, { 4: 2, 5: 1 })
+  assert.equal(writes[2].people[1].source, 'Tomori')
+  group.includeMe.value = false
+  assert.equal(group.summary.value.total, 220)
+  assert.equal(group.summary.value.warnings, 0)
+  assert.equal(group.orders.value.length, 1)
+  assert.deepEqual(group.me.selection.snapshot.value, { 4: 1 })
+  assert.equal(writes.length, 4)
+  stop()
+})
+
+test('manual orders are created only after selecting items and cannot overwrite an existing name', () => {
+  const group = useGroup(hk.products)
+  const draft = group.createDraft('立希')
+  assert.equal(group.saveDraft(draft), undefined)
+  draft.selection.change(band, band.variants[0], 1)
+  assert.equal(group.people.value.length, 1)
+  const id = group.saveDraft(draft)
+  assert.ok(id)
+  assert.equal(group.people.value.length, 2)
+  assert.equal(group.saveDraft(draft), undefined)
+  group.renamePerson(id, '立希 2')
+  assert.equal(group.friends.value[0].name, '立希 2')
+  const stale = group.createDraft('立希 2', group.friends.value[0])
+  group.removePerson(id)
+  assert.equal(group.saveDraft(stale), undefined)
+  assert.equal(group.orders.value.length, 0)
+})
 
 test('protect the owner and reject ambiguous names and invalid replacements without losing originals', () => {
   const group = useGroup(hk.products)
