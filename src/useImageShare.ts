@@ -22,7 +22,7 @@ export function useImageShare(plan: Plan, sender: Ref<string>, scope: PurchaseSc
     message.value = ''
     index.value = 0
     pages.value = []
-    if (scope === 'mine' && !name) return
+    if (!name) return
     const job = new AbortController()
     const timer = window.setTimeout(async () => {
       try {

@@ -34,7 +34,9 @@ export async function createListImages(plan: Plan, sender: string, signal?: Abor
   const count = combined?.count ?? me.selection.count.value
   const total = combined?.total ?? me.selection.total.value
   if (!lines.length) throw new Error('请先选择商品。')
-  const name = combined ? `代购汇总 · ${plan.orders.value.length} 人` : sender || '我'
+  const name = sender || '我'
+  const title = concert.location + (combined ? '站代购汇总' : '站物贩清单')
+  const totals = combined ? `合计  ${plan.orders.value.length} 人 · ${count} 件` : `全单合计  ${count} 件`
   const filePrefix = combined ? 'group-list' : 'list'
   const layout = listImageLayout(lines.length)
   const files: File[] = []
@@ -73,7 +75,7 @@ export async function createListImages(plan: Plan, sender: string, signal?: Abor
       ctx.fillStyle = shade
       ctx.fillRect(0, 0, width, header)
       label(concert.name, 48, 60, 38, '#cfe6ff', 409)
-      label(concert.location + '站物贩清单', 46, 135, 58, 'white', 420)
+      label(title, 46, 135, 58, 'white', 420)
       label([concert.date.replaceAll('-', '.'), concert.day].filter(Boolean).join('   '), 48, 213, 37, 'white', 408)
       colors.forEach(({ color }, i) => box(i * width / colors.length, header, width / colors.length, 10, 0, color))
       label(name, 48, header + 63, Math.min(43, 790 / Array.from(name).length), ink, 785)
@@ -98,7 +100,7 @@ export async function createListImages(plan: Plan, sender: string, signal?: Abor
         label('×' + count, 1014, y - 62, 50, accent, 122, 750, 'right')
         label(currency.format(subtotal), 1014, y + 64, 43, ink, 300, 700, 'right')
       })
-      label(`全单合计  ${count} 件`, 52, bottom + 78, 44, ink, 426)
+      label(totals, 52, bottom + 78, 44, ink, 426)
       label(currency.format(total), 1024, bottom + 78, 64, accent, 524, 750, 'right')
       const blob = await png(canvas)
       signal?.throwIfAborted()
