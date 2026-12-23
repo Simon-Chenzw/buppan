@@ -22,12 +22,21 @@ revising its catalog. Lists store quantities by variant ID. The app recomputes
 prices and checks purchase limits when it loads a list. Database and list format
 versions are tracked separately in [storage.ts](src/storage.ts).
 
-## Gift thresholds
+## Currency estimates and gifts
 
 The order total and gift thresholds use the show's original currency. In
 [Hong Kong](https://x.com/EUPD_official/status/2134936936242425905/photo/3),
 each full HK$200 in a single order earns a random clear card while supplies
 last. The Kobe CD and Blu-ray promotion does not apply to the listed goods.
+
+The browser locale suggests a display currency. Open the list and tap
+**汇率设置** to choose another currency, enter a manual rate or turn off
+conversion. Manual rates take priority for each currency pair. Automatic
+mode requests the pair from [Frankfurter](https://frankfurter.dev/) without
+sending the list, name or amount. The last successful rate and its date are
+cached in the browser's IndexedDB. If a request fails, the app shows the
+dated local estimate when available and otherwise shows the original total
+alone. No exchange rate table is bundled with the app.
 
 ## Development
 
@@ -38,7 +47,7 @@ npm ci
 npm run dev
 ```
 
-Run `npm test` to check the catalog, purchase limits, totals and gift thresholds.
+Run `npm test` to check the catalog, purchase limits, totals, gift thresholds and currency handling.
 Run `npm run build` to type-check the project and generate static files in `dist/`.
 Run `npm run preview` to serve the build locally.
 
