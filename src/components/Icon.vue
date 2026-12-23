@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const paths = {
+  image: 'M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM3 17l6-6 4 4 3-3 5 5M17 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Z',
   share: 'M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2',
   copy: 'M9 9h12v12H9zM15 6V3H3v12h3',
   download: 'M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4',
