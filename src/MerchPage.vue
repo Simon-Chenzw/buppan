@@ -114,10 +114,8 @@ defineExpose({ showImported })
 // Keep filters and scroll position separate from a temporary trip through the catalog.
 let previousView: { section: typeof section.value; query: string; category: string; scroll: number; search: boolean }
 async function startDraft(name: string, person?: Person) {
-  if (!person) guestOrigin.value = 'people'
   previousView = { section: section.value, query: query.value, category: category.value, scroll: window.scrollY, search: searchOpen.value }
-  draft.value = person ?? props.plan.addPerson(name)
-  if (!draft.value) return
+  draft.value = props.plan.createDraft(name, person)
   panel.value = undefined
   section.value = undefined
   searchOpen.value = false
@@ -126,9 +124,11 @@ async function startDraft(name: string, person?: Person) {
   window.scrollTo(0, 0)
 }
 
-async function finishDraft() {
+async function finishDraft(save: boolean) {
   const order = draft.value
   if (!order) return
+  const id = save ? props.plan.saveDraft(order) : order.id
+  if (save && !id) return
   draft.value = undefined
   section.value = previousView.section
   query.value = previousView.query
@@ -136,8 +136,9 @@ async function finishDraft() {
   searchOpen.value = previousView.search
   await nextTick()
   window.scrollTo(0, previousView.scroll)
-  guestId.value = order.id
-  panel.value = 'guest'
+  if (id) guestId.value = id
+  if (!order.id) guestOrigin.value = 'people'
+  panel.value = id ? 'guest' : 'people'
   if (location.hash.startsWith(LIST_HASH)) readLink()
 }
 
@@ -176,7 +177,7 @@ const subtotal = computed(() => {
   <div class="app" :style="{ '--accent': concert.themeColor }">
     <header v-if="draft" class="draft-bar">
       <div class="wrap">
-        <button class="cancel-draft" @click="finishDraft()">返回</button>
+        <button class="cancel-draft" @click="finishDraft(false)">取消</button>
         <strong>为<bdi>{{ draft.name }}</bdi>选购</strong>
         <small>{{ eventLabel }}</small>
       </div>
@@ -262,7 +263,7 @@ const subtotal = computed(() => {
       <button class="review-order" @click="panel = 'review'">
         <Icon name="bag" /><span>已选 {{ count }} 件<strong>{{ currency.format(total) }}</strong></span><Icon name="next" />
       </button>
-      <button class="primary finish-draft" @click="finishDraft()">
+      <button class="primary finish-draft" :disabled="!draft.id && !count" @click="finishDraft(true)">
         <Icon name="check" />完成并返回
       </button>
     </div>

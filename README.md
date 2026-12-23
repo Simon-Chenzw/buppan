@@ -27,7 +27,9 @@ versions are tracked separately in [storage.ts](src/storage.ts).
 
 Tap **代购** and choose **导入朋友清单** or **手动添加**. Under **按人收单**,
 open a friend's list to adjust quantities, rename the friend or remove the list.
-Tap **手动补选** to browse the catalog for that friend. The **一起买** switch includes your list in the combined purchase.
+Tap **手动补选** to browse the catalog for that friend. Both manual entry and
+supplementary shopping use a draft. Tap **完成并返回** to save it or **取消**
+to discard it. The **一起买** switch includes your list in the combined purchase.
 
 Tap **现场采购** to see the combined total and who ordered each variant.
 Different sizes, colours and packaging stay separate. The app
