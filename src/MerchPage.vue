@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef } from 'vue'
-import concert from './events/mygo-9th-hk/event.json'
+import type { Plan, StorageStatus } from './usePlanner'
 import { limitText, matchesProduct, printedNumber, variantName, type Product, type Variant } from './catalog'
-import { useSelection } from './useSelection'
 import Icon from './components/Icon.vue'
 import ImageViewer from './components/ImageViewer.vue'
 import ProductCard from './components/ProductCard.vue'
@@ -10,9 +9,11 @@ import ProductImage from './components/ProductImage.vue'
 import QuantityStepper from './components/QuantityStepper.vue'
 import Sheet from './components/Sheet.vue'
 
-const products: Product[] = concert.products
+const props = defineProps<{ plan: Plan; status: StorageStatus }>()
+// App keys this page by concert ID, so searches and open sheets belong to this concert only.
+const { concert, selection, currency, adjusted } = props.plan
+const { products, members } = concert
 const [artist, ...show] = concert.name.split(' ')
-const members: Record<string, { name: string; color: string }> = concert.members
 const categories = ['全部分类', ...new Set(products.map(p => p.category))]
 const section = shallowRef<typeof concert.sections[number]>()
 const category = ref(categories[0])
@@ -20,13 +21,15 @@ const searchOpen = ref(false)
 const searchInput = ref<HTMLInputElement>()
 const query = ref('')
 const layout = ref<'grid' | 'list'>('grid')
-const panel = shallowRef<'info' | 'cart' | Product>()
+const panel = shallowRef<'info' | 'cart' | 'clear' | Product>()
 const preview = shallowRef<{ product: Product; variant?: Variant }>()
-const { quantity, productCount, canAdd, change, lines, count, total } = useSelection(products)
-const currency = new Intl.NumberFormat('zh-CN', {
-  style: 'currency', currency: concert.currency, minimumFractionDigits: 0,
+const { quantity, productCount, canAdd, change, lines, count, total } = selection
+const eventLabel = [concert.location + '站', concert.day].filter(Boolean).join(' ')
+const storageWarning = computed(() => {
+  if (props.status === 'unavailable') return '本地存储不可用，当前更改仅在此页面保留。'
+  if (props.status === 'newer') return '此场清单版本不兼容。请更新页面，当前更改不会覆盖原清单。'
+  return ''
 })
-const currencySymbol = currency.formatToParts(0).find(part => part.type === 'currency')?.value ?? concert.currency
 
 function member(variant: Variant) {
   return variant.style ? members[variant.style] : undefined
@@ -51,6 +54,7 @@ async function toggleSearch() {
   searchInput.value?.focus()
 }
 
+const hasBox = computed(() => typeof panel.value === 'object' && panel.value.variants.some(v => v.unit === '盒'))
 const subtotal = computed(() => {
   const product = panel.value
   if (typeof product !== 'object') return 0
@@ -59,8 +63,8 @@ const subtotal = computed(() => {
 </script>
 
 <template>
-  <div class="app" :style="{ '--theme': concert.themeColor }">
-    <header class="hero">
+  <div class="app" :style="{ '--accent': concert.themeColor }">
+    <header class="hero" :class="concert.artworkLayout">
       <img class="sky" :src="concert.cover" alt="" />
       <img class="artwork" :src="concert.artwork" alt="" fetchpriority="high" />
       <div class="topbar wrap">
@@ -71,14 +75,16 @@ const subtotal = computed(() => {
         </button>
       </div>
       <div class="details wrap">
-        <h2>{{ concert.location }}站物贩</h2>
-        <span class="stripes" aria-hidden="true"></span>
+        <h2>{{ eventLabel }}物贩</h2>
+        <span v-if="!concert.day" class="stripes" aria-hidden="true"></span>
         <span class="venue">{{ concert.venue }}</span>
         <time :datetime="concert.date">{{ concert.date.replaceAll('-', '.') }}</time>
       </div>
     </header>
 
     <main>
+      <p v-if="storageWarning" class="storage-warning" role="alert">{{ storageWarning }}</p>
+      <p v-else-if="adjusted" class="storage-warning" role="status">商品或限购已有变化，已按当前规则调整清单，请核对。</p>
       <div class="toolbar">
         <div class="tabs wrap">
           <nav aria-label="物贩系列">
@@ -110,7 +116,7 @@ const subtotal = computed(() => {
       </div>
 
       <section v-if="filtered.length" class="wrap products" :class="layout" aria-label="物贩商品">
-        <ProductCard v-for="product in filtered" :key="product.id" :product="product" :symbol="currencySymbol"
+        <ProductCard v-for="product in filtered" :key="product.id" :product="product" :currency="currency"
           :count="productCount(product)" @open="panel = product" @add="change(product, product.variants[0], 1)" />
       </section>
       <div v-else class="empty">
@@ -132,21 +138,33 @@ const subtotal = computed(() => {
 
     <Sheet v-if="panel === 'info'" title="物贩须知" @close="panel = undefined">
       <div class="instructions">
-        <h3>{{ concert.name }} · {{ concert.location }}站</h3>
+        <h3>{{ concert.name }} · {{ eventLabel }}</h3>
         <p>{{ concert.subtitle }}</p>
         <p>{{ concert.date.replaceAll('-', '.') }} · {{ concert.venue }}</p>
         <p>物贩　{{ concert.saleHall }}　{{ concert.saleHours }}<br />
           演出　{{ concert.showHall }}　{{ concert.showTime }} 开演（预计）</p>
-        <p>仅限持票观众购买。日间场贩需通过 THE GULU 提前预约，演出结束后另开放 1 小时免预约排队购买。</p>
+        <p>{{ concert.saleNote }}</p>
         <h3>选购说明</h3>
-        <p>商品编号与官方物贩图一致，价格以港币（{{ concert.currency }}）计算。点击商品可查看大图、款式与限购数量。</p>
-        <p>清单仅用于现场选购参考，不能下单或预约。刷新或关闭页面后清单会清空。</p>
+        <p>{{ concert.catalogNote }}点击商品可查看大图、款式与限购数量。</p>
+        <p>清单仅供选购参考，不能下单或预约。{{ storageWarning || '清单按场次保存在当前浏览器，清除网站数据后会丢失。' }}</p>
         <a :href="concert.lineupUrl" target="_blank" rel="noopener">官方物贩图 <Icon name="external" /></a>
-        <a :href="concert.rulesUrl" target="_blank" rel="noopener">预约及现场规则 <Icon name="external" /></a>
+        <a :href="concert.rulesUrl" target="_blank" rel="noopener">现场规则 <Icon name="external" /></a>
       </div>
     </Sheet>
 
+    <Sheet v-else-if="panel === 'clear'" title="清空本场清单？" @close="panel = 'cart'">
+      <p class="clear-note">{{ eventLabel }}的 {{ count }} 件商品将从清单移除，其他场次不受影响。</p>
+      <template #footer>
+        <button class="cancel" @click="panel = 'cart'">取消</button>
+        <button class="primary danger" @click="selection.clear(); panel = 'cart'">确认清空</button>
+      </template>
+    </Sheet>
+
     <Sheet v-else-if="panel === 'cart'" title="我的清单" cart @close="panel = undefined">
+      <div class="cart-heading">
+        <strong>{{ eventLabel }} · {{ concert.date.replaceAll('-', '.') }}</strong>
+        <button v-if="lines.length" @click="panel = 'clear'">清空</button>
+      </div>
       <div v-if="!lines.length" class="empty">
         <Icon name="bag" />
         <h3>还没有选购商品</h3>
@@ -171,8 +189,8 @@ const subtotal = computed(() => {
             </div>
           </div>
         </div>
-        <p class="notice">清单仅保留在当前页面，刷新后会清空。</p>
       </template>
+      <p class="notice" role="status">{{ storageWarning || (status === 'saving' ? '正在保存…' : '清单自动保存在本机浏览器') }}</p>
       <template #footer="{ close }">
         <div class="total">合计 {{ count }} 件<strong>{{ currency.format(total) }}</strong></div>
         <button class="primary" @click="close">继续选购</button>
@@ -188,7 +206,7 @@ const subtotal = computed(() => {
         <div class="description">
           <p>{{ panel.series }}<template v-if="panel.shortName"> · {{ panel.name }}</template></p>
           <div class="limits">
-            <b v-if="!panel.exclusive">{{ currency.format(panel.variants[0].price) }}</b>
+            <b v-if="!hasBox">{{ currency.format(panel.variants[0].price) }}</b>
             <span>{{ limitText(panel) }}<template v-if="panel.exclusive">，单枚和整盒二选一</template></span>
           </div>
         </div>
@@ -201,7 +219,7 @@ const subtotal = computed(() => {
         <div class="option-info">
           <strong>{{ member(variant)?.name || variantName(variant) || '数量' }}</strong>
           <p v-if="member(variant)"><i :style="{ background: member(variant)?.color }"></i>{{ variantName(variant) }}</p>
-          <b v-if="panel.exclusive">{{ currency.format(variant.price) }}</b>
+          <b v-if="hasBox">{{ currency.format(variant.price) }}</b>
         </div>
         <QuantityStepper :label="panel.name + variantName(variant)" :count="quantity(variant)"
           :can-add="canAdd(panel, variant)" @change="change(panel, variant, $event)" />
