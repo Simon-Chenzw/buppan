@@ -3,11 +3,13 @@ import { computed, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
 import type { Product } from '../catalog'
 import Icon from './Icon.vue'
 
-const props = defineProps<{ product: Product; count: number; symbol: string }>()
+const props = defineProps<{ product: Product; count: number; currency: Intl.NumberFormat }>()
 defineEmits<{ open: []; add: [] }>()
 
 const prices = computed(() => props.product.variants.map(v => v.price))
 const price = computed(() => Math.min(...prices.value))
+const priceLabel = computed(() => props.currency.formatToParts(price.value)
+  .map(part => part.type === 'currency' ? part.value + ' ' : part.value).join(''))
 const multiple = computed(() => props.product.variants.length > 1)
 
 // Native image lazy loading prefetches several extra screens on mobile.
@@ -37,7 +39,7 @@ onUnmounted(() => observer?.disconnect())
       </span>
       <span class="name">{{ product.shortName ?? product.name }}</span>
       <span class="price">
-        {{ symbol }} {{ price }}<small v-if="prices.some(p => p > price)"> 起</small>
+        {{ priceLabel }}<small v-if="prices.some(p => p > price)"> 起</small>
       </span>
     </button>
     <button class="add" :aria-label="(count ? '编辑已选 ' + count + ' 件 ' : multiple ? '选择规格 ' : '添加 ') + product.name"
@@ -59,8 +61,8 @@ article {
   transition: border-color .15s, box-shadow .15s;
 }
 article.selected {
-  border-color: #438aff;
-  box-shadow: 0 0 0 .5px #438aff, 0 2px 6px #2167bf18;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 .5px var(--accent), 0 2px 6px #2167bf18;
 }
 .product {
   display: flex;
@@ -118,8 +120,8 @@ article.selected {
 .selected .add { color: white; background: var(--accent); }
 .selected .add .icon { width: 17px; height: 17px; }
 @media (hover: hover) {
-  article:hover { border-color: #7babff; }
-  .add:hover { color: white; background: #1054ca; }
+  article:hover { border-color: var(--accent); }
+  .add:hover { color: white; background: var(--accent-dark); }
 }
 
 .list .product {
