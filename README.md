@@ -89,8 +89,9 @@ to save it to your photo library.
 
 Tap **分享图** on either list. From **我的清单** or the cart's **分享**
 button, the image shows your name and personal order. From **代购清单**,
-it shows the number of buyers and combined quantities for each variant.
-The group image omits names, individual allocations and import links.
+each page shows your username as the organizer, even if **一起买** is off.
+The image includes the number of buyers and combined quantities for each
+variant. Friends' names, individual allocations and import links stay private.
 
 Both images include the show, items, quantities and prices. Tap **分享图片**
 to send the PNG via your device's share sheet, or **保存图片** to download it.
