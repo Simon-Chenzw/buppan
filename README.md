@@ -8,8 +8,8 @@ Built with Vue 3, TypeScript and Vite.
 
 Tap the show title to switch between Hong Kong and either day in Kobe.
 Hong Kong includes items 01–25. Both Kobe dates include items 01–18 from
-the first official merchandise sheet. The profile button sets the optional
-name shown on your own lists.
+the first official merchandise sheet. The bag and bottom bar always show
+your personal list when browsing the main catalog.
 
 IndexedDB stores the profile, last selected show, friends, individual lists
 and purchase preferences for each performance in the current browser. List
@@ -25,13 +25,12 @@ versions are tracked separately in [storage.ts](src/storage.ts).
 
 ## Shopping for friends
 
-Open the bag and tap **多人代购** to add someone or import a friend's list.
-Use the name above the products to switch shoppers. The bag and bottom bar
-show the active person's items and subtotal. Change a name or remove a member
-under **管理成员**. Clearing a list keeps the member.
+Tap **代购** and choose **导入朋友清单** or **手动添加**. Under **按人收单**,
+open a friend's list to adjust quantities, rename the friend or remove the list.
+Tap **手动补选** to browse the catalog for that friend. The **一起买** switch includes your list in the combined purchase.
 
-Tap **汇总** to see each person's subtotal, the combined total and who ordered
-each variant. Different sizes, colours and packaging stay separate. The app
+Tap **现场采购** to see the combined total and who ordered each variant.
+Different sizes, colours and packaging stay separate. The app
 checks limits for each person while shopping. If the combined order exceeds
 a limit or mixes incompatible packaging, the summary flags the affected goods
 and keeps every requested quantity. Gift estimates assume a single order.
