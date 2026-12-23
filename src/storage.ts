@@ -37,14 +37,21 @@ export function openStorage(onDisconnect: () => void) {
 }
 
 export function readStorage(db: IDBDatabase, eventIds: string[]) {
-  return new Promise<{ username: unknown; activeEvent: unknown; lists: (SavedList | undefined)[] }>((resolve, reject) => {
+  return new Promise<{
+    username: unknown
+    activeEvent: unknown
+    exchange: unknown
+    lists: (SavedList | undefined)[]
+  }>((resolve, reject) => {
     const tx = db.transaction(['settings', 'lists'], 'readonly')
     const settings = tx.objectStore('settings')
     const username = settings.get('username')
     const activeEvent = settings.get('activeEvent')
+    const exchange = settings.get('exchange')
     const lists = eventIds.map(id => tx.objectStore('lists').get(id))
     tx.oncomplete = () => resolve({
-      username: username.result, activeEvent: activeEvent.result, lists: lists.map(r => r.result),
+      username: username.result, activeEvent: activeEvent.result, exchange: exchange.result,
+      lists: lists.map(r => r.result),
     })
     tx.onabort = () => reject(tx.error)
   })

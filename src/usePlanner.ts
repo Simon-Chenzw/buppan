@@ -1,4 +1,5 @@
-import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue'
+import { computed, onScopeDispose, reactive, ref, shallowRef, watch } from 'vue'
+import { readExchange } from './checkout'
 import type { Concert } from './events'
 import { LIST_VERSION, openStorage, readStorage, writeStorage, type SavedList } from './storage'
 import { useSelection } from './useSelection'
@@ -22,6 +23,7 @@ export function usePlanner(concerts: Concert[]) {
   const plans = concerts.map(createPlan)
   const active = shallowRef(plans[0])
   const username = ref('')
+  const exchange = reactive(readExchange())
   const ready = ref(false)
   const unavailable = ref(false)
   const pending = ref(0)
@@ -61,6 +63,7 @@ export function usePlanner(concerts: Concert[]) {
     }, { flush: 'sync' })
   }
   watch(username, value => save('username', value), { flush: 'sync' })
+  watch(exchange, value => save('exchange', JSON.stringify(value)), { flush: 'sync' })
   watch(active, plan => save('activeEvent', plan.concert.id), { flush: 'sync' })
 
   async function initialize() {
@@ -70,6 +73,7 @@ export function usePlanner(concerts: Concert[]) {
       const saved = await readStorage(db, plans.map(p => p.concert.id))
       if (disposed || unavailable.value) return
       if (typeof saved.username === 'string') username.value = saved.username
+      Object.assign(exchange, readExchange(saved.exchange))
       active.value = plans.find(p => p.concert.id === saved.activeEvent) ?? plans[0]
       plans.forEach((plan, i) => {
         const list = saved.lists[i]
@@ -100,5 +104,5 @@ export function usePlanner(concerts: Concert[]) {
     db?.close()
   })
 
-  return { plans, active, username, status, ready }
+  return { plans, active, username, exchange, status, ready }
 }
