@@ -97,6 +97,17 @@ a { color: var(--accent); }
 .group-button .icon, .info-button .icon { width: 16px; }
 .cart-button, .profile-button { width: 34px; padding: 0; }
 .profile-button span { font-weight: bold; }
+.profile-button.using-default::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffbf39;
+  border: 1.5px solid #173361;
+}
 .cart-button .icon, .profile-button .icon { width: 18px; }
 .cart-button span, .bag span {
   position: absolute;

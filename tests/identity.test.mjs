@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { cleanName, isDefaultName, randomName } from '../src/identity.ts'
+import { cleanName, isDefaultName, profileName, randomName } from '../src/identity.ts'
 import { concerts } from '../src/events/index.ts'
 import { decodeList, encodeList } from '../src/share.ts'
 
@@ -30,4 +30,13 @@ test('blank and invisible usernames fall back to the same browser alias', () => 
 test('the username limit never leaves half an emoji in a link', () => {
   assert.equal(cleanName('灯'.repeat(23) + '🎸'), '灯'.repeat(23))
   assert.equal(cleanName('🎸'.repeat(13)), '🎸'.repeat(12))
+})
+
+test('profile and share edits distinguish a custom username from this browser’s default', () => {
+  const alias = '同好-ABCD-EFGH-JKLM'
+  for (const value of ['', '   ', '\u200b', alias, '  ' + alias + '  ']) {
+    assert.equal(profileName(value, alias), '')
+  }
+  assert.equal(profileName('  小灯 🎧  ', alias), '小灯 🎧')
+  assert.equal(profileName('同好-ABCD-EFGH-JKLN', alias), '同好-ABCD-EFGH-JKLN')
 })
