@@ -235,9 +235,16 @@ input::placeholder { color: #7789a5; font-size: 14px; }
 .cart-heading { display: flex; justify-content: space-between; align-items: center; min-height: 44px; font-size: 14px; }
 .cart-heading button { font-weight: 500; color: var(--muted); min-width: 44px; height: 44px; }
 .cart-heading + .line { margin-top: 0; }
-.import-button, .sheet-action { min-width: 44px; height: 36px; font-size: 14px; }
-.import-button { color: var(--muted); }
-.sheet-action { color: var(--accent); background: var(--tint); padding: 0 12px; gap: 5px; border-radius: 18px; }
+.sheet-action {
+  min-width: 44px;
+  height: 36px;
+  font-size: 14px;
+  color: var(--accent);
+  background: var(--tint);
+  padding: 0 12px;
+  gap: 5px;
+  border-radius: 18px;
+}
 .sheet-action .icon { width: 17px; height: 17px; }
 .gift {
   padding: 11px 13px;
