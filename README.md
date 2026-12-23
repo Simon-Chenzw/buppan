@@ -63,6 +63,8 @@ have separate storage. Clearing site data removes these lists. If storage is
 unavailable, the app keeps changes only until the page reloads and shows a warning.
 
 Concert IDs in [the event registry](src/events/index.ts) are permanent list keys.
+Use ISO 8601 timestamps with explicit venue offsets for `showStartsAt`,
+`saleStartsAt` and `saleEndsAt`.
 Keep variant IDs stable within a concert and increment `catalogVersion` when
 revising its catalog. Lists store quantities by variant ID. The app recomputes
 prices and checks purchase limits when it loads a list. Database and list format
