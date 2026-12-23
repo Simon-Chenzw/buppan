@@ -12,11 +12,17 @@ export function useSelection(products: Product[]) {
     return product.variants.reduce((sum, variant) => sum + quantity(variant), 0)
   }
 
+  // One box can consume several units of a shared pack limit.
+  function remaining(product: Product, variant: Variant) {
+    if (product.exclusive && productCount(product) > quantity(variant)) return 0
+    const available = (variant.limit ?? Number.MAX_SAFE_INTEGER) - quantity(variant)
+    if (product.limit === undefined) return available
+    const used = product.variants.reduce((sum, v) => sum + quantity(v) * (v.units ?? 1), 0)
+    return Math.min(available, Math.floor((product.limit - used) / (variant.units ?? 1)))
+  }
+
   function canAdd(product: Product, variant: Variant) {
-    const count = productCount(product)
-    if (product.exclusive && count > quantity(variant)) return false
-    if (product.limit !== undefined && count >= product.limit) return false
-    return variant.limit === undefined || quantity(variant) < variant.limit
+    return remaining(product, variant) > 0
   }
 
   function change(product: Product, variant: Variant, step: 1 | -1) {
