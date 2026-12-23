@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { previewSuffix } from './src/hosts.ts'
 
 export default defineConfig({
   plugins: [vue(), {
@@ -18,7 +19,9 @@ export default defineConfig({
         revisions[path] = createHash('sha256').update(readFileSync(join(dir, file))).digest('base64')
       }
       const worker = readFileSync('src/sw.js', 'utf8')
-      writeFileSync(join(dir, 'sw.js'), worker.replace('__PRECACHE__', JSON.stringify(revisions)))
+      writeFileSync(join(dir, 'sw.js'), worker
+        .replace('__PREVIEW_SUFFIX__', JSON.stringify(previewSuffix))
+        .replace('__PRECACHE__', JSON.stringify(revisions)))
     },
   }],
 })

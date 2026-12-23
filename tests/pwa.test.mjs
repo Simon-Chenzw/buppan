@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
+import { previewSuffix } from '../src/hosts.ts'
 
 const origin = 'https://buppan.gokoruri.com'
 const source = readFileSync('src/sw.js', 'utf8')
@@ -24,7 +25,7 @@ test('the app installs on the current origin with standard, maskable and iOS ico
 })
 
 // Simulate two workers sharing one cache while an older tab is still open.
-function worker(revisions, saved = new Map(), unavailable = '') {
+function worker(revisions, saved = new Map(), unavailable = '', site = origin) {
   const handlers = {}
   const fetched = []
   const cache = {
@@ -33,12 +34,12 @@ function worker(revisions, saved = new Map(), unavailable = '') {
     delete: request => saved.delete(request.url),
   }
   const self = {
-    location: { origin },
+    location: new URL(site),
     clients: { claim() {} },
     addEventListener(type, handler) { handlers[type] = handler },
   }
   runInNewContext(source, {
-    self, URL, __PRECACHE__: revisions,
+    self, URL, __PRECACHE__: revisions, __PREVIEW_SUFFIX__: previewSuffix,
     caches: { open: () => cache, match: async key => saved.get(key) },
     async fetch(path, options) {
       fetched.push(path)
@@ -57,6 +58,35 @@ function worker(revisions, saved = new Map(), unavailable = '') {
   }
   return { saved, fetched, dispatch, get }
 }
+
+test('branch and version previews retire old workers without caching or intercepting requests', async () => {
+  for (const prefix of ['codex-clear-storage', '5e8e819f']) {
+    const handlers = {}
+    const calls = []
+    const self = {
+      location: new URL('https://' + prefix + '-buppan.simonchenzw.workers.dev'),
+      addEventListener(type, handler) { handlers[type] = handler },
+      skipWaiting() { calls.push('skipWaiting') },
+      registration: { unregister() { calls.push('unregister') } },
+    }
+    runInNewContext(source, {
+      self, URL, __PRECACHE__: assets, __PREVIEW_SUFFIX__: previewSuffix,
+      caches: { delete(name) { calls.push(name) } },
+    })
+    assert.deepEqual(Object.keys(handlers).sort(), ['activate', 'install'])
+    await handlers.install({ waitUntil: task => task })
+    await handlers.activate({ waitUntil: task => task })
+    assert.deepEqual(calls, ['skipWaiting', 'buppan-static-v1', 'unregister'])
+  }
+})
+
+test('the original production Workers hostname still supports offline use', async () => {
+  const app = worker(assets, new Map(), '', 'https://buppan.simonchenzw.workers.dev')
+  await app.dispatch('install')
+  await app.dispatch('activate')
+  assert.deepEqual(app.fetched, Object.keys(assets))
+  assert.equal(app.saved.size, Object.keys(assets).length)
+})
 
 test('offline navigation handles deep links and excludes private and third-party URLs from the cache', async () => {
   const app = worker(assets)
