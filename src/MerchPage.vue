@@ -14,6 +14,7 @@ import ImportSheet from './components/ImportSheet.vue'
 import ProductCard from './components/ProductCard.vue'
 import ProductImage from './components/ProductImage.vue'
 import QuantityStepper from './components/QuantityStepper.vue'
+import ShareSheet from './components/ShareSheet.vue'
 import Sheet from './components/Sheet.vue'
 
 const props = defineProps<{
@@ -35,7 +36,7 @@ const searchOpen = ref(false)
 const searchInput = ref<HTMLInputElement>()
 const query = ref('')
 const layout = ref<'grid' | 'list'>('grid')
-const panel = shallowRef<'info' | 'cart' | 'profile' | 'events' | 'clear' | Product>()
+const panel = shallowRef<'info' | 'cart' | 'profile' | 'events' | 'clear' | 'share' | Product>()
 const incoming = ref<string>()
 const preview = shallowRef<{ product: Product; variant?: Variant }>()
 const { quantity, productCount, canAdd, change, lines, count, total } = selection
@@ -203,6 +204,7 @@ const subtotal = computed(() => {
 
     <ImportSheet v-if="incoming !== undefined" :key="incoming" :input="incoming" :plans="plans"
       :unavailable="status === 'unavailable'" @close="closeImport()" @imported="closeImport" />
+    <ShareSheet v-else-if="panel === 'share'" :plan="plan" :username="username" @close="panel = 'cart'" />
     <EventPicker v-else-if="panel === 'events'" :plans="plans" :active="plan" @choose="switchEvent" @close="panel = undefined" />
     <ProfileSheet v-else-if="panel === 'profile'" :username="username" :unavailable="status === 'unavailable'"
       @rename="emit('rename', $event)" @close="panel = undefined" />
@@ -236,6 +238,9 @@ const subtotal = computed(() => {
     <Sheet v-else-if="panel === 'cart'" :title="username ? username + '的清单' : '我的清单'" cart @close="panel = undefined">
       <template #actions>
         <button class="import-button" aria-label="导入清单" @click="incoming = ''">导入</button>
+        <button v-if="count" class="share-button" aria-label="分享清单" @click="panel = 'share'">
+          <Icon name="share" />分享
+        </button>
       </template>
       <div class="cart-heading">
         <strong>{{ eventLabel }} · {{ concert.date.replaceAll('-', '.') }}</strong>

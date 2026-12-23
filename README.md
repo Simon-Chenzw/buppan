@@ -38,14 +38,19 @@ cached in the browser's IndexedDB. If a request fails, the app shows the
 dated local estimate when available and otherwise shows the original total
 alone. No exchange rate table is bundled with the app.
 
-## Importing a list
+## Sharing a list
+
+Open a nonempty list and tap **分享** to copy a link, save a QR code or use
+the device share sheet where available. The username is optional and off by
+default. Anyone with the link can read this snapshot. Later edits do not
+change it.
 
 Open the link, scan the code with a phone camera or paste the link or token
 under **导入**. Preview the items before confirming. An identical list opens
 without adding quantities. Replacing a different list for the same performance
 requires a second confirmation. Other shows and local settings stay intact.
 
-The `#list=` URL fragment contains
+The browser generates the QR code locally. The `#list=` URL fragment contains
 the format version, concert ID, catalog revision, optional UTF-8 name and a
 quantity byte for each variant in sorted ID order. Names and counts use
 base64url. Keep catalog revisions in sync with the variant set. The receiver
