@@ -6,10 +6,13 @@ Built with Vue 3, TypeScript and Vite.
 
 ## Shows and local lists
 
-Tap the show title to switch between Hong Kong and either day in Kobe.
-Hong Kong includes items 01–25. Both Kobe dates include items 01–18 from
-the first official merchandise sheet. The bag and bottom bar always show
-your personal list when browsing the main catalog.
+The home page opens on **我的清单**. Tap the show title to switch between
+Hong Kong and either day in Kobe. Hong Kong includes items 01–25. Both Kobe
+dates include items 01–18 from the first official merchandise sheet.
+
+Tap **去商城选购** or **继续选购** to open the catalog at `/shop`. Each change
+updates your personal list immediately. Tap **我的清单** in the header,
+**返回清单** at the bottom or use the browser's Back button to return.
 
 IndexedDB stores the profile, last selected show, friends, individual lists
 and purchase preferences for each performance in the current browser. List
@@ -25,9 +28,9 @@ versions are tracked separately in [storage.ts](src/storage.ts).
 
 ## Shopping for friends
 
-Tap **代购** and choose **导入朋友清单** or **手动添加**. The tabs
-at the top switch between **我的清单** and **代购清单**. Under **按人收单**,
-open a friend's list to adjust quantities, rename the friend or remove the list.
+Switch between **我的清单** and **代购清单** using the tabs on the home page.
+Under **代购清单 → 按人收单**, choose **导入朋友清单** or **手动添加**.
+Open a friend's list to adjust quantities, rename the friend or remove the list.
 Tap **手动补选** to browse the catalog for that friend. Both manual entry and
 supplementary shopping use a draft. Tap **完成并返回** to save it or **取消**
 to discard it. The **一起买** switch includes your list in the combined purchase.
@@ -78,7 +81,7 @@ anyone's identity.
 Choose **代购链接** in the same sheet to copy a link or save a QR code.
 Anyone with the link can read this snapshot. Later edits do not change it.
 The buyer opens the link, scans the code or pastes the link or token under
-**代购 → 导入朋友清单**. All three paths open the same order confirmation.
+**代购清单 → 按人收单 → 导入朋友清单**. All three paths open the same order confirmation.
 The buyer can set a local name and confirm the order. Their personal list
 stays intact. Older anonymous links get a suggested name based on the show
 and contents. An identical order opens without adding quantities. When a
@@ -105,6 +108,7 @@ npm run dev
 Run `npm test` to check the catalog, purchase limits, group lists, totals, gifts, currencies and sharing.
 Run `npm run build` to type-check the project and generate static files in `dist/`.
 Run `npm run preview` to serve the build locally.
+When hosting elsewhere, serve `index.html` for direct visits to `/shop`.
 
 ## Product images
 

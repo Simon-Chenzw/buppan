@@ -33,7 +33,7 @@ watch(view, next => {
 function switchTo(next: ListView) {
   if (view.value === next) return
   view.value = next
-  mineTab.value?.closest('.sheet-content')?.scrollTo(0, 0)
+  window.scrollTo(0, 0)
 }
 
 function keyTab(event: KeyboardEvent) {
@@ -54,7 +54,7 @@ const samples = computed(() => ['徽章', '立牌', '收藏'].map((category, ind
 </script>
 
 <template>
-  <div class="list-page">
+  <main class="list-page">
     <div class="list-nav">
       <div class="list-tabs" role="tablist" aria-label="清单" :class="{ grouped }" @keydown="keyTab">
         <button id="mine-tab" ref="mineTab" role="tab" class="mine-tab" aria-controls="list-content"
@@ -123,12 +123,12 @@ const samples = computed(() => ['徽章', '立牌', '收藏'].map((category, ind
         <button v-else class="primary" @click="switchTo('people')">去收单</button>
       </OrderTotal>
     </footer>
-  </div>
+  </main>
 </template>
 
 <style scoped>
 .list-page {
-  --list-width: 100%;
+  --list-width: min(700px, 100% - 2 * (var(--safe-side) + var(--gutter)));
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -136,7 +136,7 @@ const samples = computed(() => ['徽章', '立牌', '收藏'].map((category, ind
 .list-nav, #list-content, .list-footer .checkout { width: var(--list-width); margin-inline: auto; }
 .list-nav {
   position: sticky;
-  top: 0;
+  top: env(safe-area-inset-top);
   z-index: 2;
   background: var(--page);
   padding-top: 12px;
