@@ -12,7 +12,7 @@ export type ListView = 'mine' | 'people' | 'purchase'
 const props = defineProps<{ plan: Plan; exchange: Exchange; notice: string }>()
 const emit = defineEmits<{
   shop: []
-  open: [mode: 'clear' | 'share' | 'add']
+  open: [mode: 'clear' | 'share' | 'add' | 'purchaseImage']
   import: []
   select: [id: string]
   zoom: [product: Product, variant: Variant]
@@ -76,16 +76,17 @@ const samples = computed(() => ['徽章', '立牌', '收藏'].map((category, ind
       <OrderRoster v-if="view === 'people'" :plan="plan" @select="emit('select', $event)"
         @own="switchTo('mine')" @add="emit('open', 'add')" />
       <template v-else>
-        <div v-if="!grouped && count" class="list-heading">
-          <strong>已选商品 <small>{{ me.selection.lines.value.length }} 款</small></strong>
-          <button class="clear-button" @click="emit('open', 'clear')">清空</button>
-          <button class="share-button" aria-label="分享我的清单" @click="emit('open', 'share')">
+        <div v-if="count" class="list-heading">
+          <strong v-if="grouped">合并采购 <small>{{ summary.lines.length }} 款</small></strong>
+          <strong v-else>已选商品 <small>{{ me.selection.lines.value.length }} 款</small></strong>
+          <small v-if="grouped">{{ orders.some(p => p.id === 'me') ? '含我的清单' : '仅朋友的清单' }}</small>
+          <button v-else class="clear-button" @click="emit('open', 'clear')">清空</button>
+          <button class="purchase-image-button" aria-haspopup="dialog" @click="emit('open', 'purchaseImage')">
+            <Icon name="image" />采购图
+          </button>
+          <button v-if="!grouped" class="share-button" aria-label="分享我的清单" @click="emit('open', 'share')">
             <Icon name="share" />分享
           </button>
-        </div>
-        <div v-else-if="grouped && count" class="list-heading">
-          <strong>合并采购 <small>{{ summary.lines.length }} 款</small></strong>
-          <small>{{ orders.some(p => p.id === 'me') ? '含我的清单' : '仅朋友的清单' }}</small>
         </div>
         <OrderItems :key="view" ref="items" :plan="plan" :person="me" :purchasing="grouped"
           @select="emit('select', $event)" @zoom="(product, variant) => emit('zoom', product, variant)">
@@ -183,8 +184,8 @@ const samples = computed(() => ['徽章', '立牌', '收藏'].map((category, ind
 .list-heading strong { margin-right: auto; }
 .list-heading small { font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 4px; }
 .list-heading button { min-height: 44px; min-width: 44px; font-size: 14px; color: var(--muted); }
-.list-heading .share-button { color: var(--accent); gap: 4px; }
-.share-button .icon { width: 17px; }
+.list-heading .share-button, .list-heading .purchase-image-button { color: var(--accent); gap: 4px; }
+.list-heading .icon { width: 17px; }
 .list-heading + :deep(.line) { margin-top: 0; }
 .empty-list { margin: auto; padding-block: 32px; text-align: center; color: var(--muted); }
 .empty-list h3 { color: #13294c; font-size: 19px; margin-block: 22px 6px; }
