@@ -1,6 +1,7 @@
 import hongKong from './mygo-9th-hk/event.json' with { type: 'json' }
 import kobe from './mygo-9th-kobe/event.json' with { type: 'json' }
 import type { Product } from '../catalog'
+import type { GiftRule } from '../checkout'
 
 export interface Concert {
   id: string
@@ -8,6 +9,7 @@ export interface Concert {
   name: string
   location: string
   currency: string
+  gift?: GiftRule
   themeColor: string
   cover: string
   subtitle: string
