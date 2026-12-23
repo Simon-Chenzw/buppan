@@ -51,16 +51,18 @@ If you split the purchase, each transaction earns gifts separately.
 The order total and gift thresholds use the show's original currency. In
 [Hong Kong](https://x.com/EUPD_official/status/2134936936242425905/photo/3),
 each full HK$200 in a single order earns a random clear card while supplies
-last. The Kobe CD and Blu-ray promotion does not apply to the listed goods.
+last. The catalog, cart and list show the estimated gift count and the amount
+until the next gift. The Kobe CD and Blu-ray promotion does not apply to
+the listed goods.
 
-The browser locale suggests a display currency. Open the list and tap
-**汇率设置** to choose another currency, enter a manual rate or turn off
-conversion. Manual rates take priority for each currency pair. Automatic
+The browser locale suggests a display currency. Tap the total in the bottom
+bar of the catalog, cart or list to choose another currency, enter a manual
+rate or turn off conversion. Manual rates take priority for each currency pair. Automatic
 mode requests the pair from [Frankfurter](https://frankfurter.dev/) without
 sending the list, name or amount. The last successful rate and its date are
-cached in the browser's IndexedDB. If a request fails, the app shows the
-dated local estimate when available and otherwise shows the original total
-alone. No exchange rate table is bundled with the app.
+cached in the browser's IndexedDB. If a request fails, the app marks a cached
+estimate with **缓存**. Tap the amount to check the date. Without a rate,
+only the original total appears. No exchange rate table is bundled with the app.
 
 ## Sharing a list
 

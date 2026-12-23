@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { printedNumber, variantName, type Product, type Variant } from '../catalog'
-import { giftProgress } from '../checkout'
+import GiftProgress from './GiftProgress.vue'
 import type { Person } from '../useGroup'
 import type { Plan } from '../usePlanner'
 import Icon from './Icon.vue'
@@ -16,7 +16,6 @@ const count = computed(() => props.purchasing ? summary.value.count : selection.
 const total = computed(() => props.purchasing ? summary.value.total : selection.value.total.value)
 const lines = computed(() => props.purchasing ? summary.value.lines
   : selection.value.lines.value.map(line => ({ ...line, warning: '', allocations: [] })))
-const gift = computed(() => giftProgress(total.value, concert.gift))
 const names = computed(() => new Map(people.value.map(p => [p.id, p.name])))
 const expanded = ref(new Set<string>())
 function toggle(id: string) {
@@ -33,17 +32,9 @@ defineExpose({ allExpanded, toggleAll })
 
 <template>
   <p v-if="purchasing && summary.warnings" class="warning" role="status">
-    {{ summary.warnings }} 种商品超出单笔限制，数量已保留。{{ gift ? '分单时按每笔金额计算满赠。' : '' }}
+    {{ summary.warnings }} 种商品超出单笔限制，数量已保留。{{ concert.gift ? '分单时按每笔金额计算满赠。' : '' }}
   </p>
-  <section v-if="gift && count" class="gift" aria-label="满赠进度">
-    <div aria-live="polite">
-      <strong><Icon name="gift" />{{ purchasing ? '预计' : '' }}{{ gift.name }} × {{ gift.earned }}</strong>
-      <span>再选 <b>{{ currency.format(gift.remaining) }}</b> {{ gift.earned ? '多' : '得' }} 1 {{ gift.unit }}</span>
-    </div>
-    <progress :max="gift.threshold" :value="gift.progress" :aria-label="'下一' + gift.unit + gift.name"
-      :aria-valuetext="'还差' + currency.format(gift.remaining)" />
-    <p>单笔每满 {{ currency.format(gift.threshold) }} 赠 1 {{ gift.unit }}，{{ gift.note }}</p>
-  </section>
+  <GiftProgress v-if="count" :plan="plan" :total="total" :purchasing="purchasing" />
   <slot v-if="!count" name="empty" />
   <div v-for="line in lines" :key="line.variant.id" class="line">
     <button class="thumb" :aria-label="'放大 ' + line.product.name + variantName(line.variant)"
