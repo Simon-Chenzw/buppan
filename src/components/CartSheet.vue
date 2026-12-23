@@ -28,10 +28,17 @@ const emit = defineEmits<{
   supplement: []
   zoom: [product: Product, variant: Variant]
 }>()
-const { concert, currency, people, orders, summary } = props.plan
+const { concert, currency, me, friends, people, orders, summary } = props.plan
 const { converted, editing, manual, failed, loading, quote } = props.exchange
 const purchasing = computed(() => props.mode === 'purchase')
 const group = computed(() => purchasing.value || props.mode === 'people')
+const canSwitch = computed(() => props.mode === 'cart' || group.value)
+// Use one height across the three views so the switch stays under the user's thumb.
+const listHeight = computed(() => {
+  if (!canSwitch.value) return
+  const rows = Math.max(1, me.selection.lines.value.length, friends.value.length, summary.value.lines.length)
+  return Math.min(840, 566 + (rows - 1) * 90) + 'px'
+})
 const title = computed(() => {
   if (group.value) return '代购清单'
   if (props.mode === 'review') return '为' + props.person.name + '选购'
@@ -53,12 +60,12 @@ function toggle(id: string) {
 </script>
 
 <template>
-  <Sheet :title="title" cart @close="emit('close')">
+  <Sheet :title="title" cart :style="{ '--list-height': listHeight }" @close="emit('close')">
     <template #actions>
-      <button v-if="mode === 'cart' && count" class="sheet-action share-button" aria-label="分享我的清单" @click="emit('open', 'share')">
-        <Icon name="share" />分享
+      <button v-if="canSwitch" class="sheet-action list-switch" :class="{ 'people-button': !group }"
+        @click="emit('open', group ? 'cart' : 'people')">
+        <Icon name="exchange" />{{ group ? '我的清单' : '代购清单' }}
       </button>
-      <button v-else-if="group" class="sheet-action" @click="emit('open', 'cart')">我的清单</button>
       <button v-else-if="mode === 'guest'" class="edit-person sheet-action" @click="emit('open', 'manage')">
         <Icon name="edit" />管理
       </button>
@@ -71,11 +78,13 @@ function toggle(id: string) {
         <Icon name="bag" />现场采购
       </button>
     </div>
-    <div class="cart-heading">
+    <div class="cart-heading" :class="{ 'personal-heading': mode === 'cart' }">
       <strong>{{ eventLabel }} · {{ concert.date.replaceAll('-', '.') }}</strong>
-      <template v-if="mode === 'cart'">
-        <button class="people-button" @click="emit('open', 'people')"><Icon name="people" />代购</button>
-        <button v-if="count" @click="emit('open', 'clear')">清空</button>
+      <template v-if="mode === 'cart' && count">
+        <button class="clear-button" @click="emit('open', 'clear')">清空</button>
+        <button class="share-button" aria-label="分享我的清单" @click="emit('open', 'share')">
+          <Icon name="share" />分享
+        </button>
       </template>
       <button v-else-if="mode === 'guest'" class="return-group" @click="emit('open', 'people')">返回代购</button>
       <span v-else-if="group && orders.some(p => p.id === 'me')">含我的清单</span>
@@ -167,13 +176,17 @@ function toggle(id: string) {
 
 <style scoped>
 .group-tabs, .group-actions { display: flex; gap: 8px; padding-top: 10px; }
-.group-tabs { position: sticky; top: 0; background: var(--page); z-index: 1; padding-bottom: 3px; }
+.group-tabs, .personal-heading { position: sticky; top: 0; background: var(--page); z-index: 1; }
+.group-tabs { padding-bottom: 3px; }
 .group-tabs button { flex: 1; height: 42px; border-radius: 12px; font-size: 14px; color: var(--muted); }
 .group-tabs [aria-pressed=true] { background: white; box-shadow: 0 1px 5px #10386f20; color: var(--accent); }
 .group-tabs + .cart-heading { color: var(--muted); min-height: 32px; font-size: 13px; flex-wrap: wrap; }
+.list-switch { position: relative; }
+.list-switch::after { content: ""; position: absolute; inset: -4px 0; }
 .icon { width: 17px; }
 .cart-heading { gap: 6px; flex-wrap: wrap; }
-.cart-heading .people-button, .cart-heading .return-group { margin-left: auto; color: var(--accent); gap: 4px; font-weight: 600; }
+.cart-heading .clear-button, .cart-heading .return-group { margin-left: auto; }
+.cart-heading .share-button, .cart-heading .return-group { color: var(--accent); gap: 4px; font-weight: 600; }
 .combined-count { color: var(--accent); font-size: 18px; }
 .split { font-size: 13px; min-height: 34px; color: var(--accent); gap: 4px; }
 .split .icon, .allocations .icon { width: 14px; }

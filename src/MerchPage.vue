@@ -187,7 +187,8 @@ const subtotal = computed(() => {
       <img class="artwork" :src="concert.artwork" alt="" fetchpriority="high" />
       <div class="topbar wrap">
         <h1 class="branding"><strong>{{ artist }}</strong> {{ show.join(' ') }}</h1>
-        <button class="profile-button" :aria-label="username ? '修改用户名，当前为' + username : '设置用户名'"
+        <button class="profile-button" :class="{ 'using-default': !username }"
+          :aria-label="username ? '修改用户名，当前为' + username : '设置用户名，当前使用默认名'"
           @click="panel = 'profile'">
           <span v-if="username">{{ Array.from(username)[0] }}</span>
           <Icon v-else name="user" />
@@ -284,7 +285,8 @@ const subtotal = computed(() => {
     <PeopleSheet v-else-if="panel === 'add' || panel === 'manage'" :plan="plan" :friend="panel === 'manage' ? guest : undefined"
       @close="panel = panel === 'manage' ? 'guest' : 'people'" @removed="panel = 'people'" @create="startDraft" />
     <ShareSheet v-else-if="panel === 'share'" :plan="plan" :event-label="eventLabel" :username="username"
-      :default-name="defaultName" @close="panel = 'cart'" />
+      :default-name="defaultName" :unavailable="status === 'unavailable'"
+      @rename="emit('rename', $event)" @close="panel = 'cart'" />
     <EventPicker v-else-if="panel === 'events'" :plans="plans" :active="plan" @choose="switchEvent" @close="panel = undefined" />
     <ProfileSheet v-else-if="panel === 'profile'" :username="username" :default-name="defaultName" :unavailable="status === 'unavailable'"
       @rename="emit('rename', $event)" @close="panel = undefined" />

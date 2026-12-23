@@ -10,7 +10,7 @@ const { me, friends, includeMe, currency } = props.plan
 <template>
   <div class="section-label">朋友的清单 <span>{{ friends.length }} 份</span></div>
   <div class="roster">
-    <p v-if="!friends.length" class="intro">导入朋友分享的清单，或手动添加朋友并选购商品。</p>
+    <p v-if="!friends.length" class="intro">导入朋友的清单，或手动添加并选购。</p>
     <button v-for="person in friends" :key="person.id" class="guest-row" @click="$emit('select', person.id)">
       <span class="avatar" aria-hidden="true">{{ Array.from(person.name)[0] }}</span>
       <span class="identity">

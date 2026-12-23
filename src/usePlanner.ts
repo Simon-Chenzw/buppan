@@ -1,7 +1,7 @@
 import { computed, onScopeDispose, reactive, ref, shallowRef, watch } from 'vue'
 import { readExchange } from './checkout'
 import type { Concert } from './events'
-import { cleanName, randomName } from './identity'
+import { profileName, randomName } from './identity'
 import { LIST_VERSION, openStorage, readStorage, writeStorage, type SavedList } from './storage'
 import { useGroup } from './useGroup'
 
@@ -75,7 +75,7 @@ export function usePlanner(concerts: Concert[]) {
       const saved = await readStorage(db, plans.map(p => p.concert.id))
       if (disposed || unavailable.value) return
       defaultName.value = saved.defaultName
-      if (typeof saved.username === 'string') username.value = cleanName(saved.username)
+      if (typeof saved.username === 'string') username.value = profileName(saved.username, saved.defaultName)
       Object.assign(exchange, readExchange(saved.exchange))
       active.value = plans.find(p => p.concert.id === saved.activeEvent) ?? plans[0]
       plans.forEach((plan, i) => {

@@ -2,19 +2,18 @@
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import { encode } from 'uqr'
 import type { Plan } from '../usePlanner'
-import { cleanName } from '../identity'
 import { listImageLayout } from '../listImage'
 import { encodeList, shareLink } from '../share'
 import { useImageShare } from '../useImageShare'
 import Icon from './Icon.vue'
 import Sheet from './Sheet.vue'
+import UsernameField from './UsernameField.vue'
 
-const props = defineProps<{ plan: Plan; eventLabel: string; username: string; defaultName: string }>()
-defineEmits<{ close: [] }>()
+const props = defineProps<{ plan: Plan; eventLabel: string; username: string; defaultName: string; unavailable: boolean }>()
+defineEmits<{ close: []; rename: [name: string] }>()
 const { concert, currency, me } = props.plan
 const { count, total, snapshot } = me.selection
-const name = ref(props.username)
-const sender = computed(() => cleanName(name.value) || props.defaultName)
+const sender = computed(() => props.username || props.defaultName)
 const handoff = ref(false)
 const { pages, index, current, failed, retry, message, shareable, send } = useImageShare(
   props.plan, computed(() => handoff.value ? '' : sender.value),
@@ -101,11 +100,8 @@ async function shareLinkWithBuyer() {
         <button :aria-pressed="!handoff" @click="handoff = false"><Icon name="image" />清单图片</button>
         <button class="handoff-link" :aria-pressed="handoff" @click="handoff = true"><Icon name="people" />代购链接</button>
       </div>
-      <label for="share-name">用户名
-        <input id="share-name" v-model="name" maxlength="24" autocomplete="off" enterkeyhint="done"
-          :placeholder="defaultName" aria-describedby="share-name-hint" />
-      </label>
-      <p id="share-name-hint">修改仅对本次分享生效，留空使用默认名。</p>
+      <UsernameField autosave :model-value="username" :default-name="defaultName" :unavailable="unavailable"
+        @update:model-value="$emit('rename', $event)" />
       <template v-if="handoff">
         <p>{{ eventLabel }} · {{ count }} 件 · {{ currency.format(total) }}</p>
         <img v-if="qr" class="share-qr" :src="qr" alt="扫码导入代购清单" />
@@ -190,21 +186,6 @@ async function shareLinkWithBuyer() {
 .share-actions { display: flex; justify-content: center; gap: 24px; color: var(--accent); }
 .share-actions button, a { min-height: 44px; }
 .icon { width: 18px; }
-label { display: flex; align-items: center; gap: 10px; color: #253b5c; font-weight: 600; }
-input {
-  flex: 1;
-  min-width: 0;
-  font-size: 16px;
-  min-height: 44px;
-  padding: 8px 10px;
-  border-radius: 12px;
-  background: var(--page);
-  border: 1px solid var(--line);
-  font-weight: 400;
-}
-input:focus { outline: 2px solid var(--accent); }
-input::placeholder { color: var(--muted); }
-#share-name-hint { font-size: 12px; margin: 5px 0 10px; }
 .link-panel { width: 100%; min-width: 0; }
 .link-row { display: flex; gap: 8px; }
 .copy-link {
@@ -238,7 +219,6 @@ input::placeholder { color: var(--muted); }
 p[role=status] { margin-top: 8px; color: var(--muted); text-align: center; font-size: 13px; }
 @media (max-height: 620px) {
   .share-tabs { margin: 0 0 6px; }
-  #share-name-hint { margin: 3px 0 5px; }
   .share-qr { width: 156px; }
   p[role=status] { margin-top: 6px; font-size: 12px; }
 }
