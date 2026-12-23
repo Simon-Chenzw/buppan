@@ -55,10 +55,16 @@ alone. No exchange rate table is bundled with the app.
 
 ## Sharing a list
 
-Open a nonempty individual list and tap **分享** to copy a link, save a QR
-code or use the device share sheet where available. Only that person's items
-are shared. Including their name is optional and off by default. Anyone with
-the link can read this snapshot. Later edits do not change it.
+Open your nonempty personal list and tap **分享** to copy a link, save a QR
+code or use the device share sheet where available. Only your own items
+and the displayed username are shared. Anyone with the link can read this
+snapshot. Later edits do not change it.
+
+The profile button sets your usual username. You can change it for a single
+share. A blank name uses a random 60-bit alias stored in IndexedDB for this
+browser and site. The alias is shared across shows and resets when site data
+is cleared. It uses no device attributes. Names can collide and do not verify
+anyone's identity.
 
 Open the link, scan the code with a phone camera or paste the link or token
 under **导入**. Preview the items and select an existing or new member before

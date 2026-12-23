@@ -23,13 +23,13 @@ const props = defineProps<{
   plan: Plan
   plans: Plan[]
   username: string
+  defaultName: string
   status: StorageStatus
   exchange: ExchangeSettings
 }>()
 const emit = defineEmits<{ switch: [plan: Plan]; rename: [name: string]; imported: [plan: Plan] }>()
 // App keys this page by concert ID, so searches and open sheets belong to this concert only.
 const { concert, current, people, selection, multiple, summary, currency, adjusted } = props.plan
-const sender = computed(() => current.value.id === 'me' ? props.username : current.value.name)
 const merged = ref(false)
 const fromCart = ref(false)
 const { products, members } = concert
@@ -238,9 +238,9 @@ const subtotal = computed(() => {
       :unavailable="status === 'unavailable'" @close="closeImport()" @imported="closeImport" />
     <PeopleSheet v-else-if="panel === 'people'" :plan="plan" @close="closePeople"
       @shop="panel = undefined" @import="incoming = ''" />
-    <ShareSheet v-else-if="panel === 'share'" :plan="plan" :username="sender" @close="openCart()" />
+    <ShareSheet v-else-if="panel === 'share'" :plan="plan" :username="username" :default-name="defaultName" @close="openCart()" />
     <EventPicker v-else-if="panel === 'events'" :plans="plans" :active="plan" @choose="switchEvent" @close="panel = undefined" />
-    <ProfileSheet v-else-if="panel === 'profile'" :username="username" :unavailable="status === 'unavailable'"
+    <ProfileSheet v-else-if="panel === 'profile'" :username="username" :default-name="defaultName" :unavailable="status === 'unavailable'"
       @rename="emit('rename', $event)" @close="panel = undefined" />
 
     <Sheet v-else-if="panel === 'info'" title="物贩须知" @close="panel = undefined">

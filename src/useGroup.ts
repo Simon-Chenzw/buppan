@@ -87,7 +87,7 @@ export function useGroup(products: Product[]) {
   }
 
   return {
-    people, current, selection, multiple, snapshot, summary,
+    me, people, current, selection, multiple, snapshot, summary,
     nameError, addPerson, selectPerson, renamePerson, removePerson, restoreGroup,
   }
 }

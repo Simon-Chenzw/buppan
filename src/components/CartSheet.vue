@@ -61,7 +61,7 @@ watch([current, () => props.merged], revealTab, { flush: 'post' })
   <Sheet :title="title" cart @close="emit('close')">
     <template #actions>
       <button class="import-button" aria-label="导入清单" @click="emit('import')">导入</button>
-      <button v-if="!merged && count" class="share-button" aria-label="分享清单" @click="emit('share')">
+      <button v-if="!merged && count && current.id === 'me'" class="share-button" aria-label="分享清单" @click="emit('share')">
         <Icon name="share" />分享
       </button>
     </template>

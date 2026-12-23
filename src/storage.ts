@@ -1,3 +1,4 @@
+import { isDefaultName, randomName } from './identity.ts'
 import type { GroupSnapshot } from './useGroup'
 
 // DB version tracks object stores. List format and concert revisions evolve independently.
@@ -40,18 +41,30 @@ export function openStorage(onDisconnect: () => void) {
 export function readStorage(db: IDBDatabase, eventIds: string[]) {
   return new Promise<{
     username: unknown
+    defaultName: string
     activeEvent: unknown
     exchange: unknown
     lists: (SavedList | undefined)[]
   }>((resolve, reject) => {
-    const tx = db.transaction(['settings', 'lists'], 'readonly')
+    // Serialize first launches in different tabs so they agree on a single alias.
+    const tx = db.transaction(['settings', 'lists'], 'readwrite')
     const settings = tx.objectStore('settings')
     const username = settings.get('username')
+    const alias = settings.get('defaultName')
+    let defaultName: string
+    alias.onsuccess = () => {
+      if (isDefaultName(alias.result)) {
+        defaultName = alias.result
+      } else {
+        defaultName = randomName()
+        settings.put(defaultName, 'defaultName')
+      }
+    }
     const activeEvent = settings.get('activeEvent')
     const exchange = settings.get('exchange')
     const lists = eventIds.map(id => tx.objectStore('lists').get(id))
     tx.oncomplete = () => resolve({
-      username: username.result, activeEvent: activeEvent.result, exchange: exchange.result,
+      username: username.result, defaultName, activeEvent: activeEvent.result, exchange: exchange.result,
       lists: lists.map(r => r.result),
     })
     tx.onabort = () => reject(tx.error)
