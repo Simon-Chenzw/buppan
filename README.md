@@ -22,6 +22,13 @@ revising its catalog. Lists store quantities by variant ID. The app recomputes
 prices and checks purchase limits when it loads a list. Database and list format
 versions are tracked separately in [storage.ts](src/storage.ts).
 
+## Gift thresholds
+
+The order total and gift thresholds use the show's original currency. In
+[Hong Kong](https://x.com/EUPD_official/status/2134936936242425905/photo/3),
+each full HK$200 in a single order earns a random clear card while supplies
+last. The Kobe CD and Blu-ray promotion does not apply to the listed goods.
+
 ## Development
 
 Use the Node.js version in [.node-version](.node-version).
@@ -31,7 +38,7 @@ npm ci
 npm run dev
 ```
 
-Run `npm test` to check the catalog, purchase limits and totals.
+Run `npm test` to check the catalog, purchase limits, totals and gift thresholds.
 Run `npm run build` to type-check the project and generate static files in `dist/`.
 Run `npm run preview` to serve the build locally.
 
