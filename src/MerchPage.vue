@@ -18,6 +18,7 @@ import Icon from './components/Icon.vue'
 import ImageViewer from './components/ImageViewer.vue'
 import ImportSheet from './components/ImportSheet.vue'
 import ShareSheet from './components/ShareSheet.vue'
+import PurchaseImageSheet from './components/PurchaseImageSheet.vue'
 import Sheet from './components/Sheet.vue'
 
 const props = defineProps<{
@@ -33,7 +34,7 @@ const emit = defineEmits<{ switch: [plan: Plan]; rename: [name: string]; importe
 const { concert, me, friends, summary, currency, adjusted } = props.plan
 const [artist, ...show] = concert.name.split(' ')
 const view = ref<ListView>('mine')
-const panel = ref<'info' | 'profile' | 'events' | 'clear' | 'share' | 'guest' | 'add' | 'manage'>()
+const panel = ref<'info' | 'profile' | 'events' | 'clear' | 'share' | 'purchaseImage' | 'guest' | 'add' | 'manage'>()
 const incoming = ref<string>()
 const preview = shallowRef<{ product: Product; variant?: Variant }>()
 const guestId = ref('')
@@ -272,6 +273,8 @@ onUnmounted(() => {
     <ShareSheet v-else-if="panel === 'share'" :plan="plan" :event-label="eventLabel" :username="username"
       :default-name="defaultName" :unavailable="status === 'unavailable'"
       @rename="emit('rename', $event)" @close="panel = undefined" />
+    <PurchaseImageSheet v-else-if="panel === 'purchaseImage'" :plan="plan"
+      :scope="view === 'purchase' ? 'group' : 'mine'" @close="panel = undefined" />
     <EventPicker v-else-if="panel === 'events'" :plans="plans" :active="plan" @choose="switchEvent" @close="panel = undefined" />
     <ProfileSheet v-else-if="panel === 'profile'" :username="username" :default-name="defaultName" :unavailable="status === 'unavailable'"
       @rename="emit('rename', $event)" @close="panel = undefined" />

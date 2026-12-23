@@ -1,0 +1,98 @@
+<script setup lang="ts">
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { purchaseImagePages, renderPurchaseImage, type PurchaseScope } from '../purchaseImage'
+import type { Plan } from '../usePlanner'
+import Icon from './Icon.vue'
+import Sheet from './Sheet.vue'
+
+const props = defineProps<{ plan: Plan; scope: PurchaseScope }>()
+defineEmits<{ close: [] }>()
+const title = props.scope === 'group' ? '合并采购图' : '个人采购图'
+const pages = purchaseImagePages(props.plan, props.scope)
+const images = ref<{ name: string; url: string }[]>([])
+const index = ref(0)
+const page = computed(() => pages[index.value])
+const image = computed(() => images.value[index.value])
+const failed = ref(false)
+const job = new AbortController()
+
+// Show the first page immediately, then prepare the rest one canvas at a time.
+async function generate() {
+  failed.value = false
+  try {
+    while (images.value.length < pages.length) {
+      const file = await renderPurchaseImage(pages[images.value.length], job.signal)
+      if (job.signal.aborted) return
+      images.value.push({ name: file.name, url: URL.createObjectURL(file) })
+    }
+  } catch {
+    if (!job.signal.aborted) failed.value = true
+  }
+}
+
+onMounted(generate)
+onUnmounted(() => {
+  job.abort()
+  images.value.forEach(img => URL.revokeObjectURL(img.url))
+})
+</script>
+
+<template>
+  <Sheet class="purchase-sheet" :title="title" @close="$emit('close')">
+    <div v-if="page" :key="index" class="preview" :style="{ aspectRatio: page.width + ' / ' + page.height }">
+      <img v-if="image" class="purchase-image" :src="image.url"
+        :alt="page.show + title + '，第 ' + (index + 1) + ' 张，本页 ' + page.count + ' 件，' + page.currency.format(page.total)" />
+      <p v-else role="status">{{ failed ? '图片生成失败，请重试。' : '正在生成采购图…' }}</p>
+    </div>
+    <p v-else>还没有选购商品</p>
+    <template v-if="page" #footer>
+      <div class="export">
+        <div v-if="pages.length > 1" class="pager">
+          <button :disabled="!index" @click="index--">上一张</button>
+          <span aria-live="polite">{{ index + 1 }} / {{ pages.length }}</span>
+          <button :disabled="index === pages.length - 1" @click="index++">下一张</button>
+        </div>
+        <div v-if="image" class="actions">
+          <a class="cancel" :href="image.url" target="_blank" rel="noopener"><Icon name="zoom" />查看原图</a>
+          <a class="primary save-image" :download="image.name" :href="image.url">
+            <Icon name="download" />{{ pages.length > 1 ? '保存本张' : '保存图片' }}
+          </a>
+        </div>
+        <button v-else class="primary retry" :disabled="!failed" @click="generate">
+          {{ failed ? '重新生成' : '正在生成…' }}
+        </button>
+        <p v-if="image" class="hint">长图可上下滑动查看，长按图片可存入相册</p>
+      </div>
+    </template>
+  </Sheet>
+</template>
+
+<style scoped>
+.purchase-sheet :deep(.sheet-content) { display: flex; flex-direction: column; }
+.preview {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+  color: var(--muted);
+  background: var(--page);
+  border-radius: 12px;
+  overflow: auto;
+  margin-bottom: 12px;
+}
+.purchase-image { display: block; width: 100%; -webkit-touch-callout: default; }
+.export, .retry { width: 100%; max-width: none; }
+.hint { margin-top: 7px; text-align: center; font-size: 13px; color: var(--muted); }
+.actions, .pager { display: flex; align-items: center; gap: 10px; }
+.pager { justify-content: center; margin: -10px 0 5px; color: var(--muted); }
+.pager button { color: var(--accent); min-height: 44px; padding-inline: 12px; }
+.pager button:disabled { color: #899cb8; }
+.actions a { flex: 1; }
+.actions .icon { width: 18px; }
+@media (max-height: 560px) {
+  .preview { max-width: 90dvh; margin-inline: auto; }
+  .hint { display: none; }
+  .pager { margin: -6px 0 2px; }
+  .actions a { min-height: 42px; }
+}
+</style>
