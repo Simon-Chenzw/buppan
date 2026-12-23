@@ -1,48 +1,44 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, toRef, watch } from 'vue'
 import type { Person } from './useGroup'
 import type { Plan, StorageStatus } from './usePlanner'
 import { giftProgress, type ExchangeSettings } from './checkout'
 import { useExchange } from './useExchange'
-import { LIST_HASH } from './share'
+import { eventPath, type EventPage } from './routes'
 import type { Product, Variant } from './catalog'
 import ListPage, { type ListView } from './ListPage.vue'
 import ShopPage from './ShopPage.vue'
 import CartPage from './CartPage.vue'
 import GuestSheet from './components/GuestSheet.vue'
 import PeopleSheet from './components/PeopleSheet.vue'
-import EventPicker from './components/EventPicker.vue'
+import AppNotice from './components/AppNotice.vue'
 import ExchangeSheet from './components/ExchangeSheet.vue'
-import ProfileSheet from './components/ProfileSheet.vue'
+import ProfileButton from './components/ProfileButton.vue'
 import Icon from './components/Icon.vue'
 import ImageViewer from './components/ImageViewer.vue'
-import ImportSheet from './components/ImportSheet.vue'
 import ShareSheet from './components/ShareSheet.vue'
 import PurchaseImageSheet from './components/PurchaseImageSheet.vue'
 import Sheet from './components/Sheet.vue'
-import { applyUpdate, pwa, updateReady } from './pwa'
 
 const props = defineProps<{
   plan: Plan
-  plans: Plan[]
+  section: EventPage
   username: string
   defaultName: string
   status: StorageStatus
-  clearData: (withCache: boolean) => Promise<void>
   exchange: ExchangeSettings
 }>()
-const emit = defineEmits<{ switch: [plan: Plan]; rename: [name: string]; imported: [plan: Plan, guestId: string] }>()
+const emit = defineEmits<{ events: []; navigate: []; profile: []; rename: [name: string]; import: [] }>()
 
 const { concert, me, friends, summary, currency, adjusted } = props.plan
 const [artist, ...show] = concert.name.split(' ')
 const view = ref<ListView>('mine')
-const panel = ref<'info' | 'profile' | 'events' | 'clear' | 'share' | 'purchaseImage' | 'guest' | 'add' | 'manage'>()
-const incoming = ref<string>()
+const panel = ref<'info' | 'clear' | 'share' | 'purchaseImage' | 'guest' | 'add' | 'manage'>()
 const preview = shallowRef<{ product: Product; variant?: Variant }>()
 const guestId = ref('')
 const guest = computed(() => friends.value.find(p => p.id === guestId.value))
 const draft = shallowRef<Person>()
-const page = ref<'list' | 'shop' | 'cart'>('list')
+const page = toRef(props, 'section')
 const { count, total } = me.selection
 const checkoutTotal = computed(() => {
   if (draft.value) return draft.value.selection.total.value
@@ -59,11 +55,6 @@ const storageWarning = computed(() => {
   if (props.status === 'newer') return '此场清单版本不兼容。请更新页面，当前更改不会覆盖原清单。'
   return ''
 })
-
-function switchEvent(next: Plan) {
-  panel.value = undefined
-  emit('switch', next)
-}
 
 const notice = computed(() => storageWarning.value || (props.status === 'saving' ? '正在保存…' : '清单自动保存在本机浏览器'))
 
@@ -85,33 +76,14 @@ function showImported(id: string) {
   view.value = 'group'
   showOrder(id)
 }
-defineExpose({ showImported })
-
-function readLink() {
-  if (!location.hash.startsWith(LIST_HASH)) {
-    incoming.value = undefined
-    return
-  }
-  if (draft.value) return
+function prepareImport() {
+  if (draft.value) return false
   preview.value = undefined
   if (editing.value) exchange.close(false)
   panel.value = undefined
-  incoming.value = location.hash
+  return true
 }
-
-function closeImport(plan?: Plan, id?: string) {
-  if (location.hash.startsWith(LIST_HASH)) {
-    history.replaceState(history.state, '', location.pathname + location.search)
-  }
-  incoming.value = undefined
-  if (!plan || !id) return
-  if (page.value !== 'list') {
-    page.value = 'list'
-    history.replaceState(null, '', '/')
-    window.scrollTo(0, 0)
-  }
-  emit('imported', plan, id)
-}
+defineExpose({ showImported, prepareImport })
 
 // Remember only the navigation path. Names and draft items stay out of history.
 let listScroll = 0
@@ -122,35 +94,29 @@ function openShop(order?: Person) {
   shopScroll = 0
   draft.value = order
   panel.value = undefined
-  history.pushState({ shopFromList: true, draft: !!order }, '', '/shop')
-  page.value = 'shop'
-  window.scrollTo(0, 0)
+  history.pushState({ shopFromList: true, draft: !!order }, '', eventPath(concert, 'shop'))
+  emit('navigate')
 }
 
 function openCart() {
   shopScroll = window.scrollY
-  history.pushState({ shopFromList: !!history.state?.shopFromList, cartFromShop: true, draft: !!draft.value }, '', '/cart')
-  page.value = 'cart'
-  window.scrollTo(0, 0)
+  history.pushState({ shopFromList: !!history.state?.shopFromList, cartFromShop: true, draft: !!draft.value }, '', eventPath(concert, 'cart'))
+  emit('navigate')
 }
 
-function readPage() {
+watch(page, (next, previous) => {
   returning = false
-  const path = location.pathname.replace(/\/$/, '')
-  let next: typeof page.value = path === '/shop' ? 'shop' : path === '/cart' ? 'cart' : 'list'
   if (next !== 'list' && history.state?.draft && !draft.value) {
     // A refresh or Forward after leaving a draft cannot recreate its owner.
-    history.replaceState(null, '', '/')
+    history.replaceState(null, '', eventPath(concert))
     view.value = 'group'
-    next = 'list'
+    emit('navigate')
+    return
   }
-  if (page.value === next) return
   preview.value = undefined
-  incoming.value = undefined
   if (editing.value) exchange.close(false)
   panel.value = undefined
-  if (page.value === 'shop' && next === 'cart') shopScroll = window.scrollY
-  page.value = next
+  if (previous === 'shop' && next === 'cart') shopScroll = window.scrollY
   if (next === 'list' && draft.value) {
     draft.value = undefined
     if (guest.value) panel.value = 'guest'
@@ -158,27 +124,27 @@ function readPage() {
     view.value = 'mine'
   }
   nextTick(() => window.scrollTo(0, next === 'list' ? listScroll : next === 'shop' ? shopScroll : 0))
-}
+}, { immediate: true })
 
-function goBack(steps: number, fallback: string) {
+function goBack(steps: number, fallback: EventPage) {
   if (returning) return
   if (steps) {
     returning = true
     history.go(-steps)
   } else {
     // Deep links do not necessarily have an in-app Back entry.
-    history.replaceState(null, '', fallback)
-    readPage()
+    history.replaceState(null, '', eventPath(concert, fallback))
+    emit('navigate')
   }
 }
 
 function continueShopping() {
-  goBack(history.state?.cartFromShop ? 1 : 0, '/shop')
+  goBack(history.state?.cartFromShop ? 1 : 0, 'shop')
 }
 
 function returnToList() {
   const { shopFromList, cartFromShop } = history.state ?? {}
-  goBack(shopFromList ? (cartFromShop ? 2 : 1) : 0, '/')
+  goBack(shopFromList ? (cartFromShop ? 2 : 1) : 0, 'list')
 }
 
 function startDraft(name: string, person?: Person) {
@@ -194,22 +160,12 @@ function saveDraft() {
   returnToList()
 }
 
-readPage()
 watch([page, view], () => {
   const titles = { shop: '商城', cart: '购物车', list: view.value === 'mine' ? '我的清单' : '代购清单' }
   const title = titles[page.value]
   document.title = title + ' · ' + concert.name + ' ' + eventLabel
 }, { immediate: true })
 
-onMounted(() => {
-  readLink()
-  window.addEventListener('popstate', readPage)
-  window.addEventListener('hashchange', readLink)
-})
-onUnmounted(() => {
-  window.removeEventListener('popstate', readPage)
-  window.removeEventListener('hashchange', readLink)
-})
 </script>
 
 <template>
@@ -232,22 +188,13 @@ onUnmounted(() => {
       <img class="sky" :src="concert.cover" alt="" />
       <img class="artwork" :src="concert.artwork" alt="" fetchpriority="high" />
       <div class="topbar wrap">
+        <button class="back-to-events" aria-label="返回演出列表" @click="emit('events')"><Icon name="next" /></button>
         <h1 class="branding"><strong>{{ artist }}</strong> {{ show.join(' ') }}</h1>
-        <button class="profile-button" :class="{ 'using-default': !username }"
-          :aria-label="username ? '个人设置，当前用户名为' + username : '个人设置，当前使用默认名'"
-          @click="panel = 'profile'">
-          <span v-if="username">{{ Array.from(username)[0] }}</span>
-          <Icon v-else name="user" />
-        </button>
+        <ProfileButton :username="username" @click="emit('profile')" />
         <button class="info-button" aria-label="物贩须知" @click="panel = 'info'"><Icon name="info" />须知</button>
       </div>
       <div class="details wrap">
-        <h2>
-          <button class="event-button" :aria-label="'切换演出，当前为' + eventLabel" aria-haspopup="dialog"
-            @click="panel = 'events'">
-            {{ concert.location }}站物贩 <small v-if="concert.day">{{ concert.day }}</small><Icon name="down" />
-          </button>
-        </h2>
+        <h2 class="event-title">{{ concert.location }}站物贩 <small v-if="concert.day">{{ concert.day }}</small></h2>
         <span v-if="!concert.day" class="stripes" aria-hidden="true"></span>
         <span class="venue">{{ concert.venue }}</span>
         <time :datetime="concert.date">{{ concert.date.replaceAll('-', '.') }}</time>
@@ -256,17 +203,10 @@ onUnmounted(() => {
 
     <p v-if="storageWarning" class="storage-warning" role="alert">{{ storageWarning }}</p>
     <p v-else-if="adjusted" class="storage-warning" role="status">商品或限购已有变化，已按当前规则调整清单，请核对。</p>
-    <div v-if="page === 'list' && updateReady && !pwa.dismissed && status !== 'unavailable'" class="update-bar" role="status">
-      <Icon name="download" />新版本已就绪
-      <button @click="pwa.dismissed = true">稍后</button>
-      <button :disabled="status === 'saving'" @click="applyUpdate">立即更新</button>
-    </div>
-    <p v-else-if="pwa.enabled && !pwa.online" role="status" class="offline-note">
-      {{ pwa.offline === 'ready' || pwa.offline === 'preparing' ? '离线模式' : '网络已断开，部分资源可能无法使用' }}
-    </p>
+    <AppNotice :status="status" :show-update="page === 'list'" />
 
     <ListPage v-if="page === 'list'" v-model:view="view" :plan="plan" :exchange="exchange" :notice="storageWarning ? '' : notice"
-      @shop="openShop()" @open="panel = $event" @import="incoming = ''" @select="showOrder" @zoom="zoom" />
+      @shop="openShop()" @open="panel = $event" @import="emit('import')" @select="showOrder" @zoom="zoom" />
     <CartPage v-if="page === 'cart'" :plan="plan" :draft="draft" :exchange="exchange" :event-label="eventLabel"
       @continue="continueShopping" @finish="draft ? saveDraft() : returnToList()" @share="panel = 'share'" @zoom="zoom" />
     <KeepAlive v-if="draft">
@@ -276,18 +216,13 @@ onUnmounted(() => {
       <ShopPage v-if="page === 'shop' && !draft" :plan="plan" :exchange="exchange" @cart="openCart" @zoom="zoom" />
     </KeepAlive>
 
-    <ImportSheet v-if="incoming !== undefined" :key="incoming" :input="incoming" :plans="plans"
-      :unavailable="status === 'unavailable'" @close="closeImport()" @imported="closeImport" />
-    <PeopleSheet v-else-if="panel === 'add' || panel === 'manage'" :plan="plan" :friend="panel === 'manage' ? guest : undefined"
+    <PeopleSheet v-if="panel === 'add' || panel === 'manage'" :plan="plan" :friend="panel === 'manage' ? guest : undefined"
       @close="panel = panel === 'manage' ? 'guest' : undefined" @removed="panel = undefined" @create="startDraft" />
     <ShareSheet v-else-if="panel === 'share'" :plan="plan" :scope="page === 'list' ? view : 'mine'" :event-label="eventLabel" :username="username"
       :default-name="defaultName" :unavailable="status === 'unavailable'"
       @rename="emit('rename', $event)" @close="panel = undefined" />
     <PurchaseImageSheet v-else-if="panel === 'purchaseImage'" :plan="plan"
       :scope="view" @close="panel = undefined" />
-    <EventPicker v-else-if="panel === 'events'" :plans="plans" :active="plan" @choose="switchEvent" @close="panel = undefined" />
-    <ProfileSheet v-else-if="panel === 'profile'" :username="username" :default-name="defaultName" :status="status"
-      :clear-data="clearData" @rename="emit('rename', $event)" @close="panel = undefined" />
 
     <Sheet v-else-if="panel === 'info'" title="物贩须知" @close="panel = undefined">
       <div class="instructions">
@@ -323,22 +258,3 @@ onUnmounted(() => {
     <ImageViewer v-if="preview" v-bind="preview" @close="preview = undefined" />
   </div>
 </template>
-
-<style scoped>
-.update-bar {
-  width: var(--list-width);
-  margin: 8px auto 0;
-  display: flex;
-  align-items: center;
-  padding: 0 12px;
-  gap: 6px;
-  border-radius: 14px;
-  background: white;
-  font-size: 14px;
-  font-weight: 600;
-}
-.update-bar .icon, .update-bar button { color: var(--accent); }
-.update-bar button { min-height: 44px; min-width: 44px; }
-.update-bar button:first-of-type { margin-left: auto; color: var(--muted); }
-.offline-note { text-align: center; font-size: 13px; color: var(--muted); padding-top: 5px; }
-</style>
