@@ -1,4 +1,5 @@
 import { computed, reactive } from 'vue'
+import { previewSuffix } from './hosts'
 import { deleteOfflineFiles, openStorageChannel } from './storage'
 
 interface InstallPrompt extends Event {
@@ -8,9 +9,12 @@ interface InstallPrompt extends Event {
 type Offline = 'unsupported' | 'preparing' | 'ready' | 'failed' | 'cleared'
 type Update = 'idle' | 'checking' | 'current' | 'waiting' | 'applying' | 'reload' | 'failed'
 
+const preview = location.hostname.endsWith(previewSuffix)
+
 // Shared across concerts. Switching shows must not discard a pending install prompt.
 export const pwa = reactive({
-  enabled: import.meta.env.PROD,
+  enabled: import.meta.env.PROD && !preview,
+  preview,
   online: navigator.onLine,
   offline: 'unsupported' as Offline,
   update: 'idle' as Update,
@@ -89,7 +93,7 @@ function verify(worker: ServiceWorker) {
 }
 
 export async function checkUpdates() {
-  if (pwa.update === 'checking' || pwa.update === 'applying' || pwa.update === 'reload') return
+  if (!pwa.enabled || pwa.update === 'checking' || pwa.update === 'applying' || pwa.update === 'reload') return
   lastCheck = Date.now()
   pwa.update = 'checking'
   if (pwa.offline !== 'ready') pwa.offline = 'preparing'
@@ -131,7 +135,18 @@ export function applyUpdate() {
   registration.waiting.postMessage('APPLY_UPDATE')
 }
 
+async function retirePreviewWorker() {
+  // The network can serve the new page before the old worker has updated itself.
+  const previous = await navigator.serviceWorker.getRegistration('/')
+  if (previous?.active?.scriptURL !== new URL('/sw.js', location.origin).href) return
+  await previous.unregister()
+  await deleteOfflineFiles(caches)
+}
+
 export function startPwa() {
+  if (preview && 'serviceWorker' in navigator) {
+    void retirePreviewWorker().catch(() => { /* Storage can be blocked in private browsing. */ })
+  }
   if (!pwa.enabled) return
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault()

@@ -19,35 +19,45 @@ async function prepare() {
   }
 }
 
-// An incomplete install must leave the previous version usable.
-self.addEventListener('install', event => event.waitUntil(prepare()))
-self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(cacheName)
-    const keep = new Set(keys.values())
-    const outdated = (await cache.keys()).filter(request => !keep.has(request.url))
-    await Promise.all(outdated.map(request => cache.delete(request)))
-    await self.clients.claim()
-  })())
-})
+if (self.location.hostname.endsWith(__PREVIEW_SUFFIX__)) {
+  // Old previews can still serve their cached HTML. Retire that worker on update
+  // without downloading the catalog, reloading open tabs or touching IndexedDB.
+  self.addEventListener('install', event => event.waitUntil(self.skipWaiting()))
+  self.addEventListener('activate', event => event.waitUntil(Promise.all([
+    caches.delete(cacheName),
+    self.registration.unregister(),
+  ])))
+} else {
+  // An incomplete install must leave the previous version usable.
+  self.addEventListener('install', event => event.waitUntil(prepare()))
+  self.addEventListener('activate', event => {
+    event.waitUntil((async () => {
+      const cache = await caches.open(cacheName)
+      const keep = new Set(keys.values())
+      const outdated = (await cache.keys()).filter(request => !keep.has(request.url))
+      await Promise.all(outdated.map(request => cache.delete(request)))
+      await self.clients.claim()
+    })())
+  })
 
-self.addEventListener('message', event => {
-  if (event.data === 'APPLY_UPDATE') event.waitUntil(self.skipWaiting())
-  if (event.data === 'CHECK_OFFLINE') {
-    // The browser can evict cached assets independently of the registration.
-    event.waitUntil(prepare().then(
-      () => event.ports[0].postMessage(true),
-      () => event.ports[0].postMessage(false),
-    ))
-  }
-})
+  self.addEventListener('message', event => {
+    if (event.data === 'APPLY_UPDATE') event.waitUntil(self.skipWaiting())
+    if (event.data === 'CHECK_OFFLINE') {
+      // The browser can evict cached assets independently of the registration.
+      event.waitUntil(prepare().then(
+        () => event.ports[0].postMessage(true),
+        () => event.ports[0].postMessage(false),
+      ))
+    }
+  })
 
-self.addEventListener('fetch', event => {
-  const request = event.request
-  const url = new URL(request.url)
-  if (request.method !== 'GET' || url.origin !== self.location.origin) return
-  const appPage = request.mode === 'navigate' && /^\/(?:shop\/?|cart\/?|index\.html)?$/.test(url.pathname)
-  const key = keys.get(appPage ? '/' : url.pathname)
-  if (!key) return
-  event.respondWith(caches.match(key, { cacheName }).catch(() => undefined).then(hit => hit || fetch(request)))
-})
+  self.addEventListener('fetch', event => {
+    const request = event.request
+    const url = new URL(request.url)
+    if (request.method !== 'GET' || url.origin !== self.location.origin) return
+    const appPage = request.mode === 'navigate' && /^\/(?:shop\/?|cart\/?|index\.html)?$/.test(url.pathname)
+    const key = keys.get(appPage ? '/' : url.pathname)
+    if (!key) return
+    event.respondWith(caches.match(key, { cacheName }).catch(() => undefined).then(hit => hit || fetch(request)))
+  })
+}

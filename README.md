@@ -31,8 +31,13 @@ the update reloads immediately.
 Cloudflare Workers serves the custom domain and the original
 `buppan.simonchenzw.workers.dev` address. They have separate browser storage.
 Existing lists stay at the address where you created them. New links and QR
-codes from either production address use the custom domain. Branch previews
-use their own origin.
+codes from either production address use the custom domain.
+
+Cloudflare branch and version previews at `*-buppan.simonchenzw.workers.dev`
+load images on demand. Each preview keeps its own local lists and settings.
+It skips service worker registration and the offline download. When an older
+preview receives this update, its worker removes its offline files and
+unregisters. Reload once to see the new page if the previous one is still open.
 
 ## Shows and local lists
 
