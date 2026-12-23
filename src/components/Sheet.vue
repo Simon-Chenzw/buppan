@@ -39,7 +39,6 @@ dialog {
 }
 dialog::backdrop { background: #0719328c; }
 .sheet { display: flex; flex-direction: column; max-height: min(88dvh, 840px); }
-.sheet.cart { height: var(--list-height, auto); }
 header, footer {
   display: flex;
   flex: none;

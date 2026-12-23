@@ -6,6 +6,7 @@ import { giftProgress, type ExchangeSettings } from './checkout'
 import { useExchange } from './useExchange'
 import { LIST_HASH } from './share'
 import type { Product, Variant } from './catalog'
+import ListPage from './ListPage.vue'
 import ShopPage from './ShopPage.vue'
 import CartSheet from './components/CartSheet.vue'
 import PeopleSheet from './components/PeopleSheet.vue'
@@ -56,6 +57,8 @@ function switchEvent(next: Plan) {
   panel.value = undefined
   emit('switch', next)
 }
+
+const notice = computed(() => storageWarning.value || (props.status === 'saving' ? '正在保存…' : '清单自动保存在本机浏览器'))
 
 function readLink() {
   if (!location.hash.startsWith(LIST_HASH)) {
@@ -217,13 +220,16 @@ function zoom(product: Product, variant?: Variant) {
     </Sheet>
 
     <ExchangeSheet v-else-if="editing" :exchange="exchange" :amount="currency.format(checkoutTotal)" />
-    <CartSheet v-else-if="panel === 'cart' || panel === 'people' || panel === 'purchase' || panel === 'guest' || panel === 'review'"
-      :key="panel" :mode="panel" :person="cartPerson" :plan="plan" :username="username" :event-label="eventLabel"
-      :exchange="exchange" :notice="storageWarning || (status === 'saving' ? '正在保存…' : '清单自动保存在本机浏览器')"
-      @close="panel = panel === 'guest' ? guestOrigin : undefined" @import="incoming = ''" @select="showOrder"
-      @open="panel = $event" @supplement="guest && startDraft(guest.name, guest)"
-      @zoom="(product, variant) => preview = { product, variant }" />
-
+    <Sheet v-else-if="panel === 'cart' || panel === 'people' || panel === 'purchase'"
+      :title="eventLabel + ' · ' + concert.date.replaceAll('-', '.')" cart @close="panel = undefined">
+      <ListPage :plan="plan" :exchange="exchange" :notice="notice" :view="panel === 'cart' ? 'mine' : panel"
+        @update:view="panel = $event === 'mine' ? 'cart' : $event" @shop="panel = undefined"
+        @open="panel = $event" @import="incoming = ''" @select="showOrder" @zoom="zoom" />
+    </Sheet>
+    <CartSheet v-else-if="panel === 'guest' || panel === 'review'" :person="cartPerson" :review="panel === 'review'"
+      :plan="plan" :event-label="eventLabel" :exchange="exchange" :notice="notice"
+      @close="panel = panel === 'guest' ? guestOrigin : undefined" @manage="panel = 'manage'"
+      @supplement="guest && startDraft(guest.name, guest)" @zoom="zoom" />
     <ImageViewer v-if="preview" v-bind="preview" @close="preview = undefined" />
   </div>
 </template>
