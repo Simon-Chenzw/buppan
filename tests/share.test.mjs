@@ -17,6 +17,16 @@ test('published event codes are stable and small orders have short share codes',
   assert.ok(encodeList(hongKong, items).length <= 18)
 })
 
+test('production handoffs use the custom domain while previews stay on their own origin', () => {
+  const token = encodeList(hongKong, items)
+  const production = 'https://buppan.gokoruri.com'
+  const legacy = 'https://buppan.simonchenzw.workers.dev'
+  const preview = 'https://codex-pwa-buppan.simonchenzw.workers.dev'
+  assert.equal(shareLink(legacy, token), shareLink(production, token))
+  assert.equal(shareLink(preview, token), preview + '/#list=' + token)
+  assert.deepEqual(decodeList(legacy + '/#list=' + token, concerts).quantities, items)
+})
+
 test('previously shared links still resolve to their original concert and quantities', () => {
   const hk = '1.mygo-9th-hk.1..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAA'
   const kobe = '1.mygo-9th-kobe-day2.1.54Gv.AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgoAAAA'
