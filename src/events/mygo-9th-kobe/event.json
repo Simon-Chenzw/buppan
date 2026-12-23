@@ -58,6 +58,7 @@
   "days": [
     {
       "id": "mygo-9th-kobe-day1",
+      "shareId": "k1",
       "day": "DAY 1",
       "date": "2026-11-14",
       "themeColor": "#097c86",
@@ -67,6 +68,7 @@
     },
     {
       "id": "mygo-9th-kobe-day2",
+      "shareId": "k2",
       "day": "DAY 2",
       "date": "2026-11-15",
       "themeColor": "#6752bb",

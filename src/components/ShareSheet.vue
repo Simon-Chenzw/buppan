@@ -57,10 +57,12 @@ const qr = computed(() => {
 })
 
 async function copy() {
+  const url = link.value
   try {
-    await navigator.clipboard.writeText(link.value)
-    notice.value = '链接已复制'
+    await navigator.clipboard.writeText(url)
+    if (url === link.value) notice.value = '链接已复制'
   } catch {
+    if (url !== link.value) return
     if (field.value) {
       field.value.focus({ preventScroll: true })
       window.getSelection()?.selectAllChildren(field.value)
@@ -84,20 +86,24 @@ async function share() {
       <p>{{ concert.name }} · {{ concert.location }}站 {{ concert.day }}</p>
       <strong>{{ count }} 件 · {{ currency.format(total) }}</strong>
       <img v-if="qr" class="share-qr" :src="qr" alt="用手机相机扫码打开清单" />
-      <a v-if="qr" :href="qr" :download="concert.id + '-list.png'"><Icon name="download" />保存二维码</a>
+      <div class="share-actions">
+        <a v-if="qr" :href="qr" :download="concert.id + '-list.png'"><Icon name="download" />保存二维码</a>
+        <button v-if="canShare" @click="share"><Icon name="share" />系统分享</button>
+      </div>
       <label v-if="username">
         <input v-model="includeName" type="checkbox" />
         <span>附上用户名「<bdi>{{ username }}</bdi>」</span>
       </label>
-      <div ref="field" class="share-link" role="textbox" aria-readonly="true" aria-label="清单分享链接"
-        tabindex="0" dir="ltr" @pointerdown="startDrag" @pointermove="drag">{{ link }}</div>
-      <p role="status">{{ notice || '持链接者可查看清单，修改后需重新分享。' }}</p>
     </div>
     <template #footer>
-      <button v-if="canShare" class="cancel" @click="share"><Icon name="share" />系统分享</button>
-      <button class="primary" :class="{ full: !canShare }" @click="copy">
-        <Icon name="copy" />复制链接
-      </button>
+      <div class="link-panel">
+        <div class="link-row">
+          <div ref="field" class="share-link" role="textbox" aria-readonly="true" aria-label="清单分享链接"
+            tabindex="0" dir="ltr" @pointerdown="startDrag" @pointermove="drag">{{ link }}</div>
+          <button class="primary copy-link" @click="copy"><Icon name="copy" />复制链接</button>
+        </div>
+        <p role="status">{{ notice || '持链接者可查看清单，修改后需重新分享。' }}</p>
+      </div>
     </template>
   </Sheet>
 </template>
@@ -113,16 +119,31 @@ strong { display: block; font-size: 20px; color: var(--accent); margin: 3px 0 10
   border-radius: 14px;
   image-rendering: pixelated;
 }
-a, label { min-height: 44px; }
+.share-actions { display: flex; justify-content: center; gap: 24px; color: var(--accent); }
+.share-actions button, a, label { min-height: 44px; }
 .icon { width: 18px; }
 label { display: flex; align-items: center; justify-content: center; gap: 7px; color: #253b5c; overflow-wrap: anywhere; }
 input[type=checkbox] { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.link-panel { width: 100%; min-width: 0; }
+.link-row { display: flex; gap: 8px; }
+.copy-link {
+  flex: none;
+  width: auto;
+  min-height: 44px;
+  padding: 0 12px;
+  gap: 5px;
+  font-size: 14px;
+  border-radius: 12px;
+}
 .share-link {
+  flex: 1;
+  min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   white-space: nowrap;
   text-align: left;
   font-size: 16px;
+  line-height: 22px;
   color: #192943;
   background: var(--page);
   border: 1px solid var(--line);
@@ -133,12 +154,9 @@ input[type=checkbox] { width: 18px; height: 18px; flex: none; accent-color: var(
 }
 .share-link:active { cursor: grabbing; }
 .share-link:focus-visible { outline: 2px solid var(--accent); }
-p[role=status] { margin: 9px 0 15px; font-size: 13px; }
-.full { width: 100%; max-width: none; }
+p[role=status] { margin-top: 8px; color: var(--muted); text-align: center; font-size: 13px; }
 @media (max-height: 620px) {
   strong { margin: 0 0 4px; font-size: 18px; }
-  a, label { min-height: 38px; }
-  .share-link { padding: 7px 10px; }
-  p[role=status] { margin: 6px 0 10px; font-size: 12px; }
+  p[role=status] { margin-top: 6px; font-size: 12px; }
 }
 </style>
