@@ -430,3 +430,28 @@ input::placeholder { color: #7789a5; font-size: 14px; }
   .summary .primary { min-height: 38px; font-size: 14px; }
   .exchange-toggle { min-height: 36px; margin-bottom: 6px; }
 }
+
+.shopping-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: white;
+  box-shadow: 0 2px 6px #13294c0d;
+  border-bottom: 1px solid var(--line);
+}
+.shopping-bar .wrap { display: flex; justify-content: space-between; gap: 8px; }
+.shopping-bar button { min-height: 42px; font-size: 14px; gap: 5px; white-space: nowrap; }
+.shopping-bar .icon { width: 16px; }
+.shopping-person { color: var(--accent); min-width: 0; }
+.shopping-total { font-weight: 500; color: var(--muted); flex: none; }
+.shopping-total strong { color: #13294c; font-variant-numeric: tabular-nums; }
+.shopping-person bdi, .total bdi {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.total bdi { display: inline-block; max-width: min(16vw, 104px); vertical-align: bottom; }
+.clear-note { overflow-wrap: anywhere; }
+@media (max-width: 360px) {
+  .shopping-bar button { font-size: 13px; gap: 3px; }
+}

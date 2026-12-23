@@ -9,18 +9,33 @@ Built with Vue 3, TypeScript and Vite.
 Tap the show title to switch between Hong Kong and either day in Kobe.
 Hong Kong includes items 01–25. Both Kobe dates include items 01–18 from
 the first official merchandise sheet. The profile button sets the optional
-name shown on all your lists.
+name shown on your own lists.
 
-IndexedDB stores the name, last selected show and a separate list for each
-performance in the current browser. Preview and production URLs have separate
-storage. Clearing site data removes these lists. If storage is unavailable,
-the app warns you and keeps changes only until the page reloads.
+IndexedDB stores the profile, last selected show, members, selected person
+and individual lists for each performance in the current browser. List
+format v2 starts fresh and skips v1 local lists. Preview and production URLs
+have separate storage. Clearing site data removes these lists. If storage is
+unavailable, the app keeps changes only until the page reloads and shows a warning.
 
 Concert IDs in [the event registry](src/events/index.ts) are permanent list keys.
 Keep variant IDs stable within a concert and increment `catalogVersion` when
 revising its catalog. Lists store quantities by variant ID. The app recomputes
 prices and checks purchase limits when it loads a list. Database and list format
 versions are tracked separately in [storage.ts](src/storage.ts).
+
+## Shopping for friends
+
+Open the bag and tap **多人代购** to add someone or import a friend's list.
+Use the name above the products to switch shoppers. The bag and bottom bar
+show the active person's items and subtotal. Change a name or remove a member
+under **管理成员**. Clearing a list keeps the member.
+
+Tap **汇总** to see each person's subtotal, the combined total and who ordered
+each variant. Different sizes, colours and packaging stay separate. The app
+checks limits for each person while shopping. If the combined order exceeds
+a limit or mixes incompatible packaging, the summary flags the affected goods
+and keeps every requested quantity. Gift estimates assume a single order.
+If you split the purchase, each transaction earns gifts separately.
 
 ## Currency estimates and gifts
 
@@ -40,20 +55,22 @@ alone. No exchange rate table is bundled with the app.
 
 ## Sharing a list
 
-Open a nonempty list and tap **分享** to copy a link, save a QR code or use
-the device share sheet where available. The username is optional and off by
-default. Anyone with the link can read this snapshot. Later edits do not
-change it.
+Open a nonempty individual list and tap **分享** to copy a link, save a QR
+code or use the device share sheet where available. Only that person's items
+are shared. Including their name is optional and off by default. Anyone with
+the link can read this snapshot. Later edits do not change it.
 
 Open the link, scan the code with a phone camera or paste the link or token
-under **导入**. Preview the items before confirming. An identical list opens
-without adding quantities. Replacing a different list for the same performance
-requires a second confirmation. Other shows and local settings stay intact.
+under **导入**. Preview the items and select an existing or new member before
+confirming. An identical list opens without adding quantities. Replacing a
+different list requires a second confirmation. Other members, shows and
+local settings stay intact.
 
 The browser generates the QR code locally. The `#list=` URL fragment contains
-the format version, concert ID, catalog revision, optional UTF-8 name and a
-quantity byte for each variant in sorted ID order. Names and counts use
-base64url. Keep catalog revisions in sync with the variant set. The receiver
+the format version, short concert ID, catalog revision, optional UTF-8 name
+and counts in sorted variant ID order. Version 2 stores sparse index/count
+pairs or packed counts. Names and counts use base64url. Version 1 links
+still work. Keep catalog revisions in sync with the variant set. The receiver
 rejects mismatched revisions and checks quantities against local purchase
 limits. Prices, gifts and exchange rates are calculated on the receiving device.
 
@@ -66,7 +83,7 @@ npm ci
 npm run dev
 ```
 
-Run `npm test` to check the catalog, purchase limits, totals, gifts, currencies and sharing.
+Run `npm test` to check the catalog, purchase limits, group lists, totals, gifts, currencies and sharing.
 Run `npm run build` to type-check the project and generate static files in `dist/`.
 Run `npm run preview` to serve the build locally.
 

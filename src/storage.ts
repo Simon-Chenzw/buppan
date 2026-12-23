@@ -1,11 +1,12 @@
+import type { GroupSnapshot } from './useGroup'
+
 // DB version tracks object stores. List format and concert revisions evolve independently.
 const DB_VERSION = 1
-export const LIST_VERSION = 1
+export const LIST_VERSION = 2
 
-export interface SavedList {
+export interface SavedList extends GroupSnapshot {
   version: number
   catalogVersion: number
-  quantities: Record<string, number>
 }
 
 export function openStorage(onDisconnect: () => void) {
@@ -65,7 +66,7 @@ export function writeStorage(db: IDBDatabase, key: string, value: string | Saved
     tx.oncomplete = () => resolve()
     tx.onabort = () => reject(tx.error)
     const records = tx.objectStore(store)
-    if (typeof value !== 'string' && !Object.keys(value.quantities).length) records.delete(key)
+    if (typeof value !== 'string' && value.people.length === 1 && !Object.keys(value.people[0].quantities).length) records.delete(key)
     else records.put(value, key)
   })
 }
