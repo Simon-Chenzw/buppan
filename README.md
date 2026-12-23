@@ -11,9 +11,9 @@ Hong Kong includes items 01–25. Both Kobe dates include items 01–18 from
 the first official merchandise sheet. The profile button sets the optional
 name shown on your own lists.
 
-IndexedDB stores the profile, last selected show, members, selected person
-and individual lists for each performance in the current browser. List
-format v2 starts fresh and skips v1 local lists. Preview and production URLs
+IndexedDB stores the profile, last selected show, friends, individual lists
+and purchase preferences for each performance in the current browser. List
+format v3 starts fresh and skips v1 and v2 local lists. Preview and production URLs
 have separate storage. Clearing site data removes these lists. If storage is
 unavailable, the app keeps changes only until the page reloads and shows a warning.
 
@@ -67,10 +67,12 @@ is cleared. It uses no device attributes. Names can collide and do not verify
 anyone's identity.
 
 Open the link, scan the code with a phone camera or paste the link or token
-under **导入**. Preview the items and select an existing or new member before
-confirming. An identical list opens without adding quantities. Replacing a
-different list requires a second confirmation. Other members, shows and
-local settings stay intact.
+under **导入**. You can just view the items, tap **存到我的清单** to save a
+personal copy, or choose **帮 TA 代购** and give the friend a local name.
+Older anonymous links get a suggested name based on the show and contents.
+An identical list opens without adding quantities. When a name matches, you
+can save a separate friend or review the changes before replacing a list.
+Replacing a nonempty personal list also requires confirmation.
 
 The browser generates the QR code locally. The `#list=` URL fragment contains
 the format version, short concert ID, catalog revision, optional UTF-8 name
