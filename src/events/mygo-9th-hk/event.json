@@ -13,6 +13,15 @@
     "note": "全 6 款随机，赠完即止"
   },
   "themeColor": "#1065e8",
+  "shareImage": {
+    "ink": "#152e59",
+    "sky": "#132d66",
+    "wash": "#21468b",
+    "qr": ["#067485", "#2055b0", "#6e40a0"],
+    "crop": {"x": 302, "y": 26, "width": 898},
+    "artLeft": 466,
+    "qrTop": 154
+  },
   "cover": "/events/mygo-9th-hk/cover.svg",
   "subtitle": "「つなぎ目の向こうに」- 香港還想編 -",
   "sections": [

@@ -7,6 +7,15 @@
   "imageCredit": "演出主视觉 ©BanG Dream! Project",
   "currency": "JPY",
   "themeColor": "#0873ab",
+  "shareImage": {
+    "ink": "#0d3551",
+    "sky": "#0c507a",
+    "wash": "#066588",
+    "qr": ["#067f89", "#1069ac", "#454eaf"],
+    "crop": {"x": 0, "y": 190, "width": 1440},
+    "artLeft": 466,
+    "qrTop": 154
+  },
   "cover": "/events/mygo-9th-yokohama/key-visual.webp",
   "subtitle": "「つなぎ目の向こうに」",
   "sections": [

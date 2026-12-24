@@ -2,7 +2,7 @@ import { printedNumber, variantName, type Product, type Variant } from './catalo
 import type { Plan } from './usePlanner'
 
 export type PurchaseScope = 'mine' | 'group'
-type Line = { product: Product; variant: Variant; count: number; subtotal: number }
+type Line = { product: Product; variant: Variant; count: number }
 
 // Only collapse a complete run of styles or sizes. Packs, boxes and different
 // colours with their own size runs still need separate instructions at the counter.
@@ -40,29 +40,28 @@ export function imageOrder(plan: Plan, scope: PurchaseScope) {
   const rows = []
   for (const [product, group] of groups) {
     const code = product.id.padStart(2, '0')
-    const base = { title: product.shortName ?? product.name, series: product.series, thumbnail: product.thumbnail.src }
+    const base = { title: product.shortName ?? product.name, thumbnail: product.thumbnail.src }
     const run = fullRun(group)
     if (run) {
       rows.push({
         ...base, id: product.id, code, image: product.image, detail: run.detail, full: true,
         count: group.reduce((sum, line) => sum + line.count, 0),
-        price: group[0].variant.price, subtotal: group.reduce((sum, line) => sum + line.subtotal, 0),
         share: { detail: run.shareDetail, count: group[0].count, colors: swatches(product.variants) },
       })
     } else {
-      for (const { variant, count, subtotal } of group) {
+      for (const { variant, count } of group) {
         const style = concert.members[variant.style ?? '']?.name ?? variant.style
         const detail = variantName({ ...variant, style })
         rows.push({
           ...base, id: variant.id, code: printedNumber(variant) ?? code,
-          image: variant.image ?? product.image, detail, full: false, count, price: variant.price, subtotal,
+          image: variant.image ?? product.image, detail, full: false, count,
           share: { detail, count, colors: swatches([variant]) },
         })
       }
     }
   }
   return {
-    rows, variants: lines.length,
+    rows,
     count: combined?.count ?? me.selection.count.value,
     total: combined?.total ?? me.selection.total.value,
   }

@@ -31,6 +31,16 @@ interface ConcertConfig {
   venue: string
   artwork: string
   artworkLayout?: string
+  shareImage?: {
+    ink: string
+    sky: string
+    wash: string
+    qr: string[]
+    /** Source pixels in the key visual. Height follows the banner aspect ratio. */
+    crop: { x: number; y: number; width: number }
+    artLeft: number
+    qrTop: number
+  }
   lineupUrl: string
   saleNote: string
   catalogNote: string

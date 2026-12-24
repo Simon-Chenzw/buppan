@@ -8,7 +8,7 @@ const ink = '#10264a'
 export function purchaseImageLayout(plan: Plan, scope: PurchaseScope) {
   const { concert, currency } = plan
   const { rows, count, total } = imageOrder(plan, scope)
-  const items = rows.map(({ share, price, subtotal, series, ...item }) => item)
+  const items = rows.map(({ share, ...item }) => item)
   const rowHeight = items.length <= 2 ? 180 : 136
   return {
     ...imageSize(items.length * rowHeight + footer),
