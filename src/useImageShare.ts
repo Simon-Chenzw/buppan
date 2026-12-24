@@ -1,6 +1,6 @@
 import { computed, ref, shallowRef, watch, type Ref } from 'vue'
 import { createListImages } from './listImage'
-import type { PurchaseScope } from './purchaseImage'
+import type { PurchaseScope } from './imageOrder'
 import type { Plan } from './usePlanner'
 
 function canSend(files: File[]) {

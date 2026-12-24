@@ -1,6 +1,6 @@
 import { drawPhoto, loadImage, loadPhoto, painter, png } from './imageCanvas.ts'
 import { printedNumber, variantName } from './catalog.ts'
-import type { PurchaseScope } from './purchaseImage'
+import type { PurchaseScope } from './imageOrder'
 import type { Plan } from './usePlanner'
 
 const width = 1080

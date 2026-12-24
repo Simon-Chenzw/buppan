@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { purchaseImagePages, renderPurchaseImage, type PurchaseScope } from '../purchaseImage'
+import type { PurchaseScope } from '../imageOrder'
+import { purchaseImagePages, renderPurchaseImage } from '../purchaseImage'
 import type { Plan } from '../usePlanner'
 import Icon from './Icon.vue'
 import ImagePager from './ImagePager.vue'

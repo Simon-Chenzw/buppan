@@ -2,7 +2,7 @@
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import { encode } from 'uqr'
 import type { Plan } from '../usePlanner'
-import type { PurchaseScope } from '../purchaseImage'
+import type { PurchaseScope } from '../imageOrder'
 import { listImageLayout } from '../listImage'
 import { shareLink } from '../share'
 import { useImageShare } from '../useImageShare'

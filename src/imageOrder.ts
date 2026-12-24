@@ -1,0 +1,63 @@
+import { printedNumber, variantName, type Product, type Variant } from './catalog.ts'
+import type { Plan } from './usePlanner'
+
+export type PurchaseScope = 'mine' | 'group'
+type Line = { product: Product; variant: Variant; count: number; subtotal: number }
+
+// Only collapse a complete run of styles or sizes. Packs, boxes and different
+// colours with their own size runs still need separate instructions at the counter.
+function fullRun(lines: Line[]) {
+  const { product, variant, count } = lines[0]
+  if (lines.length < 2 || lines.length !== product.variants.length || product.exclusive) return
+  if (lines.some(({ variant: v, count: n }) => n !== count || v.price !== variant.price || v.unit || v.units)) return
+  const sizes = lines.every(({ variant: v }) => v.size && v.style === variant.style)
+  const styles = lines.every(({ variant: v }) => v.style && !v.size)
+  if (!sizes && !styles) return
+  const range = sizes
+    ? [variant.style, lines.map(line => line.variant.size).join('/')].filter(Boolean).join(' ')
+    : `全${lines.length}款`
+  return `${range} · 各${count}件`
+}
+
+// Build export rows after applying the group inclusion switch and combining
+// identical variants. Cart lines, allocations and per-item prices stay intact.
+export function imageOrder(plan: Plan, scope: PurchaseScope) {
+  const { concert, me } = plan
+  const combined = scope === 'group' ? plan.summary.value : undefined
+  const lines = combined?.lines ?? me.selection.lines.value
+  const groups = new Map<Product, Line[]>()
+  for (const line of lines) {
+    const group = groups.get(line.product)
+    if (group) group.push(line)
+    else groups.set(line.product, [line])
+  }
+  const rows = []
+  for (const [product, group] of groups) {
+    const code = product.id.padStart(2, '0')
+    const base = {
+      title: product.shortName ?? product.name, series: product.series, thumbnail: product.thumbnail.src,
+    }
+    const detail = fullRun(group)
+    if (detail) {
+      rows.push({
+        ...base, id: product.id, code, image: product.image, detail, full: true,
+        count: group.reduce((sum, line) => sum + line.count, 0),
+        price: group[0].variant.price, subtotal: group.reduce((sum, line) => sum + line.subtotal, 0),
+      })
+    } else {
+      for (const { variant, count, subtotal } of group) {
+        const style = concert.members[variant.style ?? '']?.name ?? variant.style
+        rows.push({
+          ...base, id: variant.id, code: printedNumber(variant) ?? code,
+          image: variant.image ?? product.image, detail: variantName({ ...variant, style }), full: false,
+          count, price: variant.price, subtotal,
+        })
+      }
+    }
+  }
+  return {
+    rows, variants: lines.length,
+    count: combined?.count ?? me.selection.count.value,
+    total: combined?.total ?? me.selection.total.value,
+  }
+}
