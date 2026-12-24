@@ -11,7 +11,7 @@ const price = computed(() => Math.min(...prices.value))
 const priceLabel = computed(() => props.currency.formatToParts(price.value)
   .map(part => part.type === 'currency' ? part.value + ' ' : part.value).join(''))
 const productLabel = computed(() => /^\d+$/.test(props.product.id) ? props.product.id + ' 号' : props.product.id)
-const multiple = computed(() => props.product.variants.length > 1)
+const reviewOptions = computed(() => props.product.variants.length > 1 || !!props.product.sizeGuide)
 
 // Native image lazy loading prefetches several extra screens on mobile.
 const photo = useTemplateRef('photo')
@@ -43,8 +43,8 @@ onUnmounted(() => observer?.disconnect())
         {{ priceLabel }}<small v-if="prices.some(p => p > price)"> 起</small>
       </span>
     </button>
-    <button class="add" :aria-label="(count ? '编辑已选 ' + count + ' 件 ' : multiple ? '选择规格 ' : '添加 ') + product.name"
-      @click="count || multiple ? $emit('open') : $emit('add')">
+    <button class="add" :aria-label="(count ? '编辑已选 ' + count + ' 件 ' : reviewOptions ? '选择规格 ' : '添加 ') + product.name"
+      @click="count || reviewOptions ? $emit('open') : $emit('add')">
       <Icon :name="count ? 'edit' : 'plus'" />
     </button>
   </article>

@@ -11,6 +11,32 @@ export interface Variant {
   limit?: number
 }
 
+export interface BodySize {
+  size: string
+  height: number | string // cm, either a single value or a published range
+  weight: number | string // kg
+}
+
+export interface SizeGuide {
+  market: string
+  /** Use only a standard identified by the seller, e.g. JIS L 4004 or GB/T 1335.1. */
+  standard?: string
+  url: string
+  note?: string
+  measurements?: { size: string; length: number; width: number; shoulder: number; sleeve: number }[]
+  bodySizes?: BodySize[]
+  reference?: string
+}
+
+// A local edition doesn't establish that a garment follows a national standard.
+export function sizeLabels(guide: SizeGuide) {
+  const market = { JP: '日本版', CN: '内地版', HK: '香港版' }[guide.market] ?? guide.market
+  if (guide.standard) return { market, standard: guide.standard }
+  const standard = guide.market === 'JP' ? '未注明日标（JIS）'
+    : guide.market === 'CN' ? '未注明国标（GB/T）' : '未注明尺码标准'
+  return { market, standard }
+}
+
 export interface Product {
   id: string
   name: string
@@ -18,6 +44,7 @@ export interface Product {
   officialName?: string
   note?: string
   category: string
+  sizeGuide?: SizeGuide
   series: string
   image: string
   thumbnail: { src: string; width: number; height: number }
