@@ -11,6 +11,24 @@ const footer = 162
 const ink = '#13294c'
 const muted = '#526987'
 
+// Balance the two lines by rendered width, preferring a space near the middle.
+function showHeading(name: string, measure: (text: string) => number) {
+  const width = measure(name)
+  if (width <= 430 || !Intl.Segmenter) return [name]
+  let split = 0
+  let best = Infinity
+  for (const { index, segment } of new Intl.Segmenter().segment(name)) {
+    if (!index) continue
+    const gap = Math.abs(measure(name.slice(0, index)) - width / 2)
+    const score = segment.trim() ? gap : gap - width * 0.15
+    if (score < best) {
+      split = index
+      best = score
+    }
+  }
+  return [name.slice(0, split).trimEnd(), name.slice(split).trimStart()]
+}
+
 // The share sheet reserves this space while the image loads or the sender changes.
 export function listImageLayout(length: number) {
   const pages = Math.ceil(length / maxRows)
@@ -35,7 +53,7 @@ export async function createListImages(plan: Plan, sender: string, signal?: Abor
   const total = combined?.total ?? me.selection.total.value
   if (!lines.length) throw new Error('请先选择商品。')
   const name = sender || '我'
-  const title = concert.location + (combined ? '站代购汇总' : '站物贩清单')
+  const title = concert.edition + (combined ? '代购汇总' : '物贩清单')
   const totals = combined ? `合计  ${plan.orders.value.length} 人 · ${count} 件` : `全单合计  ${count} 件`
   const filePrefix = combined ? 'group-list' : 'list'
   const layout = listImageLayout(lines.length)
@@ -43,7 +61,8 @@ export async function createListImages(plan: Plan, sender: string, signal?: Abor
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d', { alpha: false })
   if (!ctx) throw new Error('当前浏览器无法生成图片。')
-  const { label, box } = painter(ctx)
+  const { label, box, textWidth } = painter(ctx)
+  const heading = showHeading(concert.name, text => textWidth(text, 38))
   const accent = concert.themeColor
   const colors = Object.values(concert.members)
   const artwork = loadImage(concert.artwork, signal)
@@ -74,8 +93,9 @@ export async function createListImages(plan: Plan, sender: string, signal?: Abor
       shade.addColorStop(cover ? 0.52 : 1, '#19396c00')
       ctx.fillStyle = shade
       ctx.fillRect(0, 0, width, header)
-      label(concert.name, 48, 60, 38, '#cfe6ff', 409)
-      label(title, 46, 135, 58, 'white', 420)
+      if (heading.length === 1) label(heading[0], 48, 60, 38, '#cfe6ff', 409)
+      else heading.forEach((line, i) => label(line, 48, 36 + i * 40, 35, '#cfe6ff', 409))
+      label(title, 46, heading.length === 1 ? 135 : 145, 58, 'white', 420)
       label(concert.dateLabel, 48, 213, 37, 'white', 408)
       colors.forEach(({ color }, i) => box(i * width / colors.length, header, width / colors.length, 10, 0, color))
       label(name, 48, header + 63, Math.min(43, 790 / Array.from(name).length), ink, 785)

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { concerts } from '../src/events/index.ts'
+import { concerts, defineConcert } from '../src/events/index.ts'
 import { createListImages, listImageLayout } from '../src/listImage.ts'
 import { useGroup } from '../src/useGroup.ts'
 
@@ -46,6 +46,7 @@ function recordImages(t, concert = concerts[0]) {
   const labels = []
   const ctx = {
     fillText(text) { labels.push(text) },
+    measureText(text) { return { width: text.length * 20 } },
     fillRect() {}, beginPath() {}, rect() {}, fill() {}, drawImage() {},
     createLinearGradient() { return { addColorStop() {} } },
   }
@@ -68,6 +69,25 @@ function recordImages(t, concert = concerts[0]) {
   }
   return { plan, currency, canvas, pages }
 }
+
+test('standalone shows can share personal and group images without an edition or member colors', async t => {
+  const show = defineConcert({ ...concerts[0], name: 'Live at the Park', edition: undefined, members: undefined })
+  const { plan, pages } = recordImages(t, show)
+  plan.me.selection.restore({ 4: 1 })
+  await createListImages(plan, '小林')
+  await createListImages(plan, '小林', undefined, 'group')
+  assert.ok(pages[0].includes('物贩清单'))
+  assert.ok(pages[1].includes('代购汇总'))
+  for (const page of pages) assert.ok(page.includes(show.name))
+})
+
+test('a long show name wraps between words above the edition on the shared image', async t => {
+  const show = defineConcert({ ...concerts[0], name: 'Live at the Park Summer Festival', edition: '午场' })
+  const { plan, pages } = recordImages(t, show)
+  plan.me.selection.restore({ 4: 1 })
+  await createListImages(plan, '小林')
+  assert.deepEqual(pages[0].slice(0, 3), ['Live at the Park', 'Summer Festival', '午场物贩清单'])
+})
 
 test('Kobe share images cover both merchandise dates in a single list', async t => {
   const { plan, pages } = recordImages(t, concerts[1])

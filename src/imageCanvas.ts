@@ -27,11 +27,16 @@ export function png(canvas: HTMLCanvasElement) {
 }
 
 export function painter(ctx: CanvasRenderingContext2D) {
+  const font = (size: number, weight = 700) => `${weight} ${size}px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif`
+  function textWidth(value: string, size: number) {
+    ctx.font = font(size)
+    return ctx.measureText(value).width
+  }
   function label(value: string, x: number, y: number, size: number, color: string,
     maxWidth: number, weight = 700, align: CanvasTextAlign = 'left') {
     ctx.fillStyle = color
     ctx.textAlign = align
-    ctx.font = `${weight} ${size}px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif`
+    ctx.font = font(size, weight)
     ctx.fillText(value, x, y, maxWidth)
   }
   function box(x: number, y: number, w: number, h: number, radius: number, color: string) {
@@ -41,7 +46,7 @@ export function painter(ctx: CanvasRenderingContext2D) {
     else ctx.rect(x, y, w, h)
     ctx.fill()
   }
-  return { label, box }
+  return { label, box, textWidth }
 }
 
 export async function loadPhoto(url: string, thumbnail: string, signal?: AbortSignal) {

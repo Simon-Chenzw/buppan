@@ -3,9 +3,21 @@ import { existsSync } from 'node:fs'
 import test from 'node:test'
 import event from '../src/events/mygo-9th-hk/event.json' with { type: 'json' }
 import { limitText, matchesProduct } from '../src/catalog.ts'
-import { concerts } from '../src/events/index.ts'
+import { concerts, defineConcert } from '../src/events/index.ts'
 
 const { products } = event
+
+test('show names keep all words and use the supplied edition without adding a suffix', () => {
+  const name = 'Live at the Park'
+  const show = defineConcert({ ...event, name, edition: '午场' })
+  assert.equal(show.fullName, 'Live at the Park · 午场')
+  assert.equal(show.imageCredit, event.imageCredit)
+  const solo = defineConcert({ ...event, name, edition: undefined, members: undefined, imageCredit: undefined })
+  assert.equal(solo.fullName, name)
+  assert.equal(solo.edition, '')
+  assert.deepEqual(solo.members, {})
+  assert.equal(solo.imageCredit, undefined)
+})
 
 test('each event has one storage key, an unambiguous route, a theme and valid catalog assets', () => {
   assert.deepEqual(concerts.map(c => c.id), ['mygo-9th-hk', 'mygo-9th-kobe', 'mygo-9th-yokohama'])
@@ -43,7 +55,7 @@ function checkJapan(concert, prices, boxes, sizes, characters) {
   const lineup = concert.products.filter(p => /^\d+$/.test(p.id))
   assert.equal(lineup.length, prices.length)
   lineup.forEach(({ id, variants, limit }, i) => {
-    const label = concert.location + ' #' + id
+    const label = concert.edition + ' #' + id
     assert.equal(id, String(i + 1))
     const packs = boxes[id]
     if (packs) {

@@ -79,7 +79,10 @@ onUnmounted(() => {
               </div>
             </div>
             <div class="info">
-              <h2><span class="event-name">{{ plan.concert.name }}</span> <span class="city">{{ plan.concert.location }}站</span></h2>
+              <h2>
+                <span>{{ plan.concert.name }}</span>
+                <span v-if="plan.concert.edition" class="edition">{{ plan.concert.edition }}</span>
+              </h2>
               <div class="meta">
                 <span class="place"><Icon name="pin" />{{ plan.concert.venue }}</span>
                 <span class="sale">{{ saleLabel(plan.concert, now) }}</span>
@@ -169,8 +172,8 @@ ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
 .multiple time > span { font-size: .8em; line-height: 1.12; text-align: center; }
 .multiple .hour { display: block; }
 .info { position: relative; padding: 10px 39px 12px 15px; }
-h2 { font-size: clamp(15px, 4.2vw, 19px); gap: 7px; flex-wrap: wrap; }
-.city { color: var(--color); }
+h2 { font-size: clamp(15px, 4.2vw, 19px); gap: 7px; flex-wrap: wrap; overflow-wrap: anywhere; }
+.edition { color: var(--color); }
 .meta { margin-top: 5px; color: var(--muted); font-size: 13px; font-weight: 500; flex-wrap: wrap; gap: 3px 8px; }
 .place { gap: 4px; }
 .place .icon { width: 15px; height: 15px; }

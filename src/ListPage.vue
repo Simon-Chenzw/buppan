@@ -43,10 +43,8 @@ function keyTab(event: KeyboardEvent) {
 }
 
 // Show a few real items from this performance before the first selection.
-const samples = computed(() => ['徽章', '立牌', '收藏'].map((category, index) => {
-  const product = concert.products.find(p => p.category === category) ?? concert.products[index]
-  return product?.variants[index]?.image ?? product?.thumbnail.src
-}).filter(Boolean))
+const sampleImages = concert.products.map((product, index) => product.variants[index]?.image ?? product.thumbnail.src)
+const samples = [...new Set(sampleImages)].slice(0, 3)
 </script>
 
 <template>
