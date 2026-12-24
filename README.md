@@ -12,7 +12,7 @@ Safari's **分享 → 添加到主屏幕**. Open the installed app online before
 show and wait for **所有场次均可离线选购和出图** in **个人设置**.
 
 The first visit caches the app and all listed merchandise photos (about
-9 MB). You can then reopen the list, shop or cart, import a saved link and
+16 MB). You can then reopen the list, shop or cart, import a saved link and
 generate images offline. Live rates and external sites need a connection.
 If the browser evicts files, reconnect and tap **重试** in settings.
 
@@ -46,9 +46,17 @@ merchandise sale that has yet to start. Show and sale times use the venue's
 local time. Select a show to open **我的清单** at `/event/<id>`. Use the
 back arrow in the header to return to the directory.
 
-Hong Kong includes items 01–25. Both Kobe dates share one event at
-`/event/mygo-9th-kobe`, with items 01–18 from the first official merchandise
-sheet. Open **物贩须知** for each day's sale hours, show time and venue rules.
+| Show | List | Merchandise |
+| --- | --- | --- |
+| Kobe | `/event/mygo-9th-kobe` | 01–37 and two capsule toy collections |
+| Hong Kong | `/event/mygo-9th-hk` | 01–25 |
+
+Kobe has one list for both days. Open **物贩须知** for each
+day's sale hours, show time and venue rules. Items retain the numbers on
+each venue's poster even when they share a photo. In Kobe, the two capsule
+machines share a limit of 20 medals per transaction. The poster gives prices
+per play without specifying medals per play, so the app displays the medal
+limit and prices the selected plays.
 
 Tap **去商城选购** or **继续选购** to open the catalog at `/event/<id>/shop`. Each change
 updates your personal list immediately. Tap **查看购物车** to check the items,
@@ -215,8 +223,13 @@ The source code is licensed under [MIT](LICENSE).
 
 The [MyGO!!!!! 9th LIVE Hong Kong key visual](https://asiaworld-expo.kktix.cc/events/mygo-9th-live-2027),
 [Hong Kong merchandise posters](https://x.com/EUPD_official/status/2131237539654549608),
+[capsule toy photos](https://x.com/bushi_creative/status/1870306972014391493),
 [Kobe key visual](https://x.com/bang_dream_mygo/status/2121196389338099863),
-[Kobe merchandise sheet](https://x.com/Bushi_goods/status/2121152771118465122/photo/2),
+[Kobe merchandise sheets](https://x.com/Bushi_goods/status/2121152771118465122),
 and Bushiroad Store product images for [9th LIVE](https://bushiroad-store.com/pages/mygo_9th)
 and [神戸再景編](https://bushiroad-store.com/pages/mygo_9th-kobe)
-are ©BanG Dream! Project. These third-party images are excluded from the MIT license.
+are ©BanG Dream! Project and their respective rights holders. Additional
+product images come from [Good Smile Company](https://www.goodsmile.com/ja/product/1147309),
+[Rakuten Books](https://books.rakuten.co.jp/rb/18376634/) and
+[Bushiroad's Weiß Schwarz announcement](https://prtimes.jp/main/html/rd/p/000008451.000014827.html).
+These third-party images are excluded from the MIT license.

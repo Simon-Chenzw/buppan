@@ -56,7 +56,10 @@ async function toggleSearch() {
   searchInput.value?.focus()
 }
 
-const hasBox = computed(() => panel.value?.variants.some(v => v.unit === '盒'))
+const variedPrices = computed(() => {
+  const variants = panel.value?.variants
+  return variants?.some(v => v.price !== variants[0].price)
+})
 const subtotal = computed(() => panel.value?.variants.reduce(
   (sum, variant) => sum + variant.price * selection.value.quantity(variant), 0,
 ) ?? 0)
@@ -127,9 +130,10 @@ const subtotal = computed(() => panel.value?.variants.reduce(
       <div class="description">
         <p>{{ panel.series }}<template v-if="panel.shortName"> · {{ panel.name }}</template></p>
         <div class="limits">
-          <b v-if="!hasBox">{{ currency.format(panel.variants[0].price) }}</b>
-          <span>{{ limitText(panel) }}<template v-if="panel.exclusive">，单枚和整盒二选一</template></span>
+          <b v-if="!variedPrices">{{ currency.format(panel.variants[0].price) }}</b>
+          <span v-if="limitText(panel)">{{ limitText(panel) }}<template v-if="panel.exclusive">，单枚和整盒二选一</template></span>
         </div>
+        <p v-if="panel.note">{{ panel.note }}</p>
       </div>
     </div>
     <div v-for="variant in panel.variants" :key="variant.id" class="option" :class="{ chosen: selection.quantity(variant) }">
@@ -140,7 +144,7 @@ const subtotal = computed(() => panel.value?.variants.reduce(
       <div class="option-info">
         <strong>{{ member(variant)?.name || variantName(variant) || '数量' }}</strong>
         <p v-if="member(variant)"><i :style="{ background: member(variant)?.color }"></i>{{ variantName(variant) }}</p>
-        <b v-if="hasBox">{{ currency.format(variant.price) }}</b>
+        <b v-if="variedPrices">{{ currency.format(variant.price) }}</b>
       </div>
       <QuantityStepper :label="panel.name + variantName(variant)" :count="selection.quantity(variant)"
         :can-add="selection.canAdd(panel, variant)" @change="selection.change(panel, variant, $event)" />
