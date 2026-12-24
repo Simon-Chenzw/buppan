@@ -12,7 +12,7 @@ defineEmits<{
   continue: []
   finish: []
   share: []
-  zoom: [product: Product, variant: Variant]
+  details: [product: Product, variant: Variant]
 }>()
 
 const person = props.draft ?? props.plan.me
@@ -37,7 +37,7 @@ const { count, lines, total } = person.selection
         <span v-if="draft">未保存</span>
         <span v-else>{{ lines.length }} 款 · {{ count }} 件</span>
       </div>
-      <OrderItems :plan="plan" :person="person" @zoom="(product, variant) => $emit('zoom', product, variant)">
+      <OrderItems :plan="plan" :person="person" @details="(product, variant) => $emit('details', product, variant)">
         <template #empty>
           <div class="empty">
             <Icon name="bag" />
