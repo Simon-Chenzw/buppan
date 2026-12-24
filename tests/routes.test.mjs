@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { concerts } from '../src/events/index.ts'
-import { eventPath, eventRoute } from '../src/routes.ts'
-import { decodeList, encodeList, shareLink } from '../src/share.ts'
+import { eventPath, eventRoute, sharePath } from '../src/routes.ts'
+import { decodeList, shareLink } from '../src/share.ts'
 
 test('the root and invalid event paths show the directory regardless of the last selected show', () => {
   for (const path of ['/', '/index.html', '/event', '/event/unknown', '/event/mygo-9th-hk/other', '/events/mygo-9th-hk']) {
@@ -40,9 +40,15 @@ test('old shop and cart bookmarks keep their last selected show', () => {
 
 test('a handoff URL opens the correct event and keeps private details in the fragment', () => {
   for (const concert of concerts) {
-    const url = new URL(shareLink('https://buppan.gokoruri.com' + eventPath(concert), encodeList(concert, { 4: 1 }, '小灯')))
-    assert.equal(url.pathname, '/event/' + concert.id)
+    const last = concerts.find(c => c !== concert)
+    const url = new URL(shareLink('https://buppan.gokoruri.com', concert, { 4: 1 }, '小灯'))
+    assert.equal(url.pathname, '/event/' + concert.shareId)
+    assert.equal(url.pathname, sharePath(concert))
     assert.equal(url.search, '')
+    assert.match(url.hash, /^#list=[A-Za-z0-9_-]+$/)
+    assert.ok(!url.hash.includes(concert.shareId))
+    assert.deepEqual(eventRoute(url.pathname, concerts, last), { concert, page: 'list' })
+    assert.deepEqual(eventRoute(url.pathname + '/', concerts, last), { concert, page: 'list' })
     assert.deepEqual(decodeList(url.href, concerts), { concert, name: '小灯', quantities: { 4: 1 } })
   }
 })
