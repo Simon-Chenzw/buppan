@@ -38,7 +38,7 @@ export function purchaseImagePages(plan: Plan, scope: PurchaseScope) {
       height: batch.length * rowHeight + footer,
       orderCount, orderTotal, currency,
       id: concert.id, accent: concert.themeColor,
-      show: [concert.location + '站', concert.day].filter(Boolean).join(' '),
+      show: concert.location + '站',
     }
   })
 }

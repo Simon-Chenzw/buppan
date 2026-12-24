@@ -93,8 +93,9 @@ test('offline navigation handles deep links and excludes private and third-party
   await app.dispatch('install')
   await app.dispatch('activate')
   for (const path of ['/', '/#list=private', '/shop', '/shop/?from=home', '/cart/', '/cart?q=1',
-    '/event/mygo-9th-hk', '/event/mygo-9th-hk/#list=private', '/event/mygo-9th-kobe-day1/shop',
-    '/event/mygo-9th-kobe-day2/cart/?from=shop']) {
+    '/event/mygo-9th-hk', '/event/mygo-9th-hk/#list=private', '/event/mygo-9th-kobe',
+    '/event/mygo-9th-kobe/shop', '/event/mygo-9th-kobe/cart/?from=shop',
+    '/event/mygo-9th-kobe-day1/shop', '/event/mygo-9th-kobe-day2/cart/?from=shop']) {
     assert.equal((await app.get(path)).version, 'page')
   }
   assert.equal((await app.get('/events/show/item.webp', 'no-cors')).version, 'photo')

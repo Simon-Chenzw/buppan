@@ -106,9 +106,9 @@ function saveGuest() {
   <Sheet :key="step" :title="title" @close="back">
     <div v-if="step !== 'paste' && preview && concert" class="import-preview" :style="{ '--accent': concert.themeColor }">
       <p class="sender">{{ preview.name ? '来自 ' : '未署名' }}<bdi>{{ preview.name }}</bdi></p>
-      <h3>{{ concert.name }} · {{ concert.location }}站 {{ concert.day }}</h3>
+      <h3>{{ concert.name }} · {{ concert.location }}站</h3>
       <div class="stats">
-        <span>{{ concert.date.replaceAll('-', '.') }} · 共 {{ preview.selection.count.value }} 件</span>
+        <span>{{ concert.dateLabel }} · 共 {{ preview.selection.count.value }} 件</span>
         <strong>{{ preview.plan.currency.format(preview.selection.total.value) }}</strong>
       </div>
       <p v-if="gift?.earned" class="bonus"><Icon name="gift" />{{ gift.name }} × {{ gift.earned }}</p>

@@ -69,6 +69,8 @@ test('printed codes, members, shirt sizes and packaging stay distinguishable', (
   japan.me.selection.restore({ '6-pack': 11 })
   japan.addPerson('朋友甲', { '6-box': 2 })
   const [page] = purchaseImagePages(japan, 'group')
+  assert.equal(page.show, '神户站')
+  assert.equal(page.id, 'mygo-9th-kobe')
   assert.deepEqual(page.items.map(i => [i.id, i.count]), [['6-pack', 11], ['6-box', 2]])
   assert.match(page.items[0].detail, /包/)
   assert.match(page.items[1].detail, /盒/)

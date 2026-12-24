@@ -15,6 +15,6 @@ export function eventRoute(pathname: string, concerts: readonly Concert[], last:
   }
   const match = /^\/event\/([^/]+)(?:\/(shop|cart))?$/.exec(path)
   if (!match) return
-  const concert = concerts.find(item => item.id === match[1])
+  const concert = concerts.find(item => item.id === match[1] || item.legacyIds?.includes(match[1]))
   if (concert) return { concert, page: match[2] === 'shop' || match[2] === 'cart' ? match[2] : 'list' }
 }

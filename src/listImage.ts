@@ -76,7 +76,7 @@ export async function createListImages(plan: Plan, sender: string, signal?: Abor
       ctx.fillRect(0, 0, width, header)
       label(concert.name, 48, 60, 38, '#cfe6ff', 409)
       label(title, 46, 135, 58, 'white', 420)
-      label([concert.date.replaceAll('-', '.'), concert.day].filter(Boolean).join('   '), 48, 213, 37, 'white', 408)
+      label(concert.dateLabel, 48, 213, 37, 'white', 408)
       colors.forEach(({ color }, i) => box(i * width / colors.length, header, width / colors.length, 10, 0, color))
       label(name, 48, header + 63, Math.min(43, 790 / Array.from(name).length), ink, 785)
       label(layout.length > 1 ? `第 ${page + 1} / ${layout.length} 页` : `${lines.length} 款`, 1030, header + 63, 36, muted, 200, 600, 'right')

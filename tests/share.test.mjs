@@ -5,12 +5,13 @@ import { concerts } from '../src/events/index.ts'
 import { decodeList, encodeList, sameList, shareLink } from '../src/share.ts'
 import { useSelection } from '../src/useSelection.ts'
 
-const [hongKong, day1, day2] = concerts
+const [hongKong, kobe] = concerts
 const items = { '1-box': 2, '2-1': 1, '15-black-xl': 2 }
 
 test('published event codes are stable and small orders have short share codes', () => {
-  assert.deepEqual(concerts.map(c => c.shareId), ['hk', 'k1', 'k2'])
-  assert.equal(new Set(concerts.map(c => c.shareId)).size, concerts.length)
+  assert.deepEqual(concerts.map(c => c.shareId), ['hk', 'kb'])
+  const codes = concerts.flatMap(c => [c.shareId, ...(c.legacyShareIds ?? [])])
+  assert.equal(new Set(codes).size, codes.length)
   for (const concert of concerts) {
     assert.ok(encodeList(concert, { 4: 1 }).length <= 12)
   }
@@ -29,12 +30,20 @@ test('production handoffs use the custom domain while previews stay on their own
 
 test('previously shared links still resolve to their original concert and quantities', () => {
   const hk = '1.mygo-9th-hk.1..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAA'
-  const kobe = '1.mygo-9th-kobe-day2.1.54Gv.AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgoAAAA'
   assert.deepEqual(decodeList('#list=' + hk, concerts), { concert: hongKong, name: '', quantities: { 4: 1 } })
-  assert.deepEqual(decodeList(kobe, concerts), {
-    concert: day2, name: '灯', quantities: { '6-pack': 10, '6-box': 2, '1-1': 1 },
-  })
-  assert.throws(() => decodeList(kobe.slice(0, -2), concerts))
+  for (const day of [1, 2]) {
+    const path = 'mygo-9th-kobe-day' + day
+    const original = '1.' + path + '.1.54Gv.AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgoAAAA'
+    const compact = '2.k' + day + '.1.54Gv.AwABIQIiCg'
+    for (const token of [original, compact]) {
+      const decoded = decodeList('https://buppan.gokoruri.com/event/' + path + '#list=' + token, concerts)
+      assert.equal(decoded.concert, kobe)
+      assert.equal(decoded.name, '灯')
+      assert.deepEqual(decoded.quantities, { '6-pack': 10, '6-box': 2, '1-1': 1 })
+      assert.equal(encodeList(decoded.concert, decoded.quantities, decoded.name), '2.kb.1.54Gv.AwABIQIiCg')
+      assert.throws(() => decodeList(token.slice(0, -2), concerts))
+    }
+  }
 })
 
 test('packed quantities round-trip at each width and reject truncation or nonzero padding', () => {
@@ -77,16 +86,14 @@ test('anonymous snapshots round-trip without the sender URL query or old fragmen
   }
 })
 
-test('the two Kobe days, packs and boxes and a Unicode sender survive sharing', () => {
+test('Kobe packs, boxes and a Unicode sender survive sharing', () => {
   const order = { '6-pack': 10, '6-box': 2, '1-1': 1 }
   const name = '灯 🎧 + / #'
-  for (const concert of [day1, day2]) {
-    const decoded = decodeList(encodeList(concert, order, name), concerts)
-    assert.equal(decoded.concert, concert)
-    assert.equal(decoded.name, name)
-    assert.deepEqual(decoded.quantities, order)
-    assert.equal(useSelection(concert.products).restore(decoded.quantities), true)
-  }
+  const decoded = decodeList(encodeList(kobe, order, name), concerts)
+  assert.equal(decoded.concert, kobe)
+  assert.equal(decoded.name, name)
+  assert.deepEqual(decoded.quantities, order)
+  assert.equal(useSelection(kobe.products).restore(decoded.quantities), true)
 })
 
 test('sharing depends on the catalog revision and stable variant IDs, not display order', () => {
@@ -97,7 +104,7 @@ test('sharing depends on the catalog revision and stable variant IDs, not displa
   assert.deepEqual(decodeList(token, [reordered]).quantities, items)
   reordered.catalogVersion++
   assert.throws(() => decodeList(token, [reordered]), /目录版本/)
-  assert.throws(() => decodeList(token, [day1, day2]), /演出/)
+  assert.throws(() => decodeList(token, [kobe]), /演出/)
 })
 
 test('reject truncated, incompatible, empty, oversized or invalid links', () => {

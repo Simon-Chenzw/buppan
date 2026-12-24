@@ -31,7 +31,7 @@ defineEmits<{
       </button>
     </template>
     <div class="cart-heading">
-      <strong>{{ eventLabel }} · {{ plan.concert.date.replaceAll('-', '.') }}</strong>
+      <strong>{{ eventLabel }} · {{ plan.concert.dateLabel }}</strong>
       <button class="return-group" @click="$emit('close')">返回代购</button>
     </div>
     <OrderItems :plan="plan" :person="person" @zoom="(p, v) => $emit('zoom', p, v)">
