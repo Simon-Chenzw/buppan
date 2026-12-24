@@ -139,14 +139,14 @@ at two each take one row and count as ten items. If one style has three,
 all five appear on separate rows. Partial sets, different packaging and
 products with multiple colours and sizes also keep separate rows.
 
-The browser generates 1080-pixel-wide PNGs locally. Each page shows up to
-eight rows with the item number, photo, variant, name and quantity. The footer
-shows the full order count and total in the show's currency, plus a page
-number for longer orders. Buyer names, links, individual prices, gift estimates
-and purchase warnings stay off the image.
-Tap **查看原图** to zoom in or **保存图片** to download. For multiple pages,
-use **保存本张** on each page. On supported phones, press and hold the image
-to save it to your photo library.
+The browser generates one PNG per list. It keeps the full layout up to
+1080 pixels wide and scales very long lists down to fit mobile canvas limits.
+Scroll vertically to review the image. Each purchase row shows the item
+number, photo, variant, name and quantity. The order count and total in the
+show's currency appear once at the bottom. Buyer names, links, individual
+prices, gift estimates and purchase warnings stay off the image.
+Tap **查看原图** to zoom in or **保存图片** to download. On supported phones,
+press and hold the image to save it to your photo library.
 
 ## Sharing a list
 

@@ -20,6 +20,53 @@ export function loadImage(url: string, signal?: AbortSignal) {
   })
 }
 
+export const imageWidth = 1080
+
+// Preserve the full layout but scale long lists below mobile canvas limits.
+export function imageSize(layoutHeight: number) {
+  const scale = Math.min(1, 16000 / layoutHeight, Math.sqrt(15000000 / (imageWidth * layoutHeight)))
+  const width = Math.floor(imageWidth * scale)
+  return { width, height: Math.ceil(layoutHeight * width / imageWidth), layoutHeight }
+}
+
+export async function renderPng(name: string, size: ReturnType<typeof imageSize>,
+  draw: (ctx: CanvasRenderingContext2D) => Promise<void>, signal?: AbortSignal) {
+  signal?.throwIfAborted()
+  const canvas = document.createElement('canvas')
+  canvas.width = size.width
+  canvas.height = size.height
+  try {
+    const ctx = canvas.getContext('2d', { alpha: false })
+    if (!ctx) throw new Error('当前浏览器无法生成图片。')
+    if (size.width !== imageWidth) ctx.scale(size.width / imageWidth, size.height / size.layoutHeight)
+    ctx.imageSmoothingQuality = 'high'
+    ctx.textBaseline = 'middle'
+    await draw(ctx)
+    signal?.throwIfAborted()
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('图片生成失败，请重试。')), 'image/png')
+    })
+    signal?.throwIfAborted()
+    return new File([blob], name, { type: 'image/png' })
+  } finally {
+    canvas.width = canvas.height = 0
+  }
+}
+
+// Avoid holding a full catalog of decoded photos alongside the long canvas.
+export async function drawRows<T extends { image: string; thumbnail: string }>(
+  rows: T[], draw: (row: T, index: number, photo: HTMLImageElement | undefined) => void, signal?: AbortSignal,
+) {
+  const batchSize = 8
+  for (let i = 0; i < rows.length; i += batchSize) {
+    signal?.throwIfAborted()
+    const batch = rows.slice(i, i + batchSize)
+    const photos = await Promise.all(batch.map(row => loadPhoto(row.image, row.thumbnail, signal)))
+    signal?.throwIfAborted()
+    batch.forEach((row, j) => draw(row, i + j, photos[j]))
+  }
+}
+
 export function png(canvas: HTMLCanvasElement) {
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('图片生成失败，请重试。')), 'image/png')
