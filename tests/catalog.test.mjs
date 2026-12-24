@@ -7,11 +7,14 @@ import { concerts } from '../src/events/index.ts'
 
 const { products } = event
 
-test('performances have distinct storage keys, dated themes and valid catalog assets', () => {
-  assert.deepEqual(concerts.map(c => c.id), ['mygo-9th-hk', 'mygo-9th-kobe-day1', 'mygo-9th-kobe-day2'])
+test('each event has one storage key, an unambiguous route, a theme and valid catalog assets', () => {
+  assert.deepEqual(concerts.map(c => c.id), ['mygo-9th-hk', 'mygo-9th-kobe'])
+  const paths = concerts.flatMap(c => [c.id, ...(c.legacyIds ?? [])])
+  assert.equal(new Set(paths).size, paths.length)
   assert.equal(new Set(concerts.map(c => c.themeColor)).size, concerts.length)
   for (const concert of concerts) {
-    assert.match(concert.date, /^\d{4}-\d{2}-\d{2}$/)
+    assert.ok(concert.performances.length > 0)
+    for (const show of concert.performances) assert.match(show.date, /^\d{4}-\d{2}-\d{2}$/)
     assert.ok(Number.isSafeInteger(concert.catalogVersion) && concert.catalogVersion > 0)
     const files = [concert.cover, concert.artwork]
     const ids = new Set()
@@ -37,14 +40,12 @@ test('Hong Kong lineup has 25 numbered products', () => {
 // Bushiroad's first Kobe lineup sheet, items 01–18.
 // https://x.com/Bushi_goods/status/2121152771118465122/photo/2
 test('both Kobe dates share the same JPY prices, sizes and per-order limits', () => {
-  const [, first, second] = concerts
-  assert.deepEqual([first.date, second.date], ['2026-11-14', '2026-11-15'])
-  assert.equal(first.currency, 'JPY')
-  assert.equal(second.currency, 'JPY')
-  assert.deepEqual(first.products, second.products)
+  const [, kobe] = concerts
+  assert.deepEqual(kobe.performances.map(p => p.date), ['2026-11-14', '2026-11-15'])
+  assert.equal(kobe.currency, 'JPY')
   const prices = [4400, 2420, 3300, 1210, 1760, 550, 1650, 660, 880, 1100, 6600, 990, 4400, 1760, 550, 1650, 550, 880]
-  assert.equal(first.products.length, prices.length)
-  first.products.forEach(({ id, variants, limit }, i) => {
+  assert.equal(kobe.products.length, prices.length)
+  kobe.products.forEach(({ id, variants, limit }, i) => {
     assert.equal(id, String(i + 1))
     if (['6', '12', '15'].includes(id)) {
       const packs = id === '12' ? 5 : 10

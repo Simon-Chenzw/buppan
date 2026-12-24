@@ -38,9 +38,8 @@ test('an empty group cannot export the excluded personal order', async () => {
   await assert.rejects(createListImages(plan, '', undefined, 'group'), /请先选择商品/)
 })
 
-function recordImages(t) {
-  const concert = concerts[0]
-  const currency = new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'HKD', minimumFractionDigits: 0 })
+function recordImages(t, concert = concerts[0]) {
+  const currency = new Intl.NumberFormat('zh-CN', { style: 'currency', currency: concert.currency, minimumFractionDigits: 0 })
   const plan = { concert, currency, ...useGroup(concert.products) }
   // Record the text sent to the canvas without depending on platform fonts or PNG encoders.
   const pages = []
@@ -69,6 +68,15 @@ function recordImages(t) {
   }
   return { plan, currency, canvas, pages }
 }
+
+test('Kobe share images cover both merchandise dates in a single list', async t => {
+  const { plan, pages } = recordImages(t, concerts[1])
+  plan.me.selection.restore({ 4: 1 })
+  const [file] = await createListImages(plan, '爱音')
+  assert.equal(file.name, 'mygo-9th-kobe-list-1.png')
+  assert.ok(pages[0].includes('神户站物贩清单'))
+  assert.ok(pages[0].includes('2026.11.14–15'))
+})
 
 test('PNG export captures only the initial personal order and its original currency', async t => {
   const { plan, currency, canvas, pages } = recordImages(t)
