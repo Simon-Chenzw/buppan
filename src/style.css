@@ -406,6 +406,21 @@ input::placeholder { color: #7789a5; font-size: 14px; }
   object-position: right calc(19px - var(--art-width) / 6);
   mask-image: linear-gradient(90deg, transparent 34%, black 41%, black 92%, transparent 97%);
 }
+.yokohama .sky { filter: blur(24px) brightness(.55); }
+.hero.yokohama .artwork {
+  width: min(62%, 720px);
+  right: max(7%, 50% - 540px);
+  object-position: center 40%;
+  mask-image: linear-gradient(90deg, transparent, black 9%, black 91%, transparent);
+}
+.shop-header.yokohama .artwork {
+  width: min(100%, 640px);
+  right: max(0px, 50% - 320px);
+  object-position: center 42%;
+}
+@media (max-width: 640px) {
+  .hero.yokohama .artwork { right: 0; width: 100%; mask-image: none; }
+}
 .shop-header .wrap { align-items: center; min-height: 46px; text-shadow: 0 1px 4px #071432; }
 .shop-header button { font-size: 14px; min-height: 44px; min-width: 44px; text-shadow: inherit; }
 .shop-top { display: grid; grid-template-columns: 1fr auto 1fr; gap: 2px; }

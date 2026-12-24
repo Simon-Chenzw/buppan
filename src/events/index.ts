@@ -1,5 +1,6 @@
 import hongKong from './mygo-9th-hk/event.json' with { type: 'json' }
 import kobe from './mygo-9th-kobe/event.json' with { type: 'json' }
+import yokohama from './mygo-9th-yokohama/event.json' with { type: 'json' }
 import type { Product } from '../catalog'
 import type { GiftRule } from '../checkout'
 
@@ -54,7 +55,7 @@ function formatPerformance(show: Performance) {
 }
 
 // Performances with the same merchandise share one event, URL and set of lists.
-export const concerts: Concert[] = [hongKong, kobe].map(event => {
+export const concerts: Concert[] = [hongKong, kobe, yokohama].map(event => {
   const performances = event.performances.map(formatPerformance)
     .sort((a, b) => Date.parse(a.showStartsAt) - Date.parse(b.showStartsAt))
   const first = performances[0].date

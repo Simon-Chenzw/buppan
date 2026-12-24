@@ -68,7 +68,7 @@ onUnmounted(() => {
           <a class="event-card" :class="{ upcoming: plan.concert === next }"
             :href="eventPath(plan.concert)" :style="{ '--color': plan.concert.themeColor }"
             :aria-current="plan.concert === next ? 'true' : undefined" @click="choose($event, plan)">
-            <div class="visual" :class="{ 'kobe-art': plan.concert.artworkLayout === 'kobe' }">
+            <div class="visual" :data-layout="plan.concert.artworkLayout">
               <img alt="" :src="plan.concert.artwork" :loading="plan.concert === next || i === 0 ? 'eager' : 'lazy'" />
               <div class="dates" :class="{ multiple: plan.concert.performances.length > 1 }">
                 <span>{{ plan.concert.performances[0].date.slice(0, 4) }}</span>
@@ -139,7 +139,12 @@ ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
   object-fit: cover;
   object-position: right 19%;
 }
-.visual.kobe-art img { width: 123%; right: -4.2%; object-position: right 26%; }
+.visual[data-layout="kobe"] img { width: 123%; right: -4.2%; object-position: right 26%; }
+.visual[data-layout="yokohama"] img {
+  width: 69%;
+  object-position: center 40%;
+  mask-image: linear-gradient(90deg, transparent, black 8%);
+}
 .visual::after {
   content: "";
   position: absolute;

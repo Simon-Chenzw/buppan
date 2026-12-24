@@ -41,7 +41,8 @@ test('old shop and cart bookmarks keep their last selected show', () => {
 test('a handoff URL opens the correct event and keeps private details in the fragment', () => {
   for (const concert of concerts) {
     const last = concerts.find(c => c !== concert)
-    const url = new URL(shareLink('https://buppan.gokoruri.com', concert, { 4: 1 }, '小灯'))
+    const quantities = { [concert.products[0].variants[0].id]: 1 }
+    const url = new URL(shareLink('https://buppan.gokoruri.com', concert, quantities, '小灯'))
     assert.equal(url.pathname, '/event/' + concert.shareId)
     assert.equal(url.pathname, sharePath(concert))
     assert.equal(url.search, '')
@@ -49,6 +50,6 @@ test('a handoff URL opens the correct event and keeps private details in the fra
     assert.ok(!url.hash.includes(concert.shareId))
     assert.deepEqual(eventRoute(url.pathname, concerts, last), { concert, page: 'list' })
     assert.deepEqual(eventRoute(url.pathname + '/', concerts, last), { concert, page: 'list' })
-    assert.deepEqual(decodeList(url.href, concerts), { concert, name: '小灯', quantities: { 4: 1 } })
+    assert.deepEqual(decodeList(url.href, concerts), { concert, name: '小灯', quantities })
   }
 })

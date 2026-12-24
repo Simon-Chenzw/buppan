@@ -51,6 +51,7 @@ const names = computed(() => new Map(orders.value.map(p => [p.id, p.name])))
           {{ concert.members[line.variant.style ?? '']?.name ?? variantName(line.variant) }}
           ×{{ line.count }}
         </strong>
+        <p v-if="line.variant.bonus">赠{{ line.variant.bonus }} × {{ line.count }}</p>
         <p v-if="line.warning" class="warning">{{ line.warning }}</p>
         <div class="recipients">
           <button v-for="part in line.allocations" :key="part.id" @click="$emit('select', part.id)">
