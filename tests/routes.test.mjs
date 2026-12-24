@@ -23,6 +23,19 @@ test('all show pages have stable paths and take precedence over the previous sel
   }
 })
 
+test('both former Kobe paths open the same event and keep the selected page', () => {
+  const [hongKong, kobe] = concerts
+  for (const day of ['day1', 'day2']) {
+    for (const [suffix, page] of [['', 'list'], ['/shop', 'shop'], ['/cart', 'cart']]) {
+      const route = eventRoute('/event/mygo-9th-kobe-' + day + suffix, concerts, hongKong)
+      assert.equal(route.concert, kobe)
+      assert.equal(route.page, page)
+      assert.equal(eventPath(route.concert, route.page), '/event/mygo-9th-kobe' + suffix)
+    }
+  }
+  assert.equal(eventRoute('/event/mygo-9th-kobe-day3', concerts, hongKong), undefined)
+})
+
 test('old shop and cart bookmarks keep their last selected show', () => {
   for (const concert of concerts) {
     assert.deepEqual(eventRoute('/shop', concerts, concert), { concert, page: 'shop' })

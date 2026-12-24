@@ -87,7 +87,9 @@ export function decodeList(input: string, concerts: Concert[]) {
   const [version, id, revision, sender, data] = parts
   const legacy = version === '1'
   if (!legacy && version !== VERSION) throw new Error('不支持此分享版本，请更新页面后再试。')
-  const concert = concerts.find(event => (legacy ? event.id : event.shareId) === id)
+  const concert = concerts.find(event => legacy
+    ? event.id === id || event.legacyIds?.includes(id)
+    : event.shareId === id || event.legacyShareIds?.includes(id))
   if (!concert) throw new Error('找不到对应的演出，请核对链接。')
   if (revision !== String(concert.catalogVersion)) throw new Error('商品目录版本不一致，请使用当前版本重新分享。')
   try {

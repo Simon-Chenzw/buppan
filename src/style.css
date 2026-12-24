@@ -117,14 +117,7 @@ a { color: var(--accent); }
 .details { gap: 15px; text-shadow: 0 1px 4px #061e4e73; }
 .details h2 { font-size: 28px; }
 .back-to-events { width: 34px; height: 44px; margin-left: -8px; transform: rotate(180deg); flex: none; }
-.event-title { display: flex; min-height: 42px; gap: 6px; align-items: center; }
-.event-title small {
-  padding: 3px 6px;
-  font: 700 12px/1.25 system-ui, sans-serif;
-  border: 1px solid #ffffff80;
-  background: var(--accent-dark);
-  border-radius: 7px;
-}
+.event-title { display: flex; min-height: 42px; align-items: center; }
 .stripes {
   width: 6px;
   height: 15px;
@@ -134,7 +127,7 @@ a { color: var(--accent); }
   box-shadow: 8px 0 #ff88a8, 16px 0 #80d998, 24px 0 #ffcc70, 32px 0 #8888cb;
 }
 .venue { font-size: 14px; }
-.details time { margin-left: auto; font: 650 18px system-ui, sans-serif; }
+.event-dates { margin-left: auto; font: 650 18px system-ui, sans-serif; }
 
 .toolbar { background: white; border-bottom: 1px solid var(--line); }
 .tabs nav { gap: 32px; }
@@ -191,7 +184,11 @@ input::placeholder { color: #7789a5; font-size: 14px; }
 .instructions { padding: 4px 0 18px; }
 .instructions h3 { font-size: 18px; }
 .instructions p { margin: 5px 0 12px; color: #54647c; line-height: 1.6; }
-.instructions a { margin-right: 16px; }
+.timetable { width: 100%; margin-bottom: 12px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; text-align: center; }
+.timetable thead { color: var(--muted); background: var(--page); }
+.timetable th { padding: 6px 0; }
+.timetable tr { border-bottom: 1px solid var(--line); }
+.timetable a { gap: 3px; min-height: 38px; }
 .empty { text-align: center; padding: 54px 0; color: var(--muted); }
 .empty .icon { width: 44px; height: 44px; stroke-width: 1.4; color: #829cca; }
 .empty h2, .empty h3 { font-size: 18px; margin: 10px 0; color: #2c3f60; }
@@ -328,7 +325,7 @@ input::placeholder { color: #7789a5; font-size: 14px; }
   .info-button { padding-inline: 8px; gap: 4px; }
   .profile-button { width: 31px; }
   .details h2 { font-size: clamp(21px, 6.3vw, 26px); }
-  .details time { font-size: clamp(14px, 4.05vw, 17px); }
+  .event-dates { font-size: clamp(14px, 4.05vw, 17px); }
   .tabs nav { flex: 1; justify-content: space-between; gap: 0; padding: 0 5vw 0 1vw; }
   .tabs button { font-size: clamp(14px, 4vw, 16px); height: 48px; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -413,7 +410,6 @@ input::placeholder { color: #7789a5; font-size: 14px; }
 .shop-header button { font-size: 14px; min-height: 44px; min-width: 44px; text-shadow: inherit; }
 .shop-top { display: grid; grid-template-columns: 1fr auto 1fr; gap: 2px; }
 .shop-top h1 { font-size: clamp(15px, 4vw, 18px); }
-.shop-top small { font-size: .8em; }
 .back-to-list { justify-self: start; gap: 2px; white-space: nowrap; }
 .back-to-list .icon { transform: rotate(180deg); width: 16px; }
 .shop-info { justify-self: end; }

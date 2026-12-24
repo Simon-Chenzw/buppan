@@ -3,10 +3,19 @@ import kobe from './mygo-9th-kobe/event.json' with { type: 'json' }
 import type { Product } from '../catalog'
 import type { GiftRule } from '../checkout'
 
+interface Performance {
+  showStartsAt: string
+  saleStartsAt: string
+  saleEndsAt: string
+  rulesUrl: string
+}
+
 export interface Concert {
   id: string
   /** Stable across catalog updates. Never reuse a published share ID. */
   shareId: string
+  legacyIds?: string[]
+  legacyShareIds?: string[]
   catalogVersion: number
   name: string
   location: string
@@ -17,38 +26,42 @@ export interface Concert {
   subtitle: string
   sections: { name: string; series: string[] }[]
   members: Record<string, { name: string; color: string }>
-  day?: string
-  showStartsAt: string
-  saleStartsAt: string
-  saleEndsAt: string
-  date: string
+  performances: ReturnType<typeof formatPerformance>[]
+  dateLabel: string
   venue: string
   artwork: string
   artworkLayout?: string
   lineupUrl: string
-  rulesUrl: string
   saleNote: string
   catalogNote: string
-  saleHours: string
   saleHall: string
   showHall: string
-  showTime: string
   products: Product[]
 }
 
-// The two Kobe performances share a catalog but have distinct, stable storage keys.
-const { days, ...catalog } = kobe
-export const concerts: Concert[] = [hongKong, ...days.map(day => ({ ...catalog, ...day }))].map(event => {
+function formatPerformance(show: Performance) {
   // Display the venue's local times even when the viewer is in another time zone.
-  const date = event.showStartsAt.slice(0, 10)
+  const date = show.showStartsAt.slice(0, 10)
   function saleTime(instant: string) {
     const day = instant.slice(0, 10)
     return (day === date ? '' : day.replaceAll('-', '.') + ' ') + instant.slice(11, 16)
   }
   return {
-    ...event,
+    ...show,
     date,
-    showTime: event.showStartsAt.slice(11, 16),
-    saleHours: saleTime(event.saleStartsAt) + ' – ' + saleTime(event.saleEndsAt),
+    shortDate: date.slice(5).replace('-', '.'),
+    showTime: show.showStartsAt.slice(11, 16),
+    saleHours: saleTime(show.saleStartsAt) + ' – ' + saleTime(show.saleEndsAt),
   }
+}
+
+// Performances with the same merchandise share one event, URL and set of lists.
+export const concerts: Concert[] = [hongKong, kobe].map(event => {
+  const performances = event.performances.map(formatPerformance)
+    .sort((a, b) => Date.parse(a.showStartsAt) - Date.parse(b.showStartsAt))
+  const first = performances[0].date
+  const last = performances[performances.length - 1].date
+  const end = last.startsWith(first.slice(0, 7)) ? last.slice(8) : last
+  const dateLabel = (first === last ? first : first + '–' + end).replaceAll('-', '.')
+  return { ...event, performances, dateLabel }
 })

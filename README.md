@@ -45,8 +45,11 @@ The home page lists shows in chronological order. It highlights the next
 merchandise sale that has yet to start. Show and sale times use the venue's
 local time. Select a show to open **我的清单** at `/event/<id>`. Use the
 back arrow in the header to return to the directory.
-Hong Kong includes items 01–25. Both Kobe
-dates include items 01–18 from the first official merchandise sheet.
+
+Hong Kong includes items 01–25. Both Kobe dates share one event at
+`/event/mygo-9th-kobe`, with items 01–18 from the first official merchandise
+sheet. Open **物贩须知** for each day's sale hours, show time and venue rules.
+Links for either day open the shared event. The new Kobe lists start empty.
 
 Tap **去商城选购** or **继续选购** to open the catalog at `/event/<id>/shop`. Each change
 updates your personal list immediately. Tap **查看购物车** to check the items,
@@ -60,14 +63,15 @@ in the same positions on both tabs. The third button opens the catalog
 on the group list.
 
 IndexedDB stores the profile, last selected show, friends, individual lists
-and purchase preferences for each performance in the current browser. List
+and purchase preferences for each event in the current browser. List
 format v3 starts fresh and skips v1 and v2 local lists. Preview and production URLs
 have separate storage. Clearing site data removes these lists. If storage is
 unavailable, the app keeps changes only until the page reloads and shows a warning.
 
 Concert IDs in [the event registry](src/events/index.ts) are permanent URL segments and list keys.
-Use ISO 8601 timestamps with explicit venue offsets for `showStartsAt`,
-`saleStartsAt` and `saleEndsAt`.
+Group dates that offer the same merchandise under one event. Each entry in
+`performances` has its own `rulesUrl` and ISO 8601 timestamps with explicit
+venue offsets for `showStartsAt`, `saleStartsAt` and `saleEndsAt`.
 Keep variant IDs stable within a concert and increment `catalogVersion` when
 revising its catalog. Lists store quantities by variant ID. The app recomputes
 prices and checks purchase limits when it loads a list. Database and list format

@@ -49,7 +49,7 @@ const checkoutTotal = computed(() => {
 const gift = computed(() => giftProgress(total.value, concert.gift))
 const exchange = useExchange(concert.currency, props.exchange, checkoutTotal)
 const { editing } = exchange
-const eventLabel = [concert.location + '站', concert.day].filter(Boolean).join(' ')
+const eventLabel = concert.location + '站'
 const storageWarning = computed(() => {
   if (props.status === 'unavailable') return '本地存储不可用，当前更改仅在此页面保留。'
   if (props.status === 'newer') return '此场清单版本不兼容。请更新页面，当前更改不会覆盖原清单。'
@@ -180,7 +180,7 @@ watch([page, view], () => {
       </div>
       <div v-else class="wrap shop-top">
         <button class="back-to-list" @click="returnToList"><Icon name="next" />我的清单</button>
-        <h1>{{ concert.location }}站商城 <small v-if="concert.day">{{ concert.day }}</small></h1>
+        <h1>{{ eventLabel }}商城</h1>
         <button class="shop-info" aria-label="物贩须知" @click="panel = 'info'"><Icon name="info" /></button>
       </div>
     </header>
@@ -194,10 +194,10 @@ watch([page, view], () => {
         <button class="info-button" aria-label="物贩须知" @click="panel = 'info'"><Icon name="info" />须知</button>
       </div>
       <div class="details wrap">
-        <h2 class="event-title">{{ concert.location }}站物贩 <small v-if="concert.day">{{ concert.day }}</small></h2>
-        <span v-if="!concert.day" class="stripes" aria-hidden="true"></span>
+        <h2 class="event-title">{{ eventLabel }}物贩</h2>
+        <span class="stripes" aria-hidden="true"></span>
         <span class="venue">{{ concert.venue }}</span>
-        <time :datetime="concert.date">{{ concert.date.replaceAll('-', '.') }}</time>
+        <span class="event-dates">{{ concert.dateLabel }}</span>
       </div>
     </header>
 
@@ -228,16 +228,32 @@ watch([page, view], () => {
       <div class="instructions">
         <h3>{{ concert.name }} · {{ eventLabel }}</h3>
         <p>{{ concert.subtitle }}</p>
-        <p>{{ concert.date.replaceAll('-', '.') }} · {{ concert.venue }}</p>
-        <p>物贩　{{ concert.saleHall }}　{{ concert.saleHours }}<br />
-          演出　{{ concert.showHall }}　{{ concert.showTime }} 开演（预计）</p>
+        <p>{{ concert.dateLabel }} · {{ concert.venue }}<br />
+          物贩　{{ concert.saleHall }}<br />
+          演出　{{ concert.showHall }}</p>
+        <table class="timetable" aria-label="当地时间">
+          <thead>
+            <tr><th>日期</th><th>场贩时间</th><th>预计开演</th><th>现场规则</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="performance in concert.performances" :key="performance.showStartsAt">
+              <th scope="row"><time :datetime="performance.date">{{ performance.shortDate }}</time></th>
+              <td>{{ performance.saleHours }}</td>
+              <td>{{ performance.showTime }}</td>
+              <td>
+                <a :href="performance.rulesUrl" :aria-label="performance.date + ' 现场规则'" target="_blank" rel="noopener">
+                  查看 <Icon name="external" />
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
         <p>{{ concert.saleNote }}</p>
         <p v-if="gift">单笔每满 {{ currency.format(gift.threshold) }} 赠 1 {{ gift.unit }}{{ gift.name }}，{{ gift.note }}。</p>
         <h3>选购说明</h3>
         <p>{{ concert.catalogNote }}点击商品可查看大图、款式与限购数量。</p>
-        <p>清单仅供选购参考，不能下单或预约。{{ storageWarning || '清单按场次保存在当前浏览器，清除网站数据后会丢失。' }}</p>
+        <p>清单仅供选购参考，不能下单或预约。{{ storageWarning || '清单保存在当前浏览器，清除网站数据后会丢失。' }}</p>
         <a :href="concert.lineupUrl" target="_blank" rel="noopener">官方物贩图 <Icon name="external" /></a>
-        <a :href="concert.rulesUrl" target="_blank" rel="noopener">现场规则 <Icon name="external" /></a>
       </div>
     </Sheet>
 
