@@ -1,33 +1,105 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { concerts, defineConcert } from '../src/events/index.ts'
-import { createListImage, listImageLayout } from '../src/listImage.ts'
+import { imageOrder } from '../src/imageOrder.ts'
+import { createListImage, listImageLayout as exportLayout } from '../src/listImage.ts'
+import { listImageLayout, right, textLeft, wrapText } from '../src/shareLayout.ts'
 import { useGroup } from '../src/useGroup.ts'
 
-test('one tall layout fits a mobile canvas without dropping rows or changing proportions', () => {
-  for (const length of [1, 2, 3, 12, 13, 25, 58, 80, 100, 255]) {
-    const { width, height, layoutHeight, rowHeight } = listImageLayout(length)
-    assert.equal(layoutHeight, 550 + rowHeight * length)
-    assert.ok(Math.abs(height - layoutHeight * width / 1080) < 1)
-    assert.ok(width * height <= 15000000 && height <= 16000)
-    if (length <= 50) assert.equal(width, 1080)
-  }
-})
+const [hk, kobe, yokohama] = concerts
+const mine = { '2-2': 2, ...Object.fromEntries(hk.products[9].variants.map(v => [v.id, 1])),
+  '12-2': 1, '15-white-m': 1 }
 
-test('an empty personal list cannot export a friend’s items', async () => {
-  const concert = concerts[0]
-  const plan = { concert, ...useGroup(concert.products) }
+function makePlan(concert = hk) {
+  const currency = new Intl.NumberFormat('zh-CN', {
+    style: 'currency', currency: concert.currency, minimumFractionDigits: 0,
+  })
+  return { concert, currency, ...useGroup(concert.products) }
+}
+
+test('empty and aborted exports never fall back to another person’s selection', async () => {
+  const plan = makePlan()
   plan.addPerson('小灯', { 4: 1 })
   await assert.rejects(createListImage(plan, '爱音'), /请先选择商品/)
   await assert.rejects(createListImage(plan, '爱音', AbortSignal.abort()), { name: 'AbortError' })
-})
-
-test('an empty group cannot export the excluded personal order', async () => {
-  const concert = concerts[0]
-  const plan = { concert, ...useGroup(concert.products) }
   plan.me.selection.restore({ 4: 1 })
+  plan.friends.value = []
   plan.includeMe.value = false
   await assert.rejects(createListImage(plan, '', undefined, 'group'), /请先选择商品/)
+})
+
+test('one row per equally selected set, counting the original items and currency once', () => {
+  const plan = makePlan()
+  assert.ok(plan.me.selection.restore(mine))
+  const { rows, count, total } = imageOrder(plan, 'mine')
+  assert.deepEqual(rows.map(({ title, share }) => [title, share.detail, share.count]), [
+    ['亚克力立牌', '千早爱音', 2], ['角色丝带挂饰', '全套', 1],
+    ['奶茶角色刺绣徽章', '千早爱音', 1], ['T 恤', '白色 · M', 1],
+  ])
+  assert.equal(rows[1].share.colors.length, 5)
+  assert.deepEqual([count, total], [9, 780])
+  plan.addPerson('朋友', { '10-2': 1 })
+  const ribbons = imageOrder(plan, 'group').rows.filter(r => r.title === '角色丝带挂饰')
+  assert.deepEqual(ribbons.map(r => r.share.count), [1, 2, 1, 1, 1])
+  assert.ok(ribbons.every(r => !r.full && r.share.colors.length === 1))
+})
+
+test('combined runs preserve sizes and packaging', () => {
+  const plan = makePlan(kobe)
+  plan.me.selection.restore({ '1-1': 1, '6-pack': 2 })
+  plan.addPerson('朋友', { '1-2': 1, '1-3': 1, '6-box': 1 })
+  const { rows } = imageOrder(plan, 'group')
+  assert.deepEqual(rows.map(r => [r.share.detail, r.share.count]), [['M/L/XL', 1], ['单包', 2], ['整盒', 1]])
+})
+
+const measure = (value, size) => Array.from(value).length * size
+test('the last row wraps within the same columns as the first and cannot move the QR', () => {
+  const plan = makePlan()
+  plan.me.selection.restore(mine)
+  const { rows } = imageOrder(plan, 'mine')
+  const title = '邮票风格磁石贴收藏卡纪念套装'
+  const style = '全套 · 高松灯、千早爱音、要乐奈、长崎素世、椎名立希'
+  const long = { ...rows[1], title, share: { ...rows[1].share, detail: style, count: 120 } }
+  const layout = listImageLayout([long, ...rows, long], '小林的清单', 'HK$ 780', 49, 154, measure)
+  const first = layout.items[0], last = layout.items.at(-1)
+  assert.equal(first.top, layout.head)
+  assert.equal(layout.head, 154 + layout.side + 12)
+  assert.ok(last.titles.length > 1 && last.details.length > 1)
+  assert.equal(last.titles.join(''), title)
+  assert.equal(last.details.join('').replaceAll(' ', ''), style.replaceAll(' ', ''))
+  assert.deepEqual(last.titles, first.titles)
+  assert.deepEqual(last.details, first.details)
+  assert.ok(last.mid + last.extent / 2 < layout.layoutHeight)
+  for (const item of layout.items) {
+    const room = right - textLeft - measure('120', 64) - 91
+    assert.ok(item.titles.every(v => measure(v, 49) <= room))
+    assert.ok(item.details.every(v => measure(v, 40) + item.swatchWidth <= room))
+  }
+})
+
+test('line breaks preserve words and joined emoji', () => {
+  assert.deepEqual(wrapText('Live at the Park Summer Festival', 16, v => v.length),
+    ['Live at the Park', 'Summer Festival'])
+  const width = v => v.replace(/\p{Script=Han}/gu, 'xx').length
+  assert.deepEqual(wrapText('RiNG 会员证亚克力钥匙扣', 21, width),
+    ['RiNG 会员证', '亚克力钥匙扣'])
+  assert.deepEqual(wrapText('迷い星の下書き 文具套装', 10, v => v.length),
+    ['迷い星の下書き', '文具套装'])
+  assert.deepEqual(wrapText('🎧👩‍🎤🎸', 5, v => v.length), ['🎧', '👩‍🎤', '🎸'])
+})
+
+test('a single scaled canvas keeps all rows even for very long lists', () => {
+  const plan = makePlan()
+  plan.me.selection.restore({ '2-2': 1 })
+  const row = imageOrder(plan, 'mine').rows[0]
+  for (const n of [1, 2, 3, 25, 50, 58, 80, 100, 255]) {
+    const view = listImageLayout(Array(n).fill(row), '小林的清单', 'HK$ 120', 49, 154, measure)
+    assert.equal(view.items.length, n)
+    assert.equal(view.layoutHeight, view.head + n * 228)
+    assert.ok(Math.abs(view.height - view.layoutHeight * view.width / 1080) < 1)
+    assert.ok(view.width * view.height <= 15000000 && view.height <= 16000)
+    if (n <= 50) assert.equal(view.width, 1080)
+  }
 })
 
 function recordImages(t, concert = concerts[0]) {
@@ -187,7 +259,7 @@ test('a scaled full-catalog export still draws all rows and the total on a singl
     [v.id, i === 0 && p.variants.length > 1 && v.limit > 1 ? 2 : 1])))
   assert.ok(plan.me.selection.restore(quantities))
   const rows = Object.keys(quantities).length
-  const { width, height, layoutHeight } = listImageLayout(rows)
+  const { width, height, layoutHeight } = exportLayout(rows)
   assert.ok(width < 1080)
   const scale = t.mock.fn()
   canvas.getContext().scale = scale

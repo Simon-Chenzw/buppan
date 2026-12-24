@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from 'vue'
-import { encode } from 'uqr'
 import type { Plan } from '../usePlanner'
-import { imageOrder, type PurchaseScope } from '../imageOrder'
-import { listImageLayout } from '../listImage'
+import type { PurchaseScope } from '../imageOrder'
+import { encode } from 'uqr'
 import { shareLink } from '../share'
 import { useImageShare } from '../useImageShare'
 import Icon from './Icon.vue'
@@ -26,10 +25,21 @@ const handoff = ref(false)
 const { current, failed, retry, message, shareable, send } = useImageShare(
   props.plan, computed(() => handoff.value ? '' : sender.value), props.scope,
 )
-const layout = computed(() => listImageLayout(imageOrder(props.plan, props.scope).rows.length))
+const windowEl = useTemplateRef('posterWindow')
+const moreBelow = ref(false)
+function checkScroll() {
+  const el = windowEl.value
+  moreBelow.value = !!el && el.scrollTop + el.clientHeight < el.scrollHeight - 2
+}
+watch(windowEl, (el, _, cleanup) => {
+  if (!el) return
+  const observer = new ResizeObserver(checkScroll)
+  observer.observe(el)
+  cleanup(() => observer.disconnect())
+})
 const imageDescription = computed(() => {
   const items = grouped ? summary.value : { count: count.value, total: total.value }
-  const title = grouped ? `代购汇总，代购人 ${sender.value}` : '物贩清单'
+  const title = grouped ? `代购汇总，代购人 ${sender.value}` : sender.value + '的清单'
   return `${concert.fullName} · ${title}，共 ${items.count} 件，合计 ${currency.format(items.total)}`
 })
 const field = useTemplateRef('field')
@@ -101,8 +111,9 @@ async function shareLinkWithBuyer() {
 </script>
 
 <template>
-  <Sheet class="share-sheet" :title="grouped ? '代购分享图' : '分享我的清单'" @close="$emit('close')">
-    <div class="share-panel" :class="{ grouped }">
+  <Sheet class="share-sheet" :class="{ 'showing-poster': !handoff }"
+    :title="grouped ? '代购分享图' : '分享我的清单'" @close="$emit('close')">
+    <div class="share-panel">
       <p v-if="grouped" class="scope">
         {{ orders.some(order => order.id === me.id) ? '含我的清单' : '仅朋友的清单' }} · 仅显示你的用户名
       </p>
@@ -114,16 +125,16 @@ async function shareLinkWithBuyer() {
         @update:model-value="$emit('rename', $event)" />
       <template v-if="handoff">
         <p>{{ concert.fullName }} · {{ count }} 件 · {{ currency.format(total) }}</p>
-        <img v-if="qr" class="share-qr" :src="qr" alt="扫码导入代购清单" />
+        <img v-if="qr" class="share-qr" :src="qr" alt="个人清单二维码" />
         <div class="share-actions">
           <a v-if="qr" :href="qr" :download="concert.id + '-list-qr.png'"><Icon name="download" />保存二维码</a>
           <button v-if="canShare" @click="shareLinkWithBuyer"><Icon name="share" />分享链接</button>
         </div>
       </template>
       <div v-else class="poster">
-        <div class="poster-window"
-          :style="{ aspectRatio: layout.width + ' / ' + layout.height }">
-          <img v-if="current" :src="current.url" class="list-image" :alt="imageDescription" />
+        <div ref="posterWindow" class="poster-window" :class="{ 'more-below': current && moreBelow }"
+          @scroll="checkScroll">
+          <img v-if="current" :src="current.url" class="list-image" :alt="imageDescription" @load="checkScroll" />
           <p v-else class="progress" role="status">{{ failed ? '图片生成失败，请重试。' : '正在生成清单图片…' }}</p>
         </div>
         <p v-if="message" role="alert">{{ message }}</p>
@@ -170,22 +181,28 @@ async function shareLinkWithBuyer() {
 }
 .share-tabs button { flex: 1; border-radius: 11px; min-height: 38px; gap: 6px; }
 .share-tabs [aria-pressed=true] { background: white; color: var(--accent); box-shadow: 0 1px 5px #10386f20; }
-.poster { padding: 4px 0 12px; }
+.showing-poster :deep(.sheet-content), .showing-poster .share-panel, .poster {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.showing-poster .share-panel > :not(.poster) { flex: none; }
+.poster { padding: 4px 0 12px; min-height: 160px; }
 .poster-window {
   width: 100%;
-  max-height: clamp(180px, 90dvh - 286px, 458px);
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--page);
   border-radius: 10px;
   box-shadow: 0 1px 9px #10386f1f;
 }
-.grouped .poster-window { max-height: clamp(168px, 90dvh - 280px, 550px); }
+.more-below { mask-image: linear-gradient(black calc(100% - 24px), transparent); }
 .list-image { display: block; width: 100%; -webkit-touch-callout: default; }
 .image-actions { display: flex; gap: 10px; width: 100%; }
 .image-actions > * { flex: 1; max-width: none; }
 .wide { width: 100%; max-width: none; }
-.progress { display: grid; place-items: center; height: 100%; }
+.progress { display: grid; place-items: center; min-height: min(42dvh, 380px); }
 [role=alert] { color: #b83333; margin-top: 8px; }
 .share-qr {
   display: block;
@@ -229,6 +246,9 @@ async function shareLinkWithBuyer() {
 .share-link:active { cursor: grabbing; }
 .share-link:focus-visible { outline: 2px solid var(--accent); }
 p[role=status] { margin-top: 8px; color: var(--muted); text-align: center; font-size: 13px; }
+@media (orientation: portrait) and (max-width: 640px) {
+  .showing-poster :deep(.sheet) { max-height: calc(100dvh - env(safe-area-inset-top) - 8px); }
+}
 @media (max-height: 620px) {
   .share-tabs { margin: 0 0 6px; }
   .share-qr { width: 156px; }
