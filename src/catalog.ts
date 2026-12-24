@@ -15,6 +15,7 @@ export interface Product {
   name: string
   shortName?: string
   officialName?: string
+  note?: string
   category: string
   series: string
   image: string
@@ -41,8 +42,11 @@ export function limitText(product: Product) {
   }
   const first = product.variants[0]
   const box = product.variants.find(v => v.units)
-  if (box) return `每盒 ${box.units} 包，合计限购 ${product.limit} 包`
-  if (product.limit === undefined) return `每款限购 ${first.limit} 件`
+  if (box) {
+    const contents = `每盒 ${box.units} 包`
+    return product.limit === undefined ? contents : `${contents}，合计限购 ${product.limit} 包`
+  }
+  if (product.limit === undefined) return first.limit === undefined ? '' : `每款限购 ${first.limit} 件`
   return `${product.variants.length > 1 ? '合计' : ''}限购 ${product.limit} ${first.unit ?? '件'}`
 }
 

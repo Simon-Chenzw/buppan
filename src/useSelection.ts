@@ -15,7 +15,8 @@ export function useSelection(products: Product[]) {
   // One box can consume several units of a shared pack limit.
   function remaining(product: Product, variant: Variant, selected = quantities.value) {
     if (product.exclusive && product.variants.some(v => v.id !== variant.id && selected.has(v.id))) return 0
-    const available = (variant.limit ?? Number.MAX_SAFE_INTEGER) - (selected.get(variant.id) ?? 0)
+    // Even when the venue publishes no limit, a shared quantity must fit in one byte.
+    const available = (variant.limit ?? 255) - (selected.get(variant.id) ?? 0)
     if (product.limit === undefined) return available
     const used = product.variants.reduce((sum, v) => sum + (selected.get(v.id) ?? 0) * (v.units ?? 1), 0)
     return Math.min(available, Math.floor((product.limit - used) / (variant.units ?? 1)))
