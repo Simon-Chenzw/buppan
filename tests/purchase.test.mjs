@@ -49,3 +49,9 @@ test('Kobe boxes consume packs for limits but stay separate for pricing and item
   for (const line of result.lines) assert.match(line.warning, /31 包.*30 包/)
   assert.equal(giftProgress(result.total, kobe.gift), undefined)
 })
+
+test('Kobe keeps capsule types separate across buyers', () => {
+  const capsules = merge(kobe, { 'capsule-vol4': 2 }, { 'capsule-frames': 3 })
+  assert.deepEqual(capsules.lines.map(l => l.subtotal), [1200, 1200])
+  assert.equal(capsules.total, 2400)
+})
