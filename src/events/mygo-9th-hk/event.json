@@ -251,6 +251,12 @@
     {
       "id": "15",
       "name": "T-shirt",
+      "sizeGuide": {
+        "market": "HK",
+        "url": "https://pbs.twimg.com/media/HZKp7epaEAA3p23?format=jpg&name=orig",
+        "note": "黑白两色均售 M 至 2XL。请勿直接套用日标或国标。参考表中 2XL 原标为 XXL。",
+        "reference": "helios-ag1119"
+      },
       "shortName": "T 恤",
       "officialName": "T-shirt",
       "category": "服饰",

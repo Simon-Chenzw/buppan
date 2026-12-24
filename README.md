@@ -209,6 +209,20 @@ When hosting elsewhere, serve `index.html` for direct visits to `/event/*`.
 Older `/shop` and `/cart` links use the last selected show and also need this
 rewrite.
 
+## Clothing sizes
+
+Open an item's **尺码参考** in the shop to compare height (cm) and weight (kg).
+**本款尺寸** lists the seller's garment measurements, including flat chest width.
+**同类款试穿** shows examples from a different garment. **同类款建议** gives
+that garment's suggested ranges. Follow the source links to check the fit.
+
+Set `sizeGuide` per product in the event JSON. Use `market` for the edition
+(`JP`, `CN` or `HK`) and `url` for the seller's page. Add `standard` only when
+the seller identifies one. The app keeps the printed sizes across markets.
+Optional `measurements` are flat dimensions in cm. The seller's `bodySizes`
+rows (`size`, `height`, `weight`) take priority over a comparison selected by
+`reference` from [sizeReferences.ts](src/events/sizeReferences.ts).
+
 ## Product images
 
 Each card loads its own thumbnail. The `image` field on a product or variant points to

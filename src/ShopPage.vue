@@ -11,6 +11,7 @@ import ProductCard from './components/ProductCard.vue'
 import ProductImage from './components/ProductImage.vue'
 import QuantityStepper from './components/QuantityStepper.vue'
 import Sheet from './components/Sheet.vue'
+import SizeGuide from './components/SizeGuide.vue'
 
 const props = defineProps<{ plan: Plan; draft?: Person; exchange: Exchange }>()
 defineEmits<{ cart: []; zoom: [product: Product, variant?: Variant] }>()
@@ -136,6 +137,7 @@ const subtotal = computed(() => panel.value?.variants.reduce(
         <p v-if="panel.note">{{ panel.note }}</p>
       </div>
     </div>
+    <SizeGuide v-if="panel.sizeGuide" :guide="panel.sizeGuide" />
     <div v-for="variant in panel.variants" :key="variant.id" class="option" :class="{ chosen: selection.quantity(variant) }">
       <button v-if="variant.image" class="option-image" :aria-label="'放大 ' + variantName(variant)"
         @click="$emit('zoom', panel, variant)">

@@ -83,6 +83,11 @@
     {
       "id": "1",
       "name": "黑色 T 恤",
+      "sizeGuide": {
+        "market": "JP",
+        "url": "https://bushiroad-store.com/products/2000329334341",
+        "reference": "ua-5001"
+      },
       "officialName": "Tシャツ",
       "category": "服饰",
       "series": "神戸再景編",
@@ -222,6 +227,16 @@
     {
       "id": "11",
       "name": "针织开衫",
+      "sizeGuide": {
+        "market": "JP",
+        "url": "https://bushiroad-store.com/products/2000329334549",
+        "measurements": [
+          {"size": "L", "length": 73, "width": 59, "shoulder": 57, "sleeve": 62},
+          {"size": "XL", "length": 76, "width": 62, "shoulder": 60, "sleeve": 63}
+        ],
+        "note": "与参考款相比，本款 L 码衣长多 1 cm，XL 码多 2 cm。",
+        "reference": "joker-68301"
+      },
       "officialName": "カーディガン MyGO!!!!!",
       "category": "服饰",
       "series": "BanG Dream!",
@@ -249,6 +264,11 @@
     {
       "id": "13",
       "name": "白色 T 恤",
+      "sizeGuide": {
+        "market": "JP",
+        "url": "https://bushiroad-store.com/products/2000302490217",
+        "reference": "ua-5001"
+      },
       "officialName": "Tシャツ",
       "category": "服饰",
       "series": "9th LIVE",
@@ -332,6 +352,12 @@
     {
       "id": "19",
       "name": "宽松长袖 T 恤",
+      "sizeGuide": {
+        "market": "JP",
+        "url": "https://bushiroad-store.com/products/2000266977205",
+        "note": "本款仅售均码，未公布衣长和袖长。下表中的 S、M 仅为参考款尺码。",
+        "reference": "jp-big-long-tee"
+      },
       "officialName": "BanG Dream! ビッグシルエットロングTシャツ MyGO!!!!!",
       "category": "服饰",
       "series": "BanG Dream!",
@@ -371,6 +397,15 @@
     {
       "id": "22",
       "name": "RiNG POLO 衫",
+      "sizeGuide": {
+        "market": "JP",
+        "url": "https://bushiroad-store.com/products/2000146579758",
+        "measurements": [
+          {"size": "L", "length": 71, "width": 54, "shoulder": 49, "sleeve": 22}
+        ],
+        "note": "本款官方模特身高 174 cm，穿 L 码，未公布体重。",
+        "reference": "ua-5050"
+      },
       "officialName": "BanG Dream! It's MyGO!!!!! RiNG ポロシャツ",
       "category": "服饰",
       "series": "BanG Dream!",
@@ -384,6 +419,15 @@
     {
       "id": "23",
       "name": "2025 夏季宽松 T 恤",
+      "sizeGuide": {
+        "market": "JP",
+        "url": "https://bushiroad-store.com/products/2000250125261",
+        "measurements": [
+          {"size": "均码", "length": 74, "width": 61, "shoulder": 58, "sleeve": 25}
+        ],
+        "note": "本款均码与参考款 L 码的四项成衣尺寸相同。",
+        "reference": "jp-big-tee"
+      },
       "shortName": "夏季宽松 T 恤",
       "officialName": "BanG Dream! ビッグシルエットTシャツ MyGO!!!!! 2025 Summer ver.",
       "category": "服饰",
@@ -398,6 +442,12 @@
     {
       "id": "24",
       "name": "双团联演 MA-1 夹克",
+      "sizeGuide": {
+        "market": "JP",
+        "url": "https://bushiroad-store.com/products/2000269510478",
+        "note": "官方标注均码，约相当于 L 码。叠穿时请预留肩胸空间。",
+        "reference": "alpha-ma1"
+      },
       "shortName": "MA-1 夹克",
       "officialName": "MyGO!!!!!×Ave Mujica ツーマンライブ「\"moment / memory\"」 エムエーワン",
       "category": "服饰",
@@ -541,6 +591,12 @@
     {
       "id": "34",
       "name": "10 周年法被",
+      "sizeGuide": {
+        "market": "JP",
+        "url": "https://bushiroad-store.com/products/2000271325572",
+        "note": "五款均为均码。参考款衣长 75.5 cm、平铺胸宽 66.5 cm。",
+        "reference": "touwashop-jsf"
+      },
       "officialName": "MyGO!!!!! 法被 10th Anniversary ver.",
       "category": "服饰",
       "series": "BanG Dream!",
