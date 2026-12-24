@@ -27,6 +27,7 @@ const selection = computed(() => props.person.selection)
         {{ line.product.shortName ?? line.product.name }}
       </strong>
       <p>{{ [concert.members[line.variant.style ?? '']?.name ?? variantName(line.variant), line.product.series].filter(Boolean).join(' · ') }}</p>
+      <p v-if="line.variant.bonus">赠{{ line.variant.bonus }} × {{ line.count }}</p>
       <div class="line-controls">
         <b>{{ currency.format(line.subtotal) }}</b>
         <QuantityStepper :label="line.product.name + variantName(line.variant)" :count="line.count"

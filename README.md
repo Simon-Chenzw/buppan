@@ -12,7 +12,7 @@ Safari's **分享 → 添加到主屏幕**. Open the installed app online before
 show and wait for **所有场次均可离线选购和出图** in **个人设置**.
 
 The first visit caches the app and all listed merchandise photos (about
-9 MB). You can then reopen the list, shop or cart, import a saved link and
+23 MB). You can then reopen the list, shop or cart, import a saved link and
 generate images offline. Live rates and external sites need a connection.
 If the browser evicts files, reconnect and tap **重试** in settings.
 
@@ -46,9 +46,18 @@ merchandise sale that has yet to start. Show and sale times use the venue's
 local time. Select a show to open **我的清单** at `/event/<id>`. Use the
 back arrow in the header to return to the directory.
 
-Hong Kong includes items 01–25. Both Kobe dates share one event at
-`/event/mygo-9th-kobe`, with items 01–18 from the first official merchandise
-sheet. Open **物贩须知** for each day's sale hours, show time and venue rules.
+| Show | List | Merchandise |
+| --- | --- | --- |
+| Yokohama | `/event/mygo-9th-yokohama` | 01–43, protein bars and capsule toys |
+| Kobe | `/event/mygo-9th-kobe` | 01–37 and two capsule toy collections |
+| Hong Kong | `/event/mygo-9th-hk` | 01–25 |
+
+Each Japanese stop has one list for both days. Open **物贩须知** for each
+day's sale hours, show time and venue rules. Items retain the numbers on
+each venue's poster even when they share a photo. In Kobe, the two capsule
+machines share a limit of 20 medals per transaction. The poster gives prices
+per play without specifying medals per play, so the app displays the medal
+limit and prices the selected plays.
 
 Tap **去商城选购** or **继续选购** to open the catalog at `/event/<id>/shop`. Each change
 updates your personal list immediately. Tap **查看购物车** to check the items,
@@ -101,8 +110,9 @@ The order total and gift thresholds use the show's original currency. In
 [Hong Kong](https://x.com/EUPD_official/status/2134936936242425905/photo/3),
 each full HK$200 in a single order earns a random clear card while supplies
 last. The catalog, cart and list show the estimated gift count and the amount
-until the next gift. The Kobe CD and Blu-ray promotion does not apply to
-the listed goods.
+until the next gift. In Yokohama, each sealed box of eight protein bar packs
+earns one postcard while supplies last. Loose packs do not earn postcards.
+The Kobe CD and Blu-ray promotion does not apply to the listed goods.
 
 The browser locale suggests a display currency. Tap the total in the bottom
 bar of the catalog, cart or list to choose another currency, enter a manual
@@ -166,9 +176,10 @@ before replacing an order.
 
 The browser generates the QR code locally. In `/event/<shareId>#list=<code>`,
 the path identifies the show by its first local `YYMM` and a short keyword
-(`2611mygokb` or `2701mygohk`). The base64url fragment contains the sender,
+(`2607mygoyh`, `2611mygokb` or `2701mygohk`). The base64url fragment contains the sender,
 quantities and a two-byte CRC-16/CCITT-FALSE checksum. The checksum covers
-the event path and payload to catch copying errors. Anyone can create a
+the event path, sorted variant IDs and payload to catch copying errors and
+prevent mismatched catalogs from assigning counts to the wrong items. Anyone can create a
 valid checksum, so confirm the sender and items before saving.
 
 Default names pack all 60 random bits into eight bytes including the tag.
@@ -214,8 +225,15 @@ The source code is licensed under [MIT](LICENSE).
 
 The [MyGO!!!!! 9th LIVE Hong Kong key visual](https://asiaworld-expo.kktix.cc/events/mygo-9th-live-2027),
 [Hong Kong merchandise posters](https://x.com/EUPD_official/status/2131237539654549608),
+[Yokohama key visual](https://x.com/bang_dream_mygo/status/2049685178755522689),
+[Yokohama merchandise sheets](https://x.com/bang_dream_mygo/status/2078630982241124505),
+[capsule toy photos](https://x.com/bushi_creative/status/1870306972014391493),
 [Kobe key visual](https://x.com/bang_dream_mygo/status/2121196389338099863),
-[Kobe merchandise sheet](https://x.com/Bushi_goods/status/2121152771118465122/photo/2),
+[Kobe merchandise sheets](https://x.com/Bushi_goods/status/2121152771118465122),
 and Bushiroad Store product images for [9th LIVE](https://bushiroad-store.com/pages/mygo_9th)
 and [神戸再景編](https://bushiroad-store.com/pages/mygo_9th-kobe)
-are ©BanG Dream! Project. These third-party images are excluded from the MIT license.
+are ©BanG Dream! Project and their respective rights holders. Additional
+product images come from [Good Smile Company](https://www.goodsmile.com/ja/product/1147309),
+[Rakuten Books](https://books.rakuten.co.jp/rb/18376634/) and
+[Bushiroad's Weiß Schwarz announcement](https://prtimes.jp/main/html/rd/p/000008451.000014827.html).
+These third-party images are excluded from the MIT license.

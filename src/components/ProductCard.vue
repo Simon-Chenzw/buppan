@@ -10,6 +10,7 @@ const prices = computed(() => props.product.variants.map(v => v.price))
 const price = computed(() => Math.min(...prices.value))
 const priceLabel = computed(() => props.currency.formatToParts(price.value)
   .map(part => part.type === 'currency' ? part.value + ' ' : part.value).join(''))
+const productLabel = computed(() => /^\d+$/.test(props.product.id) ? props.product.id + ' 号' : props.product.id)
 const multiple = computed(() => props.product.variants.length > 1)
 
 // Native image lazy loading prefetches several extra screens on mobile.
@@ -30,7 +31,7 @@ onUnmounted(() => observer?.disconnect())
 
 <template>
   <article :class="{ selected: count }">
-    <button class="product" :aria-label="'查看 ' + product.id + ' 号 ' + product.name" @click="$emit('open')">
+    <button class="product" :aria-label="'查看 ' + productLabel + ' ' + product.name" @click="$emit('open')">
       <span class="number">{{ product.id.padStart(2, '0') }}</span>
       <span v-if="count" class="picked"><Icon name="check" />×{{ count }}</span>
       <span ref="photo" class="photo">
