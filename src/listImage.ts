@@ -1,9 +1,10 @@
-import { drawPhoto, drawRows, imageWidth as width, loadImage, renderPng } from './imageCanvas.ts'
+import { drawRows, imageWidth as width, loadImage, renderPng } from './imageCanvas.ts'
 import { imageOrder, type PurchaseScope } from './imageOrder.ts'
 import { drawQr, encodeQr } from './qr.ts'
 import { eventPath } from './routes.ts'
 import { shareLink, shareOrigin } from './share.ts'
 import { banner, listImageLayout, rail, right, shareFont, textLeft, wrapText } from './shareLayout.ts'
+import { drawSharePhoto } from './sharePhoto.ts'
 import type { Plan } from './usePlanner'
 
 const fallback = {
@@ -107,7 +108,7 @@ async function drawItems(ctx: CanvasRenderingContext2D, concert: Concert, layout
       ctx.fillStyle = wash + '26'
       ctx.fillRect(textLeft, top - 1, right - textLeft, 2)
     }
-    drawPhoto(ctx, photo, rail / 2 - 113, mid - 96, 226, 192)
+    drawSharePhoto(ctx, photo, item.image, rail / 2, mid)
     const qty = write(String(count), right, mid, 64, concert.themeColor, 700, 'right')
     write('×', right - qty - 12, mid, 45, concert.themeColor, 500, 'right')
     let y = mid - extent / 2 + 30
