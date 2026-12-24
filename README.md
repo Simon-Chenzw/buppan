@@ -151,12 +151,15 @@ press and hold the image to save it to your photo library.
 ## Sharing a list
 
 Tap **分享图** on either list or **分享** in the cart. The header shows
-the concert, your name and the total in the show's currency.
+the concert, your name, the total in the show's currency and a QR code.
 Each row shows a product photo, name, variant and quantity. A complete set
 with equal quantities takes one row and shows the number of sets.
 
-From **代购清单**, the image combines quantities and shows your name as
-the organizer even if **一起买** is off. Friends' names and individual orders stay private.
+- From **我的清单** or the cart, anyone who scans the code can review
+  and import a snapshot of your personal order.
+- From **代购清单**, the image combines quantities and shows your name as
+  the organizer even if **一起买** is off. The code opens the show's shop.
+  Friends' names and individual orders stay private.
 
 Tap **分享图片** to send the entire list as one PNG via your device's
 share sheet, or **保存图片** to download it.

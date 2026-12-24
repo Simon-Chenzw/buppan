@@ -3,10 +3,13 @@ import test from 'node:test'
 import { concerts, defineConcert } from '../src/events/index.ts'
 import { imageOrder } from '../src/imageOrder.ts'
 import { createListImage } from '../src/listImage.ts'
+import { encodeQr } from '../src/qr.ts'
 import { listImageLayout, right, textLeft, wrapText } from '../src/shareLayout.ts'
+import { shareLink } from '../src/share.ts'
 import { useGroup } from '../src/useGroup.ts'
 
 const [hk, kobe, yokohama] = concerts
+const origin = 'https://buppan.gokoruri.com'
 const mine = { '2-2': 2, ...Object.fromEntries(hk.products[9].variants.map(v => [v.id, 1])),
   '12-2': 1, '15-white-m': 1 }
 
@@ -102,15 +105,16 @@ test('a single scaled canvas keeps all rows even for very long lists', () => {
   }
 })
 
-// Record text, independently of installed fonts.
+// Record text and the fallback square QR modules, independently of installed fonts.
 function record(t) {
-  const text = [], labels = []
+  const text = [], modules = [], labels = []
   const ctx = {
     fillText(value, x, y) { labels.push({ value, x, y }); text.push(value) },
     measureText(value) {
       return { width: value.length * 20, actualBoundingBoxAscent: 15, actualBoundingBoxDescent: 5 }
     },
-    rect() {},
+    getTransform: () => ({ a: 1, d: 1 }),
+    rect(x, y, w, h) { if (w === 1 && h === 1) modules.push([x, y]) },
     fillRect() {}, beginPath() {}, fill() {}, drawImage() {}, arc() {},
     save() {}, restore() {}, translate() {}, resetTransform() {}, scale() {},
     createLinearGradient() { return { addColorStop() {} } },
@@ -129,11 +133,16 @@ function record(t) {
     naturalHeight = 400
     set src(_) { queueMicrotask(() => this.onload()) }
   }
-  return { canvas, labels, text }
+  const checkQr = link => {
+    const expected = []
+    encodeQr(link).data.forEach((row, y) => row.forEach((on, x) => { if (on) expected.push([x, y]) }))
+    assert.deepEqual(modules, expected)
+  }
+  return { canvas, labels, text, checkQr }
 }
 
-test('the total and items come from the same personal snapshot', async t => {
-  const { canvas, labels, text } = record(t)
+test('the QR, total, and items come from the same personal snapshot', async t => {
+  const { canvas, labels, text, checkQr } = record(t)
   const plan = makePlan()
   plan.me.selection.restore(mine)
   plan.addPerson('朋友', { 5: 1 })
@@ -142,6 +151,7 @@ test('the total and items come from the same personal snapshot', async t => {
   const file = await rendering
   assert.equal(file.type, 'image/png')
   assert.equal(file.name, 'mygo-9th-hk-list.png')
+  checkQr(shareLink(origin, hk, mine, '小林'))
   for (const label of ['小林的清单', '香港站', '2027.01.03', '全套', '白色 · M']) assert.ok(text.includes(label))
   assert.deepEqual(text.filter(s => s.includes('HK$')), ['HK$ 780'])
   assert.deepEqual(labels.filter(l => l.x === right).map(l => l.value), ['2', '1', '1', '1'])
@@ -150,8 +160,8 @@ test('the total and items come from the same personal snapshot', async t => {
   assert.equal(canvas.height, 0)
 })
 
-test('a group image keeps only the organizer name, even with no personal items', async t => {
-  const { text, labels } = record(t)
+test('a group image keeps only the organizer name and links to the shop, even with no personal items', async t => {
+  const { text, labels, checkQr } = record(t)
   const plan = makePlan(kobe)
   plan.me.selection.restore({ 2: 1 })
   plan.includeMe.value = false
@@ -161,6 +171,7 @@ test('a group image keeps only the organizer name, even with no personal items',
   plan.removePerson(friend.id)
   const file = await rendering
   assert.equal(file.name, 'mygo-9th-kobe-group-list.png')
+  checkQr(origin + '/event/mygo-9th-kobe/shop')
   assert.ok(text.includes('夏日汽水的代购清单'))
   assert.ok(text.includes('神户站') && text.includes('2026.11.14–15'))
   assert.deepEqual(text.filter(s => s.includes('¥')), ['¥ 1,650'])

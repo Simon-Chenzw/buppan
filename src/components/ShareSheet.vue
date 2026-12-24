@@ -2,7 +2,7 @@
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import type { Plan } from '../usePlanner'
 import type { PurchaseScope } from '../imageOrder'
-import { encode } from 'uqr'
+import { qrDataUrl } from '../qr'
 import { shareLink } from '../share'
 import { useImageShare } from '../useImageShare'
 import Icon from './Icon.vue'
@@ -40,7 +40,7 @@ watch(windowEl, (el, _, cleanup) => {
 const imageDescription = computed(() => {
   const items = grouped ? summary.value : { count: count.value, total: total.value }
   const title = grouped ? `代购汇总，代购人 ${sender.value}` : sender.value + '的清单'
-  return `${concert.fullName} · ${title}，共 ${items.count} 件，合计 ${currency.format(items.total)}`
+  return `${concert.fullName} · ${title}，共 ${items.count} 件，合计 ${currency.format(items.total)}，含${grouped ? '本场商城' : '个人清单'}二维码`
 })
 const field = useTemplateRef('field')
 const notice = ref('')
@@ -69,22 +69,7 @@ function drag(event: PointerEvent) {
   }
 }
 
-// Render at an integer scale, with a four-module quiet zone for phone cameras.
-const qr = computed(() => {
-  const { data, size } = encode(link.value, { ecc: 'M', border: 4 })
-  const canvas = document.createElement('canvas')
-  const scale = Math.ceil(800 / size)
-  canvas.width = canvas.height = scale * size
-  const context = canvas.getContext('2d')
-  if (!context) return
-  context.fillStyle = '#fff'
-  context.fillRect(0, 0, canvas.width, canvas.height)
-  context.fillStyle = '#0c1a30'
-  data.forEach((row, y) => row.forEach((dark, x) => {
-    if (dark) context.fillRect(x * scale, y * scale, scale, scale)
-  }))
-  return canvas.toDataURL()
-})
+const qr = computed(() => qrDataUrl(link.value))
 
 async function copy() {
   const url = link.value
@@ -115,7 +100,7 @@ async function shareLinkWithBuyer() {
     :title="grouped ? '代购分享图' : '分享我的清单'" @close="$emit('close')">
     <div class="share-panel">
       <p v-if="grouped" class="scope">
-        {{ orders.some(order => order.id === me.id) ? '含我的清单' : '仅朋友的清单' }} · 仅显示你的用户名
+        {{ orders.some(order => order.id === me.id) ? '含我的清单' : '仅朋友的清单' }} · 二维码仅打开本场商城
       </p>
       <div v-else class="share-tabs" role="group" aria-label="分享方式">
         <button :aria-pressed="!handoff" @click="handoff = false"><Icon name="image" />分享图</button>
