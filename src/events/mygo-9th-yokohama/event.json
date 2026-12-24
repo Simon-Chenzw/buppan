@@ -86,6 +86,11 @@
     {
       "id": "1",
       "name": "白色 T 恤",
+      "sizeGuide": {
+        "market": "JP",
+        "url": "https://bushiroad-store.com/products/2000302490217",
+        "reference": "ua-5001"
+      },
       "officialName": "Tシャツ",
       "category": "服饰",
       "series": "9th LIVE",
