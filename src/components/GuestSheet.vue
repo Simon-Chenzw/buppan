@@ -18,7 +18,7 @@ defineEmits<{
   close: []
   manage: []
   supplement: []
-  zoom: [product: Product, variant: Variant]
+  details: [product: Product, variant: Variant]
 }>()
 </script>
 
@@ -33,7 +33,7 @@ defineEmits<{
       <strong>{{ plan.concert.fullName }} · {{ plan.concert.dateLabel }}</strong>
       <button class="return-group" @click="$emit('close')">返回代购</button>
     </div>
-    <OrderItems :plan="plan" :person="person" @zoom="(p, v) => $emit('zoom', p, v)">
+    <OrderItems :plan="plan" :person="person" @details="(p, v) => $emit('details', p, v)">
       <template #empty>
         <div class="empty">
           <Icon name="bag" />

@@ -1,19 +1,20 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, useId } from 'vue'
 import Icon from './Icon.vue'
 
 defineProps<{ title: string; code?: string; cart?: boolean; busy?: boolean }>()
 defineEmits<{ close: [] }>()
 const dialog = ref<HTMLDialogElement>()
+const heading = useId()
 onMounted(() => dialog.value?.showModal())
 </script>
 
 <template>
-  <dialog ref="dialog" aria-labelledby="sheet-heading" @close="$emit('close')"
+  <dialog ref="dialog" :aria-labelledby="heading" @close="$emit('close')"
     @cancel="busy && $event.preventDefault()" @click.self="!busy && dialog?.close()">
     <div class="sheet" :class="{ cart }">
       <header>
-        <h2 id="sheet-heading" tabindex="-1" autofocus>{{ title }}<span v-if="code" class="code">{{ code }}</span></h2>
+        <h2 :id="heading" tabindex="-1" autofocus>{{ title }}<span v-if="code" class="code">{{ code }}</span></h2>
         <div v-if="$slots.actions" class="actions"><slot name="actions" /></div>
         <button type="button" aria-label="关闭" :disabled="busy" @click="dialog?.close()"><Icon name="close" /></button>
       </header>

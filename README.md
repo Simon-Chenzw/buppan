@@ -61,8 +61,12 @@ limit and prices the selected plays.
 
 Tap **去商城选购** or **继续选购** to open the catalog at `/event/<id>/shop`. Each change
 updates your personal list immediately. Tap **查看购物车** to check the items,
-adjust quantities or share your list at `/event/<id>/cart`. Choose **继续选购** to return
-to your place in the catalog or **完成选购** to go back to your personal list.
+adjust quantities or share your list at `/event/<id>/cart`. Tap an item in the
+cart or an individual list to open its catalog details at the selected variant.
+Use **−** and **+** to adjust any size or style. The details stay open even
+when the quantity reaches zero. Tap **确认选择** to return to the same list or cart.
+Choose **继续选购** to return to your place in the catalog or **完成选购** to go
+back to your personal list.
 The cart is a planning tool and does not place an order.
 
 Once a list contains items, its bottom bar keeps **采购图** and **分享图**

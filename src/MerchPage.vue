@@ -15,7 +15,7 @@ import AppNotice from './components/AppNotice.vue'
 import ExchangeSheet from './components/ExchangeSheet.vue'
 import ProfileButton from './components/ProfileButton.vue'
 import Icon from './components/Icon.vue'
-import ImageViewer from './components/ImageViewer.vue'
+import ProductSheet from './components/ProductSheet.vue'
 import ShareSheet from './components/ShareSheet.vue'
 import PurchaseImageSheet from './components/PurchaseImageSheet.vue'
 import Sheet from './components/Sheet.vue'
@@ -34,7 +34,7 @@ const { concert, me, friends, summary, currency, adjusted } = props.plan
 const colors = Object.values(concert.members).map(member => member.color)
 const view = ref<ListView>('mine')
 const panel = ref<'info' | 'clear' | 'share' | 'purchaseImage' | 'guest' | 'add' | 'manage'>()
-const preview = shallowRef<{ product: Product; variant?: Variant }>()
+const details = shallowRef<{ product: Product; initialVariant?: Variant; person: Person }>()
 const guestId = ref('')
 const guest = computed(() => friends.value.find(p => p.id === guestId.value))
 const draft = shallowRef<Person>()
@@ -57,8 +57,9 @@ const storageWarning = computed(() => {
 
 const notice = computed(() => storageWarning.value || (props.status === 'saving' ? '正在保存…' : '清单自动保存在本机浏览器'))
 
-function zoom(product: Product, variant?: Variant) {
-  preview.value = { product, variant }
+function showProduct(product: Product, initialVariant?: Variant) {
+  const person = draft.value ?? (panel.value === 'guest' ? guest.value : me)
+  if (person) details.value = { product, initialVariant, person }
 }
 
 function showOrder(id: string) {
@@ -77,7 +78,7 @@ function showImported(id: string) {
 }
 function prepareImport() {
   if (draft.value) return false
-  preview.value = undefined
+  details.value = undefined
   if (editing.value) exchange.close(false)
   panel.value = undefined
   return true
@@ -112,7 +113,7 @@ watch(page, (next, previous) => {
     emit('navigate')
     return
   }
-  preview.value = undefined
+  details.value = undefined
   if (editing.value) exchange.close(false)
   panel.value = undefined
   if (previous === 'shop' && next === 'cart') shopScroll = window.scrollY
@@ -210,14 +211,14 @@ watch([page, view], () => {
     <AppNotice :status="status" :show-update="page === 'list'" />
 
     <ListPage v-if="page === 'list'" v-model:view="view" :plan="plan" :exchange="exchange" :notice="storageWarning ? '' : notice"
-      @shop="openShop()" @open="panel = $event" @import="emit('import')" @select="showOrder" @zoom="zoom" />
+      @shop="openShop()" @open="panel = $event" @import="emit('import')" @select="showOrder" @details="showProduct" />
     <CartPage v-if="page === 'cart'" :plan="plan" :draft="draft" :exchange="exchange"
-      @continue="continueShopping" @finish="draft ? saveDraft() : returnToList()" @share="panel = 'share'" @zoom="zoom" />
+      @continue="continueShopping" @finish="draft ? saveDraft() : returnToList()" @share="panel = 'share'" @details="showProduct" />
     <KeepAlive v-if="draft">
-      <ShopPage v-if="page === 'shop'" :plan="plan" :draft="draft" :exchange="exchange" @cart="openCart" @zoom="zoom" />
+      <ShopPage v-if="page === 'shop'" :plan="plan" :draft="draft" :exchange="exchange" @cart="openCart" @details="showProduct" />
     </KeepAlive>
     <KeepAlive>
-      <ShopPage v-if="page === 'shop' && !draft" :plan="plan" :exchange="exchange" @cart="openCart" @zoom="zoom" />
+      <ShopPage v-if="page === 'shop' && !draft" :plan="plan" :exchange="exchange" @cart="openCart" @details="showProduct" />
     </KeepAlive>
 
     <PeopleSheet v-if="panel === 'add' || panel === 'manage'" :plan="plan" :friend="panel === 'manage' ? guest : undefined"
@@ -275,7 +276,7 @@ watch([page, view], () => {
     <ExchangeSheet v-else-if="editing" :exchange="exchange" :amount="currency.format(checkoutTotal)" />
     <GuestSheet v-else-if="panel === 'guest' && guest" :person="guest"
       :plan="plan" :exchange="exchange" :notice="notice"
-      @close="panel = undefined" @manage="panel = 'manage'" @supplement="guest && startDraft(guest.name, guest)" @zoom="zoom" />
-    <ImageViewer v-if="preview" v-bind="preview" @close="preview = undefined" />
+      @close="panel = undefined" @manage="panel = 'manage'" @supplement="guest && startDraft(guest.name, guest)" @details="showProduct" />
+    <ProductSheet v-if="details" :plan="plan" v-bind="details" @close="details = undefined" />
   </div>
 </template>
