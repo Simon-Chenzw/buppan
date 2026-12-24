@@ -1,8 +1,13 @@
 {
+  "id": "mygo-9th-kobe",
+  "shareId": "kb",
+  "legacyIds": ["mygo-9th-kobe-day1", "mygo-9th-kobe-day2"],
+  "legacyShareIds": ["k1", "k2"],
   "catalogVersion": 1,
   "name": "MyGO!!!!! 9th LIVE",
   "location": "神户",
   "currency": "JPY",
+  "themeColor": "#097c86",
   "cover": "/events/mygo-9th-hk/cover.svg",
   "subtitle": "「つなぎ目の向こうに」- 神戸再景編 -",
   "sections": [
@@ -51,7 +56,7 @@
   "artwork": "/events/mygo-9th-kobe/key-visual.jpg",
   "artworkLayout": "kobe",
   "lineupUrl": "https://x.com/Bushi_goods/status/2121152771118465122/photo/2",
-  "saleNote": "场贩在神户港岛市民广场举行，演出结束后不再销售。每人每单每款限购 3 件，随机商品按包数折算，合计最多 3 盒。",
+  "saleNote": "演出结束后不再销售。每人每单每款限购 3 件，随机商品按包数折算，合计最多 3 盒。",
   "catalogNote": "收录官方第一张商品图的 01–18 号，价格为含税日元（JPY）。其余周边及扭蛋未收录。歌词卡仅限 CD／Blu-ray 摊位，本清单商品不参与。",
   "saleHall": "神户港岛市民广场",
   "showHall": "ワールド記念ホール",
@@ -72,6 +77,20 @@
       "day": "DAY 2",
       "showStartsAt": "2026-11-15T17:00:00+09:00",
       "themeColor": "#6752bb",
+      "saleStartsAt": "2026-11-15T12:30:00+09:00",
+      "saleEndsAt": "2026-11-15T17:00:00+09:00",
+      "rulesUrl": "https://x.com/bang_dream_mygo/status/2121770165943619820"
+    }
+  ],
+  "performances": [
+    {
+      "showStartsAt": "2026-11-14T18:00:00+09:00",
+      "saleStartsAt": "2026-11-14T12:00:00+09:00",
+      "saleEndsAt": "2026-11-14T18:00:00+09:00",
+      "rulesUrl": "https://x.com/bang_dream_mygo/status/2121407773581733943"
+    },
+    {
+      "showStartsAt": "2026-11-15T17:00:00+09:00",
       "saleStartsAt": "2026-11-15T12:30:00+09:00",
       "saleEndsAt": "2026-11-15T17:00:00+09:00",
       "rulesUrl": "https://x.com/bang_dream_mygo/status/2121770165943619820"

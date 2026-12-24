@@ -37,6 +37,14 @@
   "saleEndsAt": "2027-01-03T18:00:00+08:00",
   "saleHall": "3 号馆",
   "showHall": "5 号馆",
+  "performances": [
+    {
+      "showStartsAt": "2027-01-03T19:00:00+08:00",
+      "saleStartsAt": "2027-01-03T09:00:00+08:00",
+      "saleEndsAt": "2027-01-03T18:00:00+08:00",
+      "rulesUrl": "https://x.com/EUPD_official/status/2134936936242425905"
+    }
+  ],
   "products": [
     {
       "id": "1",
