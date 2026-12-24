@@ -1,18 +1,11 @@
 import { computed, ref, shallowRef, watch, type Ref } from 'vue'
-import { createListImages } from './listImage'
-import type { PurchaseScope } from './purchaseImage'
+import { createListImage } from './listImage'
+import type { PurchaseScope } from './imageOrder'
 import type { Plan } from './usePlanner'
 
-function canSend(files: File[]) {
-  return files.length > 0 && typeof navigator.share === 'function'
-    && navigator.canShare?.({ files }) === true
-}
-
-// Prepare the files in advance. On iOS the native share call must run in the tap handler.
+// Prepare the file in advance. On iOS the native share call must run in the tap handler.
 export function useImageShare(plan: Plan, sender: Ref<string>, scope: PurchaseScope = 'mine') {
-  const pages = shallowRef<{ file: File; url: string }[]>([])
-  const index = ref(0)
-  const current = computed(() => pages.value[index.value])
+  const current = shallowRef<{ file: File; url: string }>()
   const failed = ref(false)
   const retry = ref(0)
   const message = ref('')
@@ -20,16 +13,13 @@ export function useImageShare(plan: Plan, sender: Ref<string>, scope: PurchaseSc
   watch([sender, order, retry], ([name], previous, cleanup) => {
     failed.value = false
     message.value = ''
-    index.value = 0
-    pages.value = []
+    current.value = undefined
     if (!name) return
     const job = new AbortController()
     const timer = window.setTimeout(async () => {
       try {
-        const files = await createListImages(plan, name, job.signal, scope)
-        if (job.signal.aborted) return
-        if (!files.length) throw new Error('Empty list')
-        pages.value = files.map(file => ({ file, url: URL.createObjectURL(file) }))
+        const file = await createListImage(plan, name, job.signal, scope)
+        if (!job.signal.aborted) current.value = { file, url: URL.createObjectURL(file) }
       } catch {
         if (!job.signal.aborted) failed.value = true
       }
@@ -37,25 +27,22 @@ export function useImageShare(plan: Plan, sender: Ref<string>, scope: PurchaseSc
     cleanup(() => {
       clearTimeout(timer)
       job.abort()
-      for (const page of pages.value) URL.revokeObjectURL(page.url)
+      if (current.value) URL.revokeObjectURL(current.value.url)
     })
   }, { immediate: true })
 
-  const shareable = computed(() => {
-    const all = pages.value.map(page => page.file)
-    if (canSend(all)) return all
-    if (all.length > 1 && canSend([current.value.file])) return [current.value.file]
-    return []
-  })
+  const shareable = computed(() => !!current.value && typeof navigator.share === 'function'
+    && navigator.canShare?.({ files: [current.value.file] }) === true)
   async function send() {
+    if (!current.value) return
     message.value = ''
     try {
-      await navigator.share({ files: shareable.value })
+      await navigator.share({ files: [current.value.file] })
     } catch (error) {
       if (!(error instanceof Error && error.name === 'AbortError')) {
         message.value = '未能调起系统分享，可以保存图片后发送。'
       }
     }
   }
-  return { pages, index, current, failed, retry, message, shareable, send }
+  return { current, failed, retry, message, shareable, send }
 }

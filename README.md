@@ -131,29 +131,34 @@ only the original total appears. No exchange rate table is bundled with the app.
 
 Tap **采购图** in **我的清单** for your own items or in **代购清单**
 for the combined order. The combined image follows the **一起买** switch.
-It adds up identical variants and keeps sizes, colours and packaging separate.
+It adds up identical variants before formatting the image.
 
-The browser generates 1080-pixel-wide PNGs locally. Each page shows up to
-eight rows with the item number, photo, variant, name and quantity. The footer
-shows the full order count and total in the show's currency, plus a page
-number for longer orders. Buyer names, links, individual prices, gift estimates
-and purchase warnings stay off the image.
-Tap **查看原图** to zoom in or **保存图片** to download. For multiple pages,
-use **保存本张** on each page. On supported phones, press and hold the image
-to save it to your photo library.
+Purchase and share images combine styles or sizes into one row only when
+the entire set is selected at the same quantity and unit price. Five styles
+at two each take one row and count as ten items. If one style has three,
+all five appear on separate rows. Partial sets, different packaging and
+products with multiple colours and sizes also keep separate rows.
+
+The browser generates one PNG per list. It keeps the full layout up to
+1080 pixels wide and scales very long lists down to fit mobile canvas limits.
+Scroll vertically to review the image. Each purchase row shows the item
+number, photo, variant, name and quantity. The order count and total in the
+show's currency appear once at the bottom. Buyer names, links, individual
+prices, gift estimates and purchase warnings stay off the image.
+Tap **查看原图** to zoom in or **保存图片** to download. On supported phones,
+press and hold the image to save it to your photo library.
 
 ## Sharing a list
 
 Tap **分享图** on either list. From **我的清单** or the cart's **分享**
 button, the image shows your name and personal order. From **代购清单**,
-each page shows your username as the organizer, even if **一起买** is off.
+the image shows your username as the organizer, even if **一起买** is off.
 The image includes the number of buyers and combined quantities for each
 variant. Friends' names, individual allocations and import links stay private.
 
-Both images include the show, items, quantities and prices. Tap **分享图片**
-to send the PNG via your device's share sheet, or **保存图片** to download it.
-Images are 1080 pixels wide and show up to 12 variants each. On devices that
-support sharing several files, you can send all pages at once.
+Both share images include the show, items, quantities and prices. Tap
+**分享图片** to send the entire list as one PNG via your device's share
+sheet, or **保存图片** to download it.
 
 Changing the name in the share sheet automatically saves it to your profile
 for all shows in this browser. You can also set it from the profile button.
