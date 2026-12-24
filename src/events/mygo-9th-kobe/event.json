@@ -4,6 +4,8 @@
   "catalogVersion": 2,
   "name": "MyGO!!!!! 9th LIVE",
   "location": "神户",
+  "edition": "神户站",
+  "imageCredit": "演出主视觉 ©BanG Dream! Project",
   "currency": "JPY",
   "themeColor": "#097c86",
   "cover": "/events/mygo-9th-hk/cover.svg",
