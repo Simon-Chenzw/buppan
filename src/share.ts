@@ -86,10 +86,14 @@ export function encodeList(concert: Concert, quantities: Record<string, number>,
   return encodeBytes(new Uint8Array([...payload, crc >> 8, crc & 0xff]))
 }
 
-export function shareLink(page: string, concert: Concert, quantities: Record<string, number>, name = '') {
+export function shareOrigin(page: string) {
   const url = new URL(page)
   if (url.origin === 'https://' + workerHost) url.hostname = 'buppan.gokoruri.com'
-  return url.origin + sharePath(concert) + LIST_HASH + encodeList(concert, quantities, name)
+  return url.origin
+}
+
+export function shareLink(page: string, concert: Concert, quantities: Record<string, number>, name = '') {
+  return shareOrigin(page) + sharePath(concert) + LIST_HASH + encodeList(concert, quantities, name)
 }
 
 export function decodeList(input: string, concerts: readonly Concert[], current?: Concert) {

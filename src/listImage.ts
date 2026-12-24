@@ -1,5 +1,8 @@
 import { drawPhoto, drawRows, imageWidth as width, loadImage, renderPng } from './imageCanvas.ts'
 import { imageOrder, type PurchaseScope } from './imageOrder.ts'
+import { drawQr, encodeQr } from './qr.ts'
+import { eventPath } from './routes.ts'
+import { shareLink, shareOrigin } from './share.ts'
 import { banner, listImageLayout, rail, right, shareFont, textLeft, wrapText } from './shareLayout.ts'
 import type { Plan } from './usePlanner'
 
@@ -26,10 +29,10 @@ function measureText(ctx: CanvasRenderingContext2D) {
 }
 
 function drawHeading(ctx: CanvasRenderingContext2D, concert: Concert, layout: Layout,
-  total: string, cover?: HTMLImageElement) {
+  total: string, qr: ReturnType<typeof encodeQr>, cover?: HTMLImageElement) {
   const theme = concert.shareImage ?? fallback
   const { ink, sky, wash, artLeft, crop } = theme
-  const { head, summaryRight, names, stacked, titleWidth, amountWidth } = layout
+  const { head, side, qrLeft, summaryRight, names, stacked, titleWidth, amountWidth } = layout
   const measure = measureText(ctx)
   function text(value: string, x: number, y: number, size: number, color: string, max: number,
     weight = 700, align: CanvasTextAlign = 'left') {
@@ -60,6 +63,8 @@ function drawHeading(ctx: CanvasRenderingContext2D, concert: Concert, layout: La
   const dateX = concert.edition ? 195 : 46
   text(concert.dateLabel, dateX, 164, 37, '#edfbff', artLeft - dateX + 10, 500)
 
+  // Reserve the entire QR above the merchandise, even on a one-item list.
+  drawQr(ctx, qr, qrLeft, head - side - 12, side, theme.qr)
   const cy = (banner + head) / 2
   if (stacked) {
     names.forEach((line, i) => text(line, 46, cy - 37 + (i - (names.length - 1) / 2) * 48,
@@ -131,19 +136,25 @@ export async function createListImage(plan: Plan, sender: string, signal?: Abort
   const { rows, total } = imageOrder(plan, scope)
   if (!rows.length) throw new Error('请先选择商品。')
 
+  // Freeze the QR and order together before loading any artwork. Shared group
+  // images take viewers to the shop and never encode a participant's order.
   const grouped = scope === 'group'
+  const origin = document.location.origin
+  const link = grouped ? shareOrigin(origin) + eventPath(concert, 'shop')
+    : shareLink(origin, concert, plan.me.selection.snapshot.value, sender)
+  const qr = encodeQr(link)
   const title = (sender || '我') + (grouped ? '的代购清单' : '的清单')
   const amount = currency.formatToParts(total).map(part => part.type === 'currency'
     ? (concert.currency === 'JPY' ? '¥' : part.value) + ' ' : part.value).join('')
   const measure = document.createElement('canvas').getContext('2d')
   if (!measure) throw new Error('当前浏览器无法生成图片。')
-  const layout = listImageLayout(rows, title, amount, 0, 0, measureText(measure))
+  const layout = listImageLayout(rows, title, amount, qr.size, (concert.shareImage ?? fallback).qrTop, measureText(measure))
   const cover = await loadImage(concert.artwork, signal)
   const file = concert.id + (grouped ? '-group-list.png' : '-list.png')
   return renderPng(file, layout, async ctx => {
     ctx.fillStyle = 'white'
     ctx.fillRect(0, 0, width, layout.layoutHeight)
-    drawHeading(ctx, concert, layout, amount, cover)
+    drawHeading(ctx, concert, layout, amount, qr, cover)
     await drawItems(ctx, concert, layout, signal)
   }, signal)
 }
