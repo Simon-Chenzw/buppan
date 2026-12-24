@@ -1,0 +1,708 @@
+{
+  "id": "mygo-9th-yokohama",
+  "shareId": "2607mygoyh",
+  "catalogVersion": 1,
+  "name": "MyGO!!!!! 9th LIVE",
+  "location": "横滨",
+  "currency": "JPY",
+  "themeColor": "#0873ab",
+  "cover": "/events/mygo-9th-yokohama/key-visual.webp",
+  "subtitle": "「つなぎ目の向こうに」",
+  "sections": [
+    {
+      "name": "9th LIVE",
+      "series": [
+        "9th LIVE"
+      ]
+    },
+    {
+      "name": "其他周边",
+      "series": [
+        "BanG Dream!",
+        "8th LIVE",
+        "ZEPP TOUR 2025",
+        "10th Anniversary"
+      ]
+    },
+    {
+      "name": "食品",
+      "series": [
+        "会场食品"
+      ]
+    },
+    {
+      "name": "扭蛋",
+      "series": [
+        "扭蛋"
+      ]
+    }
+  ],
+  "members": {
+    "Tomori": {
+      "name": "高松灯",
+      "color": "#6bc4df"
+    },
+    "Anon": {
+      "name": "千早爱音",
+      "color": "#ff88a7"
+    },
+    "Rāna": {
+      "name": "要乐奈",
+      "color": "#80d598"
+    },
+    "Soyo": {
+      "name": "长崎素世",
+      "color": "#ffca68"
+    },
+    "Taki": {
+      "name": "椎名立希",
+      "color": "#8989cb"
+    }
+  },
+  "venue": "Pia Arena MM",
+  "artwork": "/events/mygo-9th-yokohama/key-visual.webp",
+  "artworkLayout": "yokohama",
+  "lineupUrl": "https://x.com/bang_dream_mygo/status/2078630982241124505",
+  "saleNote": "场外物贩售至开演，散场后不再销售。01–43 号每人每单每款限购 3 件，集换式商品每种按 3 盒的包数合计限购。入场后另售部分商品，第一天在 1、2 楼大厅，第二天在 2 楼大厅。",
+  "catalogNote": "收录 01–43 号、蛋白棒和扭蛋，均为含税日元价。每买 1 整盒蛋白棒赠主视觉明信片 1 张，散包不计，赠完即止。",
+  "saleHall": "Pia Arena MM 场外区域",
+  "showHall": "ぴあアリーナMM",
+  "performances": [
+    {
+      "showStartsAt": "2026-07-18T18:00:00+09:00",
+      "saleStartsAt": "2026-07-18T10:00:00+09:00",
+      "saleEndsAt": "2026-07-18T18:00:00+09:00",
+      "rulesUrl": "https://x.com/bang_dream_mygo/status/2078268695877746953"
+    },
+    {
+      "showStartsAt": "2026-07-19T18:00:00+09:00",
+      "saleStartsAt": "2026-07-19T10:30:00+09:00",
+      "saleEndsAt": "2026-07-19T18:00:00+09:00",
+      "rulesUrl": "https://x.com/bang_dream_mygo/status/2078630982241124505"
+    }
+  ],
+  "products": [
+    {
+      "id": "1",
+      "name": "白色 T 恤",
+      "officialName": "Tシャツ",
+      "category": "服饰",
+      "series": "9th LIVE",
+      "image": "/events/mygo-9th-kobe/13.jpg",
+      "thumbnail": {"src": "/events/mygo-9th-kobe/cards/13.jpg", "width": 640, "height": 640},
+      "variants": [
+        {"id": "1-1", "size": "M", "price": 4400, "limit": 3},
+        {"id": "1-2", "size": "L", "price": 4400, "limit": 3},
+        {"id": "1-3", "size": "XL", "price": 4400, "limit": 3}
+      ]
+    },
+    {
+      "id": "2",
+      "name": "应援毛巾",
+      "officialName": "タオル",
+      "category": "应援",
+      "series": "9th LIVE",
+      "image": "/events/mygo-9th-yokohama/2.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/2.webp", "width": 640, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "2", "price": 2420}
+      ]
+    },
+    {
+      "id": "3",
+      "name": "透明手环",
+      "officialName": "クリアリストバンド",
+      "category": "应援",
+      "series": "9th LIVE",
+      "image": "/events/mygo-9th-yokohama/3.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/3.webp", "width": 640, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "3", "price": 1210}
+      ]
+    },
+    {
+      "id": "4",
+      "name": "亚克力立牌",
+      "officialName": "アクリルスタンド",
+      "category": "立牌",
+      "series": "9th LIVE",
+      "image": "/events/mygo-9th-hk/16.jpg",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/16.webp", "width": 640, "height": 592},
+      "variants": [
+        {"id": "4-1", "style": "Tomori", "price": 1760, "limit": 3, "image": "/events/mygo-9th-hk/16-1.jpg"},
+        {"id": "4-2", "style": "Anon", "price": 1760, "limit": 3, "image": "/events/mygo-9th-hk/16-2.jpg"},
+        {"id": "4-3", "style": "Rāna", "price": 1760, "limit": 3, "image": "/events/mygo-9th-hk/16-3.jpg"},
+        {"id": "4-4", "style": "Soyo", "price": 1760, "limit": 3, "image": "/events/mygo-9th-hk/16-4.jpg"},
+        {"id": "4-5", "style": "Taki", "price": 1760, "limit": 3, "image": "/events/mygo-9th-hk/16-5.jpg"}
+      ]
+    },
+    {
+      "id": "5",
+      "name": "集换式徽章",
+      "officialName": "トレーディング缶バッジ",
+      "category": "徽章",
+      "series": "9th LIVE",
+      "image": "/events/mygo-9th-hk/17.jpg",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/17.webp", "width": 640, "height": 592},
+      "limit": 30,
+      "variants": [
+        {"id": "5-pack", "unit": "包", "price": 550},
+        {"id": "5-box", "unit": "盒", "price": 5500, "units": 10}
+      ]
+    },
+    {
+      "id": "6",
+      "name": "含贴纸纪念钥匙扣",
+      "officialName": "ステッカー付き記念キーホルダー",
+      "category": "挂件",
+      "series": "9th LIVE",
+      "image": "/events/mygo-9th-hk/18.jpg",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/18.webp", "width": 640, "height": 592},
+      "limit": 3,
+      "variants": [
+        {"id": "6", "price": 1650}
+      ]
+    },
+    {
+      "id": "7",
+      "name": "透明文件夹",
+      "officialName": "クリアファイル",
+      "category": "文具",
+      "series": "9th LIVE",
+      "image": "/events/mygo-9th-kobe/17.jpg",
+      "thumbnail": {"src": "/events/mygo-9th-kobe/cards/17.jpg", "width": 640, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "7", "price": 550}
+      ]
+    },
+    {
+      "id": "8",
+      "name": "A3 哑光海报",
+      "officialName": "A3マット加工ポスター",
+      "category": "海报",
+      "series": "9th LIVE",
+      "image": "/events/mygo-9th-kobe/18.jpg",
+      "thumbnail": {"src": "/events/mygo-9th-kobe/cards/18.jpg", "width": 640, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "8", "price": 880}
+      ]
+    },
+    {
+      "id": "9",
+      "name": "主视觉毛巾",
+      "officialName": "フルグラフィックタオル",
+      "category": "应援",
+      "series": "9th LIVE",
+      "image": "/events/mygo-9th-yokohama/9.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/9.webp", "width": 640, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "9", "price": 3300}
+      ]
+    },
+    {
+      "id": "10",
+      "name": "头巾 MyGO!!!!!",
+      "shortName": "头巾",
+      "officialName": "バンダナ MyGO!!!!!",
+      "category": "服饰",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-hk/23.jpg",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/23.webp", "width": 640, "height": 592},
+      "limit": 3,
+      "variants": [
+        {"id": "10", "price": 1980}
+      ]
+    },
+    {
+      "id": "11",
+      "name": "折扇",
+      "officialName": "扇子 MyGO!!!!!",
+      "category": "配饰",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-yokohama/11.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/11.webp", "width": 640, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "11", "price": 1980}
+      ]
+    },
+    {
+      "id": "12",
+      "name": "拖鞋附收纳袋",
+      "officialName": "サンダル MyGO!!!!!",
+      "category": "服饰",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-yokohama/12.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/12.webp", "width": 640, "height": 640},
+      "variants": [
+        {"id": "12-1", "size": "L", "price": 4400, "limit": 3},
+        {"id": "12-2", "size": "XL", "price": 4400, "limit": 3}
+      ]
+    },
+    {
+      "id": "13",
+      "name": "清凉湿巾与便携收纳套装",
+      "officialName": "汗拭きシート＆携帯ケースセット MyGO!!!!!",
+      "category": "日用品",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-yokohama/13.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/13.webp", "width": 640, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "13", "price": 1100}
+      ]
+    },
+    {
+      "id": "14",
+      "name": "保冷水瓶斜挎包",
+      "officialName": "保冷ボトルホルダーサコッシュ MyGO!!!!!",
+      "category": "配饰",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-hk/24.jpg",
+      "thumbnail": {"src": "/events/mygo-9th-hk/cards/24.webp", "width": 640, "height": 592},
+      "limit": 3,
+      "variants": [
+        {"id": "14", "price": 2200}
+      ]
+    },
+    {
+      "id": "15",
+      "name": "牛仔棒球帽",
+      "officialName": "BanG Dream! デニムキャップ MyGO!!!!!",
+      "category": "服饰",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-yokohama/15.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/15.webp", "width": 640, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "15", "price": 4400}
+      ]
+    },
+    {
+      "id": "16",
+      "name": "水瓶挂扣",
+      "officialName": "BanG Dream! お助けグッズ ボトルホルダー MyGO!!!!!",
+      "category": "配饰",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-yokohama/16.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/16.webp", "width": 640, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "16", "price": 1650}
+      ]
+    },
+    {
+      "id": "17",
+      "name": "亚克力毛巾夹 vol.1",
+      "officialName": "BanG Dream! アクリルタオルクリップ MyGO!!!!! vol.1",
+      "category": "配饰",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-yokohama/17.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/17.webp", "width": 640, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "17", "price": 1650}
+      ]
+    },
+    {
+      "id": "18",
+      "name": "迷い星の下書き 文具套装",
+      "officialName": "MyGO!!!!!の「迷子集会」出張版 第二弾 - 日常の欠片 - ステーショナリーセット ～迷い星の下書き～",
+      "category": "文具",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-yokohama/18.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/18.webp", "width": 640, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "18", "price": 3850}
+      ]
+    },
+    {
+      "id": "19",
+      "name": "8th LIVE 应援毛巾",
+      "officialName": "MyGO!!!!! 8th LIVE 「想いのかたちが積もるとき」 タオル",
+      "category": "应援",
+      "series": "8th LIVE",
+      "image": "/events/mygo-9th-yokohama/19.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/19.webp", "width": 640, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "19", "price": 2420}
+      ]
+    },
+    {
+      "id": "20",
+      "name": "十周年演出毛巾",
+      "officialName": "BanG Dream! 10th Anniversary LIVE「In the name of BanG Dream!」 タオル MyGO!!!!!",
+      "category": "应援",
+      "series": "10th Anniversary",
+      "image": "/events/mygo-9th-yokohama/20.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/20.webp", "width": 640, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "20", "price": 2420}
+      ]
+    },
+    {
+      "id": "21",
+      "name": "多功能收纳盒",
+      "officialName": "BanG Dream! マルチケース MyGO!!!!!",
+      "category": "日用品",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-yokohama/21.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/21.webp", "width": 640, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "21", "price": 2200}
+      ]
+    },
+    {
+      "id": "22",
+      "name": "8th LIVE 含贴纸纪念钥匙扣",
+      "officialName": "MyGO!!!!! 8th LIVE 「想いのかたちが積もるとき」 ステッカー付き記念キーホルダー",
+      "category": "挂件",
+      "series": "8th LIVE",
+      "image": "/events/mygo-9th-yokohama/22.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/22.webp", "width": 640, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "22", "price": 1650}
+      ]
+    },
+    {
+      "id": "23",
+      "name": "两用托特包",
+      "officialName": "BanG Dream! ２WAYトートバッグ MyGO!!!!!",
+      "category": "配饰",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-yokohama/23.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/23.webp", "width": 640, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "23", "price": 4950}
+      ]
+    },
+    {
+      "id": "24",
+      "name": "真人亚克力立牌",
+      "officialName": "MyGO!!!!! アーティストアクリルスタンド",
+      "category": "立牌",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-yokohama/24.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/24.webp", "width": 640, "height": 640},
+      "variants": [
+        {"id": "24-1", "style": "Tomori", "price": 1760, "limit": 3, "image": "/events/mygo-9th-yokohama/24-1.webp"},
+        {"id": "24-2", "style": "Anon", "price": 1760, "limit": 3, "image": "/events/mygo-9th-yokohama/24-2.webp"},
+        {"id": "24-3", "style": "Rāna", "price": 1760, "limit": 3, "image": "/events/mygo-9th-yokohama/24-3.webp"},
+        {"id": "24-4", "style": "Soyo", "price": 1760, "limit": 3, "image": "/events/mygo-9th-yokohama/24-4.webp"},
+        {"id": "24-5", "style": "Taki", "price": 1760, "limit": 3, "image": "/events/mygo-9th-yokohama/24-5.webp"}
+      ]
+    },
+    {
+      "id": "25",
+      "name": "ZEPP TOUR 亚克力立牌",
+      "officialName": "MyGO!!!!! ZEPP TOUR 2025「心のはしを辿って」 アクリルスタンド",
+      "category": "立牌",
+      "series": "ZEPP TOUR 2025",
+      "image": "/events/mygo-9th-yokohama/25.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/25.webp", "width": 640, "height": 640},
+      "variants": [
+        {"id": "25-1", "style": "Tomori", "price": 1760, "limit": 3, "image": "/events/mygo-9th-yokohama/25-1.webp"},
+        {"id": "25-2", "style": "Anon", "price": 1760, "limit": 3, "image": "/events/mygo-9th-yokohama/25-2.webp"},
+        {"id": "25-3", "style": "Rāna", "price": 1760, "limit": 3, "image": "/events/mygo-9th-yokohama/25-3.webp"},
+        {"id": "25-4", "style": "Soyo", "price": 1760, "limit": 3, "image": "/events/mygo-9th-yokohama/25-4.webp"},
+        {"id": "25-5", "style": "Taki", "price": 1760, "limit": 3, "image": "/events/mygo-9th-yokohama/25-5.webp"}
+      ]
+    },
+    {
+      "id": "26",
+      "name": "MyGO!!!!! 毛绒玩偶",
+      "shortName": "毛绒玩偶",
+      "officialName": "ぬいぐるみ MyGO!!!!!",
+      "category": "玩偶",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-jp/kobe-25.webp",
+      "thumbnail": {"src": "/events/mygo-9th-jp/cards/kobe-25.webp", "width": 640, "height": 525},
+      "variants": [
+        {"id": "26-1", "style": "Tomori", "price": 4400, "limit": 3, "image": "/events/mygo-9th-jp/kobe-25-1.webp"},
+        {"id": "26-2", "style": "Anon", "price": 4400, "limit": 3, "image": "/events/mygo-9th-jp/kobe-25-2.webp"},
+        {"id": "26-3", "style": "Rāna", "price": 4400, "limit": 3, "image": "/events/mygo-9th-jp/kobe-25-3.webp"},
+        {"id": "26-4", "style": "Soyo", "price": 4400, "limit": 3, "image": "/events/mygo-9th-jp/kobe-25-4.webp"},
+        {"id": "26-5", "style": "Taki", "price": 4400, "limit": 3, "image": "/events/mygo-9th-jp/kobe-25-5.webp"}
+      ]
+    },
+    {
+      "id": "27",
+      "name": "随机橡胶挂件 BOX ver.",
+      "officialName": "BanG Dream! It's MyGO!!!!! ラバーストラップ BOXver.",
+      "category": "挂件",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-yokohama/27.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/27.webp", "width": 640, "height": 640},
+      "limit": 30,
+      "variants": [
+        {"id": "27-pack", "unit": "包", "price": 440},
+        {"id": "27-box", "unit": "盒", "price": 4400, "units": 10}
+      ]
+    },
+    {
+      "id": "28",
+      "name": "刺绣护腕",
+      "officialName": "BanG Dream! リストバンド MyGO!!!!!",
+      "category": "应援",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-yokohama/28.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/28.webp", "width": 640, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "28", "price": 1430}
+      ]
+    },
+    {
+      "id": "29",
+      "name": "RiNG 会员证亚克力钥匙扣",
+      "officialName": "BanG Dream! It's MyGO!!!!! RiNG会員証風トレーディングアクリルキーチェーン",
+      "category": "挂件",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-yokohama/29.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/29.webp", "width": 640, "height": 640},
+      "limit": 30,
+      "variants": [
+        {"id": "29-pack", "unit": "包", "price": 770},
+        {"id": "29-box", "unit": "盒", "price": 7700, "units": 10}
+      ]
+    },
+    {
+      "id": "30",
+      "name": "真人集换式徽章 vol.2",
+      "officialName": "MyGO!!!!! アーティストトレーディング缶バッジ vol.2",
+      "category": "徽章",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-yokohama/30.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/30.webp", "width": 640, "height": 640},
+      "limit": 45,
+      "variants": [
+        {"id": "30-pack", "unit": "包", "price": 550},
+        {"id": "30-box", "unit": "盒", "price": 8250, "units": 15}
+      ]
+    },
+    {
+      "id": "31",
+      "name": "Special cover 徽章套装",
+      "officialName": "BanG Dream! 缶バッジセット MyGO!!!!! Special cover ver.",
+      "category": "徽章",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-yokohama/31.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/31.webp", "width": 640, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "31", "price": 1100}
+      ]
+    },
+    {
+      "id": "32",
+      "name": "PalVerse 随机手办",
+      "officialName": "PalVerse BanG Dream! It's MyGO!!!!!",
+      "category": "手办",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-yokohama/32.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/32.webp", "width": 640, "height": 640},
+      "note": "整盒含 5 款常规款和 1 款随机隐藏款。",
+      "limit": 18,
+      "variants": [
+        {"id": "32-pack", "unit": "包", "price": 1100},
+        {"id": "32-box", "unit": "盒", "price": 6600, "units": 6}
+      ]
+    },
+    {
+      "id": "33",
+      "name": "PalVerse Palé. 手办",
+      "officialName": "PalVerse Palé. BanG Dream! MyGO!!!!!",
+      "category": "手办",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-yokohama/33.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/33.webp", "width": 640, "height": 640},
+      "variants": [
+        {"id": "33-1", "style": "Tomori", "price": 3300, "limit": 3, "image": "/events/mygo-9th-yokohama/33-1.webp"},
+        {"id": "33-2", "style": "Anon", "price": 3300, "limit": 3, "image": "/events/mygo-9th-yokohama/33-2.webp"},
+        {"id": "33-3", "style": "Rāna", "price": 3300, "limit": 3, "image": "/events/mygo-9th-yokohama/33-3.webp"},
+        {"id": "33-4", "style": "Soyo", "price": 3300, "limit": 3, "image": "/events/mygo-9th-yokohama/33-4.webp"},
+        {"id": "33-5", "style": "Taki", "price": 3300, "limit": 3, "image": "/events/mygo-9th-yokohama/33-5.webp"}
+      ]
+    },
+    {
+      "id": "34",
+      "name": "漫画第 1 卷 附卡特装版",
+      "shortName": "漫画 1 附卡特装版",
+      "officialName": "BanG Dream! It's MyGO!!!!! 雨にそよいで晴れを請う（１）カード付き特装版",
+      "category": "书籍",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-jp/kobe-27.webp",
+      "thumbnail": {"src": "/events/mygo-9th-jp/cards/kobe-27.webp", "width": 448, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "34", "price": 990}
+      ]
+    },
+    {
+      "id": "35",
+      "name": "漫画第 2 卷 附卡通常版",
+      "shortName": "漫画 2 附卡通常版",
+      "officialName": "BanG Dream! It's MyGO!!!!! 雨にそよいで晴れを請う（２）カード付き通常版",
+      "category": "书籍",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-jp/kobe-28.webp",
+      "thumbnail": {"src": "/events/mygo-9th-jp/cards/kobe-28.webp", "width": 451, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "35", "price": 990}
+      ]
+    },
+    {
+      "id": "36",
+      "name": "漫画第 3 卷 附广播剧 CD 特装版",
+      "shortName": "漫画 3 附 CD",
+      "officialName": "BanG Dream! It's MyGO!!!!! 雨にそよいで晴れを請う（３）【ドラマCD付き特装版】",
+      "category": "书籍",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-jp/kobe-29.webp",
+      "thumbnail": {"src": "/events/mygo-9th-jp/cards/kobe-29.webp", "width": 450, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "36", "price": 3300}
+      ]
+    },
+    {
+      "id": "37",
+      "name": "双团联合演唱会概念写真集",
+      "shortName": "联合演唱会写真集",
+      "officialName": "MyGO!!!!!×Ave Mujica 合同ライブ「わかれ道の、その先へ」 CONCEPT PHOTOBOOK",
+      "category": "书籍",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-jp/kobe-30.webp",
+      "thumbnail": {"src": "/events/mygo-9th-jp/cards/kobe-30.webp", "width": 640, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "37", "price": 3960}
+      ]
+    },
+    {
+      "id": "38",
+      "name": "剧场版前篇官方场刊",
+      "officialName": "劇場版「BanG Dream! It's MyGO!!!!! 前編 : 春の陽だまり、迷い猫」パンフレット",
+      "category": "书籍",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-jp/kobe-31.webp",
+      "thumbnail": {"src": "/events/mygo-9th-jp/cards/kobe-31.webp", "width": 640, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "38", "price": 1650}
+      ]
+    },
+    {
+      "id": "39",
+      "name": "信泽收画集 ITO",
+      "officialName": "「信澤収画集 ITO」【通常版】",
+      "category": "书籍",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-jp/kobe-32.webp",
+      "thumbnail": {"src": "/events/mygo-9th-jp/cards/kobe-32.webp", "width": 453, "height": 640},
+      "limit": 3,
+      "variants": [
+        {"id": "39", "price": 3630}
+      ]
+    },
+    {
+      "id": "40",
+      "name": "漫画版亚克力立牌",
+      "officialName": "『BanG Dream! It's MyGO!!!!! 雨にそよいで晴れを請う』アクリルスタンド",
+      "category": "立牌",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-jp/kobe-33.webp",
+      "thumbnail": {"src": "/events/mygo-9th-jp/cards/kobe-33.webp", "width": 640, "height": 640},
+      "variants": [
+        {"id": "40-1", "style": "Tomori", "price": 1870, "limit": 3, "image": "/events/mygo-9th-jp/kobe-33-1.webp"},
+        {"id": "40-2", "style": "Anon", "price": 1870, "limit": 3, "image": "/events/mygo-9th-jp/kobe-33-2.webp"},
+        {"id": "40-3", "style": "Rāna", "price": 1870, "limit": 3, "image": "/events/mygo-9th-jp/kobe-33-3.webp"},
+        {"id": "40-4", "style": "Soyo", "price": 1870, "limit": 3, "image": "/events/mygo-9th-jp/kobe-33-4.webp"},
+        {"id": "40-5", "style": "Taki", "price": 1870, "limit": 3, "image": "/events/mygo-9th-jp/kobe-33-5.webp"}
+      ]
+    },
+    {
+      "id": "41",
+      "name": "心のはしを辿って 卡牌用品套装",
+      "officialName": "サプライセット『BanG Dream! MyGO!!!!!』心のはしを辿ってver.",
+      "category": "卡牌",
+      "series": "ZEPP TOUR 2025",
+      "image": "/events/mygo-9th-yokohama/41.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/41.webp", "width": 640, "height": 640},
+      "note": "含卡盒、卡套及橡胶桌垫。",
+      "limit": 3,
+      "variants": [
+        {"id": "41", "price": 5500}
+      ]
+    },
+    {
+      "id": "42",
+      "name": "WS 补充包 MyGO!!!!! × Ave Mujica",
+      "shortName": "WS 双团补充包",
+      "officialName": "ヴァイスシュヴァルツ ブースターパック「MyGO!!!!! × Ave Mujica」",
+      "category": "卡牌",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-jp/kobe-35.webp",
+      "thumbnail": {"src": "/events/mygo-9th-jp/cards/kobe-35.webp", "width": 480, "height": 480},
+      "limit": 36,
+      "variants": [
+        {"id": "42-pack", "unit": "包", "price": 440},
+        {"id": "42-box", "unit": "盒", "price": 5280, "units": 12}
+      ]
+    },
+    {
+      "id": "43",
+      "name": "MyGO!!!!! 透明收藏卡 vol.2",
+      "officialName": "ブシロード トレーディングカード コレクションクリア「MyGO!!!!! vol.2」",
+      "category": "卡牌",
+      "series": "BanG Dream!",
+      "image": "/events/mygo-9th-yokohama/43.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/43.webp", "width": 640, "height": 640},
+      "limit": 60,
+      "variants": [
+        {"id": "43-pack", "unit": "包", "price": 110},
+        {"id": "43-box", "unit": "盒", "price": 2200, "units": 20}
+      ]
+    },
+    {
+      "id": "食品",
+      "name": "MyGO!!!!! 蛋白棒 IV",
+      "officialName": "MyGO!!!!! プロテインバーⅣ",
+      "category": "食品",
+      "series": "会场食品",
+      "image": "/events/mygo-9th-yokohama/protein.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/protein.webp", "width": 640, "height": 640},
+      "note": "每整盒赠 1 张明信片，散包不计，赠完即止。",
+      "variants": [
+        {"id": "protein-pack", "unit": "包", "price": 700, "image": "/events/mygo-9th-yokohama/pack.webp"},
+        {"id": "protein-box", "unit": "盒", "price": 5600, "units": 8, "image": "/events/mygo-9th-yokohama/box.webp", "bonus": "主视觉明信片"}
+      ]
+    },
+    {
+      "id": "扭蛋",
+      "name": "迷你立牌或护臂扭蛋 vol.2",
+      "shortName": "立牌或护臂 vol.2",
+      "officialName": "BanG Dream! カプセルアソートコレクション MyGO!!!!! vol.2",
+      "category": "扭蛋",
+      "series": "扭蛋",
+      "image": "/events/mygo-9th-yokohama/capsule.webp",
+      "thumbnail": {"src": "/events/mygo-9th-yokohama/cards/capsule.webp", "width": 640, "height": 640},
+      "note": "迷你亚克力立牌、护臂各 5 款，每次随机 1 件。请先购买专用代币，每枚 500 日元。",
+      "variants": [
+        {"id": "capsule", "price": 500, "unit": "次"}
+      ]
+    }
+  ]
+}
