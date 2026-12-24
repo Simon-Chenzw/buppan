@@ -37,9 +37,9 @@ test('production links use the custom domain and preview links stay on their own
 })
 
 test('the fragment holds only sender, quantities and CRC-16, without event or version fields', () => {
-  // CRC-16/CCITT-FALSE of /event/2611mygokb followed by 03 e781af 0300012102220a.
+  // CRC-16/CCITT-FALSE of the path and sorted IDs (NUL separators), then 03 e781af 0300012102220a.
   const link = shareLink(origin, kobe, kobeItems, '灯')
-  assert.equal(link, origin + '/event/2611mygokb#list=A-eBrwMAASECIgoUQg')
+  assert.equal(link, origin + '/event/2611mygokb#list=A-eBrwMAASECIgq1jQ')
   assert.deepEqual(decodeList(link, concerts), { concert: kobe, name: '灯', quantities: kobeItems })
   const alias = '同好-W7Y5-YMCJ-HP7J'
   const token = encodeList(kobe, kobeItems, alias)
@@ -122,6 +122,12 @@ test('catalog revision and display order do not affect the shared bytes', () => 
   reordered.catalogVersion++
   assert.equal(encodeList(reordered, items), token)
   assert.deepEqual(decodeList(token, [reordered], reordered).quantities, items)
+})
+
+test('a stale item index cannot silently select another product after a lineup expands', () => {
+  const incomplete = { ...kobe, products: kobe.products.slice(0, 17) }
+  const token = encodeList(incomplete, { '6-pack': 1 })
+  assert.throws(() => decodeList(token, concerts, kobe), /校验失败/)
 })
 
 test('reject old versions, truncated, empty, oversized or invalid links', () => {
