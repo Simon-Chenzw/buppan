@@ -63,10 +63,10 @@ export async function createListImages(plan: Plan, sender: string, signal?: Abor
       box(0, 0, width, canvas.height, 0, '#eff4fb')
       box(0, 0, width, header, 0, accent)
       if (cover) {
-        // These crops follow the two hero layouts, leaving the title panel on the left.
-        const kobe = concert.artworkLayout === 'kobe'
-        ctx.drawImage(cover, kobe ? 410 : 290, kobe ? 66 : 28, kobe ? 755 : 910, kobe ? 320 : 386,
-          430, 0, 650, header)
+        // Keep the group visible beside the title panel.
+        const [x, y, w, h] = concert.artworkLayout === 'yokohama' ? [0, 90, 1440, 611]
+          : concert.artworkLayout === 'kobe' ? [410, 66, 755, 320] : [290, 28, 910, 386]
+        ctx.drawImage(cover, x, y, w, h, 430, 0, 650, header)
       }
       const shade = ctx.createLinearGradient(0, 0, width, 0)
       shade.addColorStop(0, '#0e2046')

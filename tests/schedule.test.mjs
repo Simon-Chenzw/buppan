@@ -3,15 +3,18 @@ import test from 'node:test'
 import { concerts } from '../src/events/index.ts'
 import { compareShows, nextSale, saleLabel } from '../src/schedule.ts'
 
-const [hk, kobe] = concerts
+const [hk, kobe, yokohama] = concerts
 
 test('shows are ordered by performance time and keep the advertised venue times', () => {
   const sorted = [...concerts].sort(compareShows)
   assert.deepEqual(sorted.map(c => [c.id, c.dateLabel]), [
+    ['mygo-9th-yokohama', '2026.07.18–19'],
     ['mygo-9th-kobe', '2026.11.14–15'], ['mygo-9th-hk', '2027.01.03'],
   ])
   const shows = sorted.flatMap(c => c.performances)
   assert.deepEqual(shows.map(s => [s.date, s.showTime, s.saleHours]), [
+    ['2026-07-18', '18:00', '10:00 – 18:00'],
+    ['2026-07-19', '18:00', '10:30 – 18:00'],
     ['2026-11-14', '18:00', '12:00 – 18:00'],
     ['2026-11-15', '17:00', '12:30 – 17:00'],
     ['2027-01-03', '19:00', '09:00 – 18:00'],
@@ -28,6 +31,9 @@ test('shows are ordered by performance time and keep the advertised venue times'
 
 test('focus moves at the exact opening time in the venue time zone', () => {
   assert.equal(nextSale([], 0), undefined)
+  assert.equal(nextSale(concerts, Date.parse('2026-07-18T00:59:59Z')), yokohama)
+  assert.equal(nextSale(concerts, Date.parse('2026-07-19T01:29:59Z')), yokohama)
+  assert.equal(nextSale(concerts, Date.parse('2026-07-19T01:30:00Z')), kobe)
   assert.equal(nextSale(concerts, Date.parse('2026-11-14T02:59:59.999Z')), kobe)
   assert.equal(nextSale(concerts, Date.parse('2026-11-14T03:00:00Z')), kobe)
   assert.equal(nextSale(concerts, Date.parse('2026-11-15T03:29:59.999Z')), kobe)

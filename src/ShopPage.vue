@@ -145,6 +145,7 @@ const subtotal = computed(() => panel.value?.variants.reduce(
         <strong>{{ member(variant)?.name || variantName(variant) || '数量' }}</strong>
         <p v-if="member(variant)"><i :style="{ background: member(variant)?.color }"></i>{{ variantName(variant) }}</p>
         <b v-if="variedPrices">{{ currency.format(variant.price) }}</b>
+        <p v-if="variant.bonus && selection.quantity(variant)">赠{{ variant.bonus }} × {{ selection.quantity(variant) }}</p>
       </div>
       <QuantityStepper :label="panel.name + variantName(variant)" :count="selection.quantity(variant)"
         :can-add="selection.canAdd(panel, variant)" @change="selection.change(panel, variant, $event)" />

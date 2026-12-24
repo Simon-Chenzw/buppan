@@ -20,6 +20,7 @@ function checkedToken(concert, payload) {
 test('published paths start with the first performance’s local YYMM', () => {
   assert.equal(hongKong.shareId, '2701mygohk')
   assert.equal(kobe.shareId, '2611mygokb')
+  assert.equal(concerts[2].shareId, '2607mygoyh')
   for (const concert of concerts) {
     assert.equal(concert.shareId.slice(0, 4), concert.performances[0].date.slice(2, 7).replace('-', ''))
     assert.match(concert.shareId.slice(4), /^[a-z][a-z0-9]*$/)

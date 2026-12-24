@@ -7,6 +7,7 @@ export interface Variant {
   unit?: string
   units?: number // Number of packs in a box for a shared purchase limit.
   image?: string
+  bonus?: string // One gift for each purchase of this particular option.
   limit?: number
 }
 

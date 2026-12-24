@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import concert from '../src/events/mygo-9th-hk/event.json' with { type: 'json' }
 import kobe from '../src/events/mygo-9th-kobe/event.json' with { type: 'json' }
+import yokohama from '../src/events/mygo-9th-yokohama/event.json' with { type: 'json' }
 import { useSelection } from '../src/useSelection.ts'
 
 const products = concert.products
@@ -112,4 +113,15 @@ test('Kobe packs and boxes consume the same pack allowance', () => {
   cart.change(badges, box, 1)
   assert.equal(cart.canAdd(badges, pack), false)
   assert.equal(cart.total.value, 16500)
+})
+
+test('Yokohama pack counts vary by product and unlisted limits stay shareable', () => {
+  const cart = useSelection(yokohama.products)
+  assert.equal(cart.restore({ '30-pack': 15, '30-box': 2, '32-pack': 6, '32-box': 2, '43-box': 3 }), true)
+  assert.equal(cart.total.value, 45 * 550 + 18 * 1100 + 60 * 110)
+  assert.equal(cart.restore({ '30-pack': 16, '30-box': 2, '43-pack': 1, '43-box': 3 }), false)
+  assert.deepEqual(cart.snapshot.value, { '30-pack': 16, '30-box': 1, '43-pack': 1, '43-box': 2 })
+  assert.equal(cart.restore({ 'protein-pack': 8, 'protein-box': 2, capsule: 256 }), false)
+  assert.equal(cart.snapshot.value.capsule, 255)
+  assert.equal(cart.restore(cart.snapshot.value), true)
 })

@@ -8,7 +8,7 @@ import { concerts } from '../src/events/index.ts'
 const { products } = event
 
 test('each event has one storage key, an unambiguous route, a theme and valid catalog assets', () => {
-  assert.deepEqual(concerts.map(c => c.id), ['mygo-9th-hk', 'mygo-9th-kobe'])
+  assert.deepEqual(concerts.map(c => c.id), ['mygo-9th-hk', 'mygo-9th-kobe', 'mygo-9th-yokohama'])
   const paths = concerts.flatMap(c => [c.id, c.shareId])
   assert.equal(new Set(paths).size, paths.length)
   assert.equal(new Set(concerts.map(c => c.themeColor)).size, concerts.length)
@@ -83,6 +83,24 @@ test('both Kobe dates share the two main sheets and the capsule booth', () => {
   const capsules = kobe.products.find(p => p.id === '扭蛋')
   assert.deepEqual(capsules.variants.map(v => [v.price, v.unit]), [[600, '次'], [400, '次']])
   assert.match(capsules.note, /20 枚/)
+  assert.equal(limitText(capsules), '')
+})
+
+// https://x.com/bang_dream_mygo/status/2078630982241124505
+// https://x.com/Bushi_goods/status/2078296526456291577
+test('Yokohama prices, variants and protein bar box bonus match the venue offers', () => {
+  const yokohama = concerts[2]
+  checkJapan(yokohama, [
+    4400, 2420, 1210, 1760, 550, 1650, 550, 880, 3300, 1980, 1980, 4400, 1100, 2200,
+    4400, 1650, 1650, 3850, 2420, 2420, 2200, 1650, 4950, 1760, 1760, 4400,
+    440, 1430, 770, 550, 1100, 1100, 3300, 990, 990, 3300, 3960, 1650, 3630, 1870, 5500, 440, 110,
+  ], { 5: 10, 27: 10, 29: 10, 30: 15, 32: 6, 42: 12, 43: 20 },
+  { 1: ['M', 'L', 'XL'], 12: ['L', 'XL'] }, [4, 24, 25, 26, 33, 40])
+  const protein = yokohama.products.find(p => p.id === '食品')
+  assert.equal(limitText(protein), '每盒 8 包')
+  assert.deepEqual(protein.variants.map(v => [v.price, v.bonus]), [[700, undefined], [5600, '主视觉明信片']])
+  const capsules = yokohama.products.find(p => p.id === '扭蛋')
+  assert.deepEqual(capsules.variants.map(v => [v.price, v.unit]), [[500, '次']])
   assert.equal(limitText(capsules), '')
 })
 

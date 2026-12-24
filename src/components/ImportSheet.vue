@@ -152,6 +152,7 @@ function saveGuest() {
           <b>{{ line.product.shortName ?? line.product.name }}</b>
           <p>{{ printedNumber(line.variant) ?? line.product.id.padStart(2, '0') }}
             {{ variantName(line.variant) || line.product.series }}</p>
+          <p v-if="line.variant.bonus && line.count">赠{{ line.variant.bonus }} × {{ line.count }}</p>
         </div>
         <span v-if="'delta' in line">{{ line.previous }} → {{ line.count }}
           <b :class="line.delta > 0 ? 'increase' : 'decrease'">{{ line.delta > 0 ? '+' : '' }}{{ line.delta }}</b>
