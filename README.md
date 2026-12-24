@@ -168,7 +168,8 @@ The browser generates the QR code locally. In `/event/<shareId>#list=<code>`,
 the path identifies the show by its first local `YYMM` and a short keyword
 (`2611mygokb` or `2701mygohk`). The base64url fragment contains the sender,
 quantities and a two-byte CRC-16/CCITT-FALSE checksum. The checksum covers
-the event path and payload to catch copying errors. Anyone can create a
+the event path, sorted variant IDs and payload to catch copying errors and
+prevent mismatched catalogs from assigning counts to the wrong items. Anyone can create a
 valid checksum, so confirm the sender and items before saving.
 
 Default names pack all 60 random bits into eight bytes including the tag.

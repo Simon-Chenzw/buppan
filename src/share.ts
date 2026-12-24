@@ -62,12 +62,12 @@ function unpackCounts(data: Uint8Array, size: number) {
   return counts
 }
 
-// CRC-16/CCITT-FALSE covers the public path and the exact bytes in the private fragment.
-// The origin is deliberately excluded so the same code works offline and on either host.
+// Adding products can move existing indexes. Bind the checksum to their mapping
+// so an offline catalog cannot silently interpret a link as different items.
 export function listChecksum(concert: Concert, payload: Uint8Array) {
   let crc = 0xffff
-  const path = new TextEncoder().encode(sharePath(concert))
-  for (const byte of [...path, ...payload]) {
+  const context = new TextEncoder().encode([sharePath(concert), ...variantIds(concert)].join('\0'))
+  for (const byte of [...context, ...payload]) {
     crc ^= byte << 8
     for (let bit = 0; bit < 8; bit++) {
       crc = ((crc << 1) ^ (crc & 0x8000 ? 0x1021 : 0)) & 0xffff
@@ -123,7 +123,7 @@ export function decodeList(input: string, concerts: readonly Concert[], current?
   const payload = bytes.subarray(0, -2)
   const crc = (bytes[bytes.length - 2] << 8) | bytes[bytes.length - 1]
   if (crc !== listChecksum(concert, payload)) {
-    throw new Error('清单校验失败，请核对演出或重新复制完整链接。')
+    throw new Error('清单校验失败，请核对演出、更新商品目录或重新复制完整链接。')
   }
 
   try {
