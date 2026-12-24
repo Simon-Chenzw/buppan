@@ -45,7 +45,7 @@ onUnmounted(() => {
     </template>
     <div v-if="page" :key="index" class="preview" :style="{ aspectRatio: page.width + ' / ' + page.height }">
       <img v-if="image" class="purchase-image" :src="image.url"
-        :alt="page.show + title + '，第 ' + (index + 1) + ' 张，全单 ' + page.orderCount + ' 件，' + page.currency.format(page.orderTotal)" />
+        :alt="page.show + ' · ' + title + '，第 ' + (index + 1) + ' 张，全单 ' + page.orderCount + ' 件，' + page.currency.format(page.orderTotal)" />
       <p v-else role="status">{{ failed ? '图片生成失败，请重试。' : '正在生成采购图…' }}</p>
     </div>
     <p v-else>还没有选购商品</p>

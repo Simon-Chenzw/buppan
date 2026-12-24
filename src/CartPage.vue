@@ -7,7 +7,7 @@ import Icon from './components/Icon.vue'
 import OrderItems from './components/OrderItems.vue'
 import OrderTotal from './components/OrderTotal.vue'
 
-const props = defineProps<{ plan: Plan; draft?: Person; exchange: Exchange; eventLabel: string }>()
+const props = defineProps<{ plan: Plan; draft?: Person; exchange: Exchange }>()
 defineEmits<{
   continue: []
   finish: []
@@ -32,7 +32,7 @@ const { count, lines, total } = person.selection
     </header>
     <div class="cart-body">
       <div class="cart-context">
-        <strong>{{ eventLabel }}</strong>
+        <strong>{{ plan.concert.fullName }}</strong>
         <bdi v-if="draft">{{ person.name }}</bdi>
         <span v-if="draft">未保存</span>
         <span v-else>{{ lines.length }} 款 · {{ count }} 件</span>
@@ -85,8 +85,8 @@ header {
 h1 { font-size: 18px; }
 .cart-body { flex: 1; padding-bottom: 14px; }
 .cart-context { min-height: 48px; display: flex; align-items: center; gap: 10px; }
-.cart-context strong { flex: none; }
-.cart-context bdi { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.cart-context strong { min-width: 0; overflow-wrap: anywhere; }
+.cart-context bdi { flex: 0 0 auto; max-width: 32%; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
 .cart-context span { font-size: 13px; color: var(--muted); margin-left: auto; flex: none; }
 .cart-context + :deep(.line) { margin-top: 0; }
 </style>

@@ -31,7 +31,7 @@ const props = defineProps<{
 const emit = defineEmits<{ events: []; navigate: []; profile: []; rename: [name: string]; import: [] }>()
 
 const { concert, me, friends, summary, currency, adjusted } = props.plan
-const [artist, ...show] = concert.name.split(' ')
+const colors = Object.values(concert.members).map(member => member.color)
 const view = ref<ListView>('mine')
 const panel = ref<'info' | 'clear' | 'share' | 'purchaseImage' | 'guest' | 'add' | 'manage'>()
 const preview = shallowRef<{ product: Product; variant?: Variant }>()
@@ -49,7 +49,6 @@ const checkoutTotal = computed(() => {
 const gift = computed(() => giftProgress(total.value, concert.gift))
 const exchange = useExchange(concert.currency, props.exchange, checkoutTotal)
 const { editing } = exchange
-const eventLabel = concert.location + '站'
 const storageWarning = computed(() => {
   if (props.status === 'unavailable') return '本地存储不可用，当前更改仅在此页面保留。'
   if (props.status === 'newer') return '此场清单版本不兼容。请更新页面，当前更改不会覆盖原清单。'
@@ -163,7 +162,7 @@ function saveDraft() {
 watch([page, view], () => {
   const titles = { shop: '商城', cart: '购物车', list: view.value === 'mine' ? '我的清单' : '代购清单' }
   const title = titles[page.value]
-  document.title = title + ' · ' + concert.name + ' ' + eventLabel
+  document.title = title + ' · ' + concert.fullName
 }, { immediate: true })
 
 </script>
@@ -176,11 +175,14 @@ watch([page, view], () => {
       <div v-if="draft" class="wrap draft-bar">
         <button class="cancel-draft" @click="returnToList">取消</button>
         <strong>为<bdi>{{ draft.name }}</bdi>选购</strong>
-        <small>{{ eventLabel }}</small>
+        <small>{{ concert.edition || concert.name }}</small>
       </div>
       <div v-else class="wrap shop-top">
         <button class="back-to-list" @click="returnToList"><Icon name="next" />我的清单</button>
-        <h1>{{ eventLabel }}商城</h1>
+        <h1 :aria-label="concert.fullName + ' · 商城'">
+          <span>{{ concert.name }}</span>
+          <small v-if="concert.edition">{{ concert.edition }}</small>
+        </h1>
         <button class="shop-info" aria-label="物贩须知" @click="panel = 'info'"><Icon name="info" /></button>
       </div>
     </header>
@@ -189,13 +191,15 @@ watch([page, view], () => {
       <img class="artwork" :src="concert.artwork" alt="" fetchpriority="high" />
       <div class="topbar wrap">
         <button class="back-to-events" aria-label="返回演出列表" @click="emit('events')"><Icon name="next" /></button>
-        <h1 class="branding"><strong>{{ artist }}</strong> {{ show.join(' ') }}</h1>
+        <h1 class="branding">{{ concert.name }}</h1>
         <ProfileButton :username="username" @click="emit('profile')" />
         <button class="info-button" aria-label="物贩须知" @click="panel = 'info'"><Icon name="info" />须知</button>
       </div>
       <div class="details wrap">
-        <h2 class="event-title">{{ eventLabel }}物贩</h2>
-        <span class="stripes" aria-hidden="true"></span>
+        <h2 class="event-title">{{ concert.edition ? concert.edition + '物贩' : '物贩清单' }}</h2>
+        <span v-if="colors.length" class="stripes" aria-hidden="true">
+          <i v-for="(color, index) in colors" :key="index" :style="{ background: color }"></i>
+        </span>
         <span class="venue">{{ concert.venue }}</span>
         <span class="event-dates">{{ concert.dateLabel }}</span>
       </div>
@@ -207,7 +211,7 @@ watch([page, view], () => {
 
     <ListPage v-if="page === 'list'" v-model:view="view" :plan="plan" :exchange="exchange" :notice="storageWarning ? '' : notice"
       @shop="openShop()" @open="panel = $event" @import="emit('import')" @select="showOrder" @zoom="zoom" />
-    <CartPage v-if="page === 'cart'" :plan="plan" :draft="draft" :exchange="exchange" :event-label="eventLabel"
+    <CartPage v-if="page === 'cart'" :plan="plan" :draft="draft" :exchange="exchange"
       @continue="continueShopping" @finish="draft ? saveDraft() : returnToList()" @share="panel = 'share'" @zoom="zoom" />
     <KeepAlive v-if="draft">
       <ShopPage v-if="page === 'shop'" :plan="plan" :draft="draft" :exchange="exchange" @cart="openCart" @zoom="zoom" />
@@ -218,7 +222,7 @@ watch([page, view], () => {
 
     <PeopleSheet v-if="panel === 'add' || panel === 'manage'" :plan="plan" :friend="panel === 'manage' ? guest : undefined"
       @close="panel = panel === 'manage' ? 'guest' : undefined" @removed="panel = undefined" @create="startDraft" />
-    <ShareSheet v-else-if="panel === 'share'" :plan="plan" :scope="page === 'list' ? view : 'mine'" :event-label="eventLabel" :username="username"
+    <ShareSheet v-else-if="panel === 'share'" :plan="plan" :scope="page === 'list' ? view : 'mine'" :username="username"
       :default-name="defaultName" :unavailable="status === 'unavailable'"
       @rename="emit('rename', $event)" @close="panel = undefined" />
     <PurchaseImageSheet v-else-if="panel === 'purchaseImage'" :plan="plan"
@@ -226,14 +230,14 @@ watch([page, view], () => {
 
     <Sheet v-else-if="panel === 'info'" title="物贩须知" @close="panel = undefined">
       <div class="instructions">
-        <h3>{{ concert.name }} · {{ eventLabel }}</h3>
-        <p>{{ concert.subtitle }}</p>
+        <h3>{{ concert.fullName }}</h3>
+        <p v-if="concert.subtitle">{{ concert.subtitle }}</p>
         <p>{{ concert.dateLabel }} · {{ concert.venue }}<br />
           物贩　{{ concert.saleHall }}<br />
           演出　{{ concert.showHall }}</p>
         <table class="timetable" aria-label="当地时间">
           <thead>
-            <tr><th>日期</th><th>场贩时间</th><th>预计开演</th><th>现场规则</th></tr>
+            <tr><th>日期</th><th>售卖时间</th><th>预计开演</th><th>现场规则</th></tr>
           </thead>
           <tbody>
             <tr v-for="performance in concert.performances" :key="performance.showStartsAt">
@@ -253,13 +257,14 @@ watch([page, view], () => {
         <h3>选购说明</h3>
         <p>{{ concert.catalogNote }}点击商品可查看大图、款式与限购数量。</p>
         <p>清单仅供选购参考，不能下单或预约。{{ storageWarning || '清单保存在当前浏览器，清除网站数据后会丢失。' }}</p>
+        <p v-if="concert.imageCredit">{{ concert.imageCredit }}</p>
         <a :href="concert.lineupUrl" target="_blank" rel="noopener">官方物贩图 <Icon name="external" /></a>
       </div>
     </Sheet>
 
     <Sheet v-else-if="panel === 'clear'" title="清空我的清单？" @close="panel = undefined">
       <p class="clear-note">
-        将从我的{{ eventLabel }}清单中移除 {{ count }} 件商品。朋友的清单不受影响。
+        将从我的清单中移除「{{ concert.fullName }}」的 {{ count }} 件商品。朋友的清单不受影响。
       </p>
       <template #footer>
         <button class="cancel" @click="panel = undefined">取消</button>
@@ -269,7 +274,7 @@ watch([page, view], () => {
 
     <ExchangeSheet v-else-if="editing" :exchange="exchange" :amount="currency.format(checkoutTotal)" />
     <GuestSheet v-else-if="panel === 'guest' && guest" :person="guest"
-      :plan="plan" :event-label="eventLabel" :exchange="exchange" :notice="notice"
+      :plan="plan" :exchange="exchange" :notice="notice"
       @close="panel = undefined" @manage="panel = 'manage'" @supplement="guest && startDraft(guest.name, guest)" @zoom="zoom" />
     <ImageViewer v-if="preview" v-bind="preview" @close="preview = undefined" />
   </div>
