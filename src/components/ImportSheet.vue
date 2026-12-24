@@ -107,7 +107,7 @@ function saveGuest() {
   <Sheet :key="step" :title="title" @close="back">
     <div v-if="step !== 'paste' && preview && concert" class="import-preview" :style="{ '--accent': concert.themeColor }">
       <p class="sender">{{ preview.name ? '来自 ' : '未署名' }}<bdi>{{ preview.name }}</bdi></p>
-      <h3>{{ concert.name }} · {{ concert.location }}站</h3>
+      <h3>{{ concert.fullName }}</h3>
       <div class="stats">
         <span>{{ concert.dateLabel }} · 共 {{ preview.selection.count.value }} 件</span>
         <strong>{{ preview.plan.currency.format(preview.selection.total.value) }}</strong>
@@ -182,7 +182,7 @@ function saveGuest() {
 form, .import-preview { padding-block: 4px 14px; }
 p, .stats { color: var(--muted); font-size: 13px; }
 .sender { overflow-wrap: anywhere; margin-bottom: 4px; }
-h3 { font-size: 16px; }
+h3 { font-size: 16px; overflow-wrap: anywhere; }
 .stats, .bonus, .import-line { display: flex; align-items: center; gap: 6px; }
 .stats { justify-content: space-between; flex-wrap: wrap; margin: 4px 0 8px; }
 .stats strong { font: 700 20px system-ui, sans-serif; color: var(--accent); }

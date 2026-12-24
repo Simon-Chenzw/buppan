@@ -11,22 +11,23 @@ interface Performance {
   rulesUrl: string
 }
 
-export interface Concert {
+interface ConcertConfig {
   id: string
   /** First performance's local YYMM + short keyword. Never reuse a published ID. */
   shareId: string
   catalogVersion: number
   name: string
-  location: string
+  /** Short label as printed, such as 香港站 or 午场. Omit for a standalone show. */
+  edition?: string
+  imageCredit?: string
   currency: string
   gift?: GiftRule
   themeColor: string
   cover: string
-  subtitle: string
+  subtitle?: string
   sections: { name: string; series: string[] }[]
-  members: Record<string, { name: string; color: string }>
-  performances: ReturnType<typeof formatPerformance>[]
-  dateLabel: string
+  members?: Record<string, { name: string; color: string }>
+  performances: Performance[]
   venue: string
   artwork: string
   artworkLayout?: string
@@ -54,13 +55,19 @@ function formatPerformance(show: Performance) {
   }
 }
 
-// Performances with the same merchandise share one event, URL and set of lists.
-export const concerts: Concert[] = [hongKong, kobe, yokohama].map(event => {
+export function defineConcert(event: ConcertConfig) {
+  const edition = event.edition?.trim() ?? ''
+  const fullName = edition ? event.name + ' · ' + edition : event.name
   const performances = event.performances.map(formatPerformance)
     .sort((a, b) => Date.parse(a.showStartsAt) - Date.parse(b.showStartsAt))
   const first = performances[0].date
   const last = performances[performances.length - 1].date
   const end = last.startsWith(first.slice(0, 7)) ? last.slice(8) : last
   const dateLabel = (first === last ? first : first + '–' + end).replaceAll('-', '.')
-  return { ...event, performances, dateLabel }
-})
+  return { ...event, edition, fullName, members: event.members ?? {}, performances, dateLabel }
+}
+
+export type Concert = ReturnType<typeof defineConcert>
+
+// Performances with the same merchandise share one event, URL and set of lists.
+export const concerts = [hongKong, kobe, yokohama].map(defineConcert)

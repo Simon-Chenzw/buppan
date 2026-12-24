@@ -12,9 +12,9 @@ function upcomingSale(concert: Concert, now: number) {
 export function saleLabel(concert: Concert, now: number) {
   const open = concert.performances.some(show =>
     Date.parse(show.saleStartsAt) <= now && now < Date.parse(show.saleEndsAt))
-  if (open) return '场贩中'
+  if (open) return '现场销售中'
   const show = upcomingSale(concert, now)
-  if (!show) return '场贩已结束'
+  if (!show) return '现场销售已结束'
   const sale = show.saleStartsAt
   const includeDate = concert.performances.length > 1 || !sale.startsWith(show.date)
   return (includeDate ? sale.slice(5, 10).replace('-', '.') + ' ' : '') + sale.slice(11, 16) + ' 开售'

@@ -14,7 +14,6 @@ import UsernameField from './UsernameField.vue'
 const props = defineProps<{
   plan: Plan
   scope: PurchaseScope
-  eventLabel: string
   username: string
   defaultName: string
   unavailable: boolean
@@ -34,7 +33,7 @@ const imageDescription = computed(() => {
   const page = layouts.value.length > 1 ? `第 ${index.value + 1} 张，` : ''
   const items = grouped ? summary.value : { count: count.value, total: total.value }
   const title = grouped ? `代购汇总，代购人 ${sender.value}` : '物贩清单'
-  return `${props.eventLabel}${title}，${page}共 ${items.count} 件，合计 ${currency.format(items.total)}`
+  return `${concert.fullName} · ${title}，${page}共 ${items.count} 件，合计 ${currency.format(items.total)}`
 })
 const field = useTemplateRef('field')
 const notice = ref('')
@@ -97,7 +96,7 @@ async function copy() {
 
 async function shareLinkWithBuyer() {
   try {
-    await navigator.share({ title: concert.name + ' 代购清单', url: link.value })
+    await navigator.share({ title: concert.fullName + ' · 代购清单', url: link.value })
   } catch (error) {
     if (!(error instanceof Error && error.name === 'AbortError')) notice.value = '无法打开系统分享，请复制链接。'
   }
@@ -120,7 +119,7 @@ async function shareLinkWithBuyer() {
       <UsernameField autosave :model-value="username" :default-name="defaultName" :unavailable="unavailable"
         @update:model-value="$emit('rename', $event)" />
       <template v-if="handoff">
-        <p>{{ eventLabel }} · {{ count }} 件 · {{ currency.format(total) }}</p>
+        <p>{{ concert.fullName }} · {{ count }} 件 · {{ currency.format(total) }}</p>
         <img v-if="qr" class="share-qr" :src="qr" alt="扫码导入代购清单" />
         <div class="share-actions">
           <a v-if="qr" :href="qr" :download="concert.id + '-list.png'"><Icon name="download" />保存二维码</a>
@@ -166,6 +165,7 @@ async function shareLinkWithBuyer() {
 .share-sheet :deep(header) { gap: 6px; }
 .share-sheet :deep(footer) { padding-block: 10px; }
 .share-panel { text-align: center; color: var(--muted); font-size: 14px; }
+.share-panel > p { overflow-wrap: anywhere; }
 .scope { text-align: left; margin: -2px 0 9px; font-size: 13px; }
 .share-tabs {
   display: flex;

@@ -11,7 +11,6 @@ import Sheet from './Sheet.vue'
 defineProps<{
   plan: Plan
   person: Person
-  eventLabel: string
   notice: string
   exchange: Exchange
 }>()
@@ -31,7 +30,7 @@ defineEmits<{
       </button>
     </template>
     <div class="cart-heading">
-      <strong>{{ eventLabel }} · {{ plan.concert.dateLabel }}</strong>
+      <strong>{{ plan.concert.fullName }} · {{ plan.concert.dateLabel }}</strong>
       <button class="return-group" @click="$emit('close')">返回代购</button>
     </div>
     <OrderItems :plan="plan" :person="person" @zoom="(p, v) => $emit('zoom', p, v)">
@@ -57,8 +56,9 @@ defineEmits<{
 
 <style scoped>
 .icon { width: 17px; }
-.cart-heading { gap: 6px; flex-wrap: wrap; }
-.cart-heading .return-group { color: var(--accent); font-weight: 600; }
+.cart-heading { gap: 6px; }
+.cart-heading strong { overflow-wrap: anywhere; }
+.cart-heading .return-group { flex: none; color: var(--accent); font-weight: 600; }
 @media (max-width: 380px) {
   .cart-heading, .cart-heading button { font-size: 12px; }
 }

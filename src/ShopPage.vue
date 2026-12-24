@@ -83,7 +83,7 @@ const subtotal = computed(() => panel.value?.variants.reduce(
         <div class="tools">
           <label class="search">
             <Icon name="search" />
-            <input ref="searchInput" v-model="query" type="search" placeholder="搜索商品、角色或编号" aria-label="搜索商品、角色或编号" />
+            <input ref="searchInput" v-model="query" type="search" placeholder="搜索商品、款式或编号" aria-label="搜索商品、款式或编号" />
           </label>
           <div class="layouts">
             <button aria-label="网格视图" :aria-pressed="layout === 'grid'" @click="layout = 'grid'"><Icon name="grid" /></button>
@@ -108,7 +108,7 @@ const subtotal = computed(() => panel.value?.variants.reduce(
     </div>
     <footer class="copyright">
       <a :href="concert.lineupUrl" target="_blank" rel="noopener">官方物贩图 <Icon name="external" /></a>
-      <span>商品图与演出主视觉 ©BanG Dream! Project</span>
+      <span>图片版权归各自权利人所有</span>
     </footer>
   </main>
 

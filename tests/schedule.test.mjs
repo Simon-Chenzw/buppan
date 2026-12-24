@@ -45,10 +45,10 @@ test('focus moves at the exact opening time in the venue time zone', () => {
 test('the same Kobe card shows the next sale between performances and ends after both', () => {
   for (const [time, label] of [
     ['2026-11-14T02:59:59Z', '11.14 12:00 开售'],
-    ['2026-11-14T03:00:00Z', '场贩中'],
+    ['2026-11-14T03:00:00Z', '现场销售中'],
     ['2026-11-14T09:00:00Z', '11.15 12:30 开售'],
-    ['2026-11-15T03:30:00Z', '场贩中'],
-    ['2026-11-15T08:00:00Z', '场贩已结束'],
+    ['2026-11-15T03:30:00Z', '现场销售中'],
+    ['2026-11-15T08:00:00Z', '现场销售已结束'],
   ]) assert.equal(saleLabel(kobe, Date.parse(time)), label)
   assert.equal(saleLabel(hk, Date.parse('2027-01-03T00:59:59Z')), '09:00 开售')
 })
