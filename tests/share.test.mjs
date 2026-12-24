@@ -47,6 +47,7 @@ test('only an exact, unique dated code can select an event', () => {
   const otherMonth = { ...kobe, id: 'later', shareId: '2701mygokb' }
   const sameMonth = { ...kobe, id: 'other', shareId: '2611mygohk' }
   assert.equal(decodeList(token, [otherMonth, sameMonth, kobe]).concert, kobe)
+  assert.throws(() => decodeList(token, [kobe, { ...kobe, id: 'collision' }]), /分享码重复/)
   for (const code of ['kb', 'k1', 'k2', 'hk', '2611', 'mygokb', '2612mygokb']) {
     assert.throws(() => decodeList(token.replace(kobe.shareId, code), concerts), /找不到对应的演出/)
   }

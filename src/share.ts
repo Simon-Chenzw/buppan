@@ -87,10 +87,10 @@ export function decodeList(input: string, concerts: Concert[]) {
   const [version, id, revision, sender, data] = parts
   const legacy = version === '1'
   if (!legacy && version !== VERSION) throw new Error('不支持此分享版本，请更新页面后再试。')
-  const concert = concerts.find(event => legacy
-    ? event.id === id || event.legacyIds?.includes(id)
-    : event.shareId === id || event.legacyShareIds?.includes(id))
-  if (!concert) throw new Error('找不到对应的演出，请核对链接。')
+  const matches = concerts.filter(event => (legacy ? event.id : event.shareId) === id)
+  if (!matches.length) throw new Error('找不到对应的演出，请核对链接。')
+  if (matches.length > 1) throw new Error('演出分享码重复，无法确定要导入的演出。')
+  const [concert] = matches
   if (revision !== String(concert.catalogVersion)) throw new Error('商品目录版本不一致，请使用当前版本重新分享。')
   try {
     const name = new TextDecoder('utf-8', { fatal: true }).decode(decodeBytes(sender))

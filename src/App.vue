@@ -20,13 +20,16 @@ const cleared = ref('')
 function readRoute() {
   if (!ready.value) return
   const route = eventRoute(location.pathname, concerts, active.value.concert)
-  const path = route ? eventPath(route.concert, route.page) : '/'
-  if (location.pathname !== path) history.replaceState(history.state, '', path + location.search + location.hash)
   profile.value = false
   incoming.value = undefined
   section.value = route?.page ?? 'home'
-  if (route) active.value = plans.find(item => item.concert === route.concert)!
-  else document.title = '演出列表 · buppan'
+  if (!route) {
+    document.title = '演出列表 · buppan'
+    return
+  }
+  const path = eventPath(route.concert, route.page)
+  if (location.pathname !== path) history.replaceState(history.state, '', path + location.search + location.hash)
+  active.value = plans.find(item => item.concert === route.concert)!
 }
 
 async function readLink() {

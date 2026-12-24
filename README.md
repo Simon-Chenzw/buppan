@@ -49,7 +49,6 @@ back arrow in the header to return to the directory.
 Hong Kong includes items 01–25. Both Kobe dates share one event at
 `/event/mygo-9th-kobe`, with items 01–18 from the first official merchandise
 sheet. Open **物贩须知** for each day's sale hours, show time and venue rules.
-Links for either day open the shared event. The new Kobe lists start empty.
 
 Tap **去商城选购** or **继续选购** to open the catalog at `/event/<id>/shop`. Each change
 updates your personal list immediately. Tap **查看购物车** to check the items,
@@ -165,10 +164,14 @@ name matches, the buyer can add a separate friend or review the changes
 before replacing an order.
 
 The browser generates the QR code locally. The `#list=` URL fragment contains
-the format version, short concert ID, catalog revision, optional UTF-8 name
-and counts in sorted variant ID order. Version 2 stores sparse index/count
-pairs or packed counts. Names and counts use base64url. Version 1 links
-still work. Keep catalog revisions in sync with the variant set. The receiver
+the format version, concert code, catalog revision, optional UTF-8 name
+and counts in sorted variant ID order. Version 2 uses a unique `shareId`
+made of the first show's local `YYMM` and a short keyword, such as
+`2611mygokb` for Kobe or `2701mygohk` for Hong Kong. Retired two-character
+codes no longer work. Version 1 requires the exact event ID.
+
+Version 2 stores sparse index/count pairs or packed counts. Names and counts
+use base64url. Keep catalog revisions in sync with the variant set. The receiver
 rejects mismatched revisions and checks quantities against local purchase
 limits. Prices, gifts and exchange rates are calculated on the receiving device.
 
@@ -190,7 +193,7 @@ outputs. A release reuses unchanged files and validates new downloads
 against their build hashes before activation.
 When hosting elsewhere, serve `index.html` for direct visits to `/event/*`.
 Older `/shop` and `/cart` links use the last selected show and also need this
-rewrite. Existing `/#list=` links still import into the show encoded in the link.
+rewrite. A `/#list=` link identifies its event through the token.
 
 ## Product images
 
