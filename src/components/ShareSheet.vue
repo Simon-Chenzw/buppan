@@ -4,8 +4,7 @@ import { encode } from 'uqr'
 import type { Plan } from '../usePlanner'
 import type { PurchaseScope } from '../purchaseImage'
 import { listImageLayout } from '../listImage'
-import { encodeList, shareLink } from '../share'
-import { eventPath } from '../routes'
+import { shareLink } from '../share'
 import { useImageShare } from '../useImageShare'
 import Icon from './Icon.vue'
 import ImagePager from './ImagePager.vue'
@@ -40,8 +39,7 @@ const imageDescription = computed(() => {
 const field = useTemplateRef('field')
 const notice = ref('')
 const canShare = typeof navigator.share === 'function'
-const link = computed(() => shareLink(location.origin + eventPath(concert),
-  encodeList(concert, snapshot.value, sender.value)))
+const link = computed(() => shareLink(location.origin, concert, snapshot.value, sender.value))
 watch([sender, handoff], () => {
   notice.value = ''
   field.value?.scrollTo({ left: 0 })

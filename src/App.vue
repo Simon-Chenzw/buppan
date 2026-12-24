@@ -27,7 +27,8 @@ function readRoute() {
     document.title = '演出列表 · buppan'
     return
   }
-  const path = eventPath(route.concert, route.page)
+  // Keep the share path intact until the import is confirmed or dismissed.
+  const path = route.page === 'list' ? location.pathname.replace(/\/$/, '') : eventPath(route.concert, route.page)
   if (location.pathname !== path) history.replaceState(history.state, '', path + location.search + location.hash)
   active.value = plans.find(item => item.concert === route.concert)!
 }
@@ -36,7 +37,7 @@ async function readLink() {
   await nextTick()
   if (location.hash.startsWith(LIST_HASH) && page.value?.prepareImport() !== false) {
     profile.value = false
-    incoming.value = location.hash
+    incoming.value = location.pathname + location.hash
   } else incoming.value = undefined
 }
 
@@ -80,7 +81,8 @@ watch(defaultName, () => {
 
 function closeImport() {
   if (location.hash.startsWith(LIST_HASH)) {
-    history.replaceState(history.state, '', location.pathname + location.search)
+    const path = section.value === 'list' ? eventPath(active.value.concert) : location.pathname
+    history.replaceState(history.state, '', path + location.search)
   }
   incoming.value = undefined
 }
@@ -107,6 +109,7 @@ async function showImported(plan: Plan, guestId: string) {
     <div v-if="profile || incoming !== undefined" class="panels"
       :style="section !== 'home' ? { '--accent': active.concert.themeColor } : {}">
       <ImportSheet v-if="incoming !== undefined" :key="incoming" :input="incoming" :plans="plans"
+        :current="section === 'home' ? undefined : active.concert"
         :unavailable="status === 'unavailable'" @close="closeImport" @imported="showImported" />
       <ProfileSheet v-else :username="username" :default-name="defaultName" :status="status"
         :clear-data="resetProfile" @rename="username = $event" @close="profile = false" />
