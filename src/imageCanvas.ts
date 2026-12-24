@@ -67,12 +67,6 @@ export async function drawRows<T extends { image: string; thumbnail: string }>(
   }
 }
 
-export function png(canvas: HTMLCanvasElement) {
-  return new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('图片生成失败，请重试。')), 'image/png')
-  })
-}
-
 export function painter(ctx: CanvasRenderingContext2D) {
   const font = (size: number, weight = 700) => `${weight} ${size}px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif`
   function textWidth(value: string, size: number) {
@@ -96,7 +90,7 @@ export function painter(ctx: CanvasRenderingContext2D) {
   return { label, box, textWidth }
 }
 
-export async function loadPhoto(url: string, thumbnail: string, signal?: AbortSignal) {
+async function loadPhoto(url: string, thumbnail: string, signal?: AbortSignal) {
   const photo = await loadImage(url, signal)
   if (photo || signal?.aborted || url === thumbnail) return photo
   return loadImage(thumbnail, signal)

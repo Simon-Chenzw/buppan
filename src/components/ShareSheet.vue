@@ -2,12 +2,11 @@
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import { encode } from 'uqr'
 import type { Plan } from '../usePlanner'
-import type { PurchaseScope } from '../imageOrder'
+import { imageOrder, type PurchaseScope } from '../imageOrder'
 import { listImageLayout } from '../listImage'
 import { shareLink } from '../share'
 import { useImageShare } from '../useImageShare'
 import Icon from './Icon.vue'
-import ImagePager from './ImagePager.vue'
 import Sheet from './Sheet.vue'
 import UsernameField from './UsernameField.vue'
 
@@ -24,16 +23,14 @@ const grouped = props.scope === 'group'
 const { count, total, snapshot } = me.selection
 const sender = computed(() => props.username || props.defaultName)
 const handoff = ref(false)
-const { pages, index, current, failed, retry, message, shareable, send } = useImageShare(
+const { current, failed, retry, message, shareable, send } = useImageShare(
   props.plan, computed(() => handoff.value ? '' : sender.value), props.scope,
 )
-const layouts = computed(() => listImageLayout(grouped ? summary.value.lines.length : me.selection.lines.value.length))
-const layout = computed(() => layouts.value[index.value])
+const layout = computed(() => listImageLayout(imageOrder(props.plan, props.scope).rows.length))
 const imageDescription = computed(() => {
-  const page = layouts.value.length > 1 ? `第 ${index.value + 1} 张，` : ''
   const items = grouped ? summary.value : { count: count.value, total: total.value }
   const title = grouped ? `代购汇总，代购人 ${sender.value}` : '物贩清单'
-  return `${concert.fullName} · ${title}，${page}共 ${items.count} 件，合计 ${currency.format(items.total)}`
+  return `${concert.fullName} · ${title}，共 ${items.count} 件，合计 ${currency.format(items.total)}`
 })
 const field = useTemplateRef('field')
 const notice = ref('')
@@ -105,9 +102,6 @@ async function shareLinkWithBuyer() {
 
 <template>
   <Sheet class="share-sheet" :title="grouped ? '代购分享图' : '分享我的清单'" @close="$emit('close')">
-    <template v-if="!handoff && layouts.length > 1" #actions>
-      <ImagePager v-model="index" :pages="layouts.length" :disabled="!current" />
-    </template>
     <div class="share-panel" :class="{ grouped }">
       <p v-if="grouped" class="scope">
         {{ orders.some(order => order.id === me.id) ? '含我的清单' : '仅朋友的清单' }} · 仅显示你的用户名
@@ -122,12 +116,12 @@ async function shareLinkWithBuyer() {
         <p>{{ concert.fullName }} · {{ count }} 件 · {{ currency.format(total) }}</p>
         <img v-if="qr" class="share-qr" :src="qr" alt="扫码导入代购清单" />
         <div class="share-actions">
-          <a v-if="qr" :href="qr" :download="concert.id + '-list.png'"><Icon name="download" />保存二维码</a>
+          <a v-if="qr" :href="qr" :download="concert.id + '-list-qr.png'"><Icon name="download" />保存二维码</a>
           <button v-if="canShare" @click="shareLinkWithBuyer"><Icon name="share" />分享链接</button>
         </div>
       </template>
-      <div v-else-if="layout" class="poster">
-        <div :key="index" class="poster-window"
+      <div v-else class="poster">
+        <div class="poster-window"
           :style="{ aspectRatio: layout.width + ' / ' + layout.height }">
           <img v-if="current" :src="current.url" class="list-image" :alt="imageDescription" />
           <p v-else class="progress" role="status">{{ failed ? '图片生成失败，请重试。' : '正在生成清单图片…' }}</p>
@@ -145,15 +139,15 @@ async function shareLinkWithBuyer() {
         <p role="status">{{ notice || '对方打开后可导入代购清单，修改后需重新发送。' }}</p>
       </div>
       <div v-else-if="current" class="image-actions">
-        <a v-if="!shareable.length" class="cancel" :href="current.url" target="_blank" rel="noopener">
+        <a v-if="!shareable" class="cancel" :href="current.url" target="_blank" rel="noopener">
           <Icon name="zoom" />查看原图
         </a>
-        <a class="save-image" :class="shareable.length ? 'cancel' : 'primary'"
+        <a class="save-image" :class="shareable ? 'cancel' : 'primary'"
           :href="current.url" :download="current.file.name">
-          <Icon name="download" />{{ pages.length > 1 ? '保存本张' : '保存图片' }}
+          <Icon name="download" />保存图片
         </a>
-        <button v-if="shareable.length" class="primary share-image" @click="send">
-          <Icon name="share" />{{ shareable.length > 1 ? '分享全部图片' : pages.length > 1 ? '分享本张' : '分享图片' }}
+        <button v-if="shareable" class="primary share-image" @click="send">
+          <Icon name="share" />分享图片
         </button>
       </div>
       <button v-else class="primary wide" :disabled="!failed" @click="retry++">{{ failed ? '重新生成' : '正在生成…' }}</button>
@@ -181,6 +175,7 @@ async function shareLinkWithBuyer() {
   width: 100%;
   max-height: clamp(180px, 90dvh - 286px, 458px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--page);
   border-radius: 10px;
   box-shadow: 0 1px 9px #10386f1f;

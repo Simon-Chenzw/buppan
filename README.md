@@ -133,7 +133,7 @@ Tap **采购图** in **我的清单** for your own items or in **代购清单**
 for the combined order. The combined image follows the **一起买** switch.
 It adds up identical variants before formatting the image.
 
-Purchase images combine styles or sizes into one row only when
+Purchase and share images combine styles or sizes into one row only when
 the entire set is selected at the same quantity and unit price. Five styles
 at two each take one row and count as ten items. If one style has three,
 all five appear on separate rows. Partial sets, different packaging and
@@ -152,14 +152,13 @@ press and hold the image to save it to your photo library.
 
 Tap **分享图** on either list. From **我的清单** or the cart's **分享**
 button, the image shows your name and personal order. From **代购清单**,
-each page shows your username as the organizer, even if **一起买** is off.
+the image shows your username as the organizer, even if **一起买** is off.
 The image includes the number of buyers and combined quantities for each
 variant. Friends' names, individual allocations and import links stay private.
 
-Both images include the show, items, quantities and prices. Tap **分享图片**
-to send the PNG via your device's share sheet, or **保存图片** to download it.
-Images are 1080 pixels wide and show up to 12 variants each. On devices that
-support sharing several files, you can send all pages at once.
+Both share images include the show, items, quantities and prices. Tap
+**分享图片** to send the entire list as one PNG via your device's share
+sheet, or **保存图片** to download it.
 
 Changing the name in the share sheet automatically saves it to your profile
 for all shows in this browser. You can also set it from the profile button.
