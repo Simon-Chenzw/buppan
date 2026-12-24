@@ -16,7 +16,7 @@ const emit = defineEmits<{
   open: [mode: 'clear' | 'share' | 'add' | 'purchaseImage']
   import: []
   select: [id: string]
-  zoom: [product: Product, variant: Variant]
+  details: [product: Product, variant: Variant]
 }>()
 const view = defineModel<ListView>('view', { required: true })
 const { concert, me, friends, orders, summary } = props.plan
@@ -76,7 +76,7 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
       </div>
       <OrderRoster v-if="grouped" :plan="plan" @select="emit('select', $event)" @own="switchTo('mine')" />
       <div v-else-if="count" class="product-list">
-        <OrderItems :plan="plan" :person="me" hide-gift @zoom="(product, variant) => emit('zoom', product, variant)" />
+        <OrderItems :plan="plan" :person="me" hide-gift @details="(product, variant) => emit('details', product, variant)" />
       </div>
       <div v-else class="empty-list">
         <button class="samples" aria-label="浏览本场商品" @click="emit('shop')">
@@ -164,7 +164,7 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
 .product-list :deep(.line) { margin: 0; border-radius: 0; padding: 10px 0; gap: 12px; }
 .product-list :deep(.line + .line) { border-top: 1px solid var(--line); }
 .product-list :deep(.thumb) { height: clamp(76px, 22vw, 94px); }
-.product-list :deep(.line-info p) { margin: 2px 0; }
+.product-list :deep(.variant-text) { margin: 2px 0; }
 .product-list :deep(.stepper button) { border-radius: 50%; background: var(--tint); box-shadow: none; }
 .product-list :deep(.stepper button:last-child:enabled) { background: var(--accent); }
 .product-list :deep(.stepper button:disabled) { background: #f1f4f9; }
@@ -214,10 +214,12 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
   .list-nav { padding-top: 6px; }
   .list-heading { margin-bottom: 4px; }
   .list-heading > .gift { order: 1; width: 54%; margin-top: 0; padding: 7px 10px; }
-  .product-list :deep(.line) { padding: 6px 0; }
+  .product-list :deep(.line) { padding: 6px 0; grid-template-columns: minmax(0, 1fr) auto; }
   .product-list :deep(.thumb) { width: 64px; height: 64px; }
-  .product-list :deep(.line-info) { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; }
-  .product-list :deep(.line-controls) { grid-area: 1 / 2 / 3 / 3; }
+  .product-list :deep(.line-info) { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 8px; }
+  .product-list :deep(.variant-text) { grid-column: 1 / 3; }
+  .product-list :deep(.line-info b) { grid-area: 1 / 3 / 3 / 4; }
+  .product-list :deep(.stepper) { grid-area: 1 / 2; align-self: center; }
   .populated .list-actions { width: 62%; }
   .populated { padding-top: 4px; }
   .empty-list { display: grid; grid-template-columns: auto auto; column-gap: 4vw; text-align: left; padding-block: 0; }

@@ -45,7 +45,7 @@ a { color: var(--accent); }
   --list-width: min(700px, 100% - 2 * (var(--safe-side) + var(--gutter)));
 }
 .wrap { width: min(1240px, 100% - 2 * (var(--safe-side) + var(--gutter))); margin-inline: auto; }
-.topbar, .details, .tabs, nav, .tools, .layouts, .search, .limits, .line, .option, .line-controls {
+.topbar, .details, .tabs, nav, .tools, .layouts, .search, .limits, .option {
   display: flex;
   align-items: center;
 }
@@ -245,7 +245,7 @@ input::placeholder { color: #7789a5; font-size: 14px; }
 
 .detail { padding: 0 0 12px; border-bottom: 1px solid var(--line); }
 .detail.compact { display: flex; align-items: center; gap: 12px; }
-.enlarged, .option-image, .thumb { cursor: zoom-in; }
+.enlarged, .option-image { cursor: zoom-in; }
 .enlarged { display: block; position: relative; width: 100%; margin-bottom: 8px; }
 .enlarged .product-image { height: auto; max-height: min(29dvh, 240px); }
 .enlarged .icon {
@@ -265,12 +265,12 @@ input::placeholder { color: #7789a5; font-size: 14px; }
 .description { flex: 1; font-size: 13px; color: var(--muted); }
 .limits { margin-top: 4px; font-size: 14px; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
 .limits b { color: var(--accent); font: 700 19px system-ui, sans-serif; }
-.line, .option, .line-controls { justify-content: space-between; gap: 10px; }
+.line, .option { justify-content: space-between; gap: 10px; }
 .line, .option.chosen { border-radius: 14px; }
 .line { padding: 10px; margin-top: 10px; background: white; }
 .thumb { width: min(21vw, 94px); height: 80px; flex: none; }
 .line-info, .option-info { flex: 1; min-width: 0; }
-.line-info p, .option p { margin: 3px 0; font-size: 13px; color: var(--muted); }
+.variant-text, .option p { margin: 3px 0; font-size: 13px; color: var(--muted); }
 .line-info b { font: 700 16px system-ui, sans-serif; }
 .code { font: 650 13px system-ui, sans-serif; background: var(--tint); color: var(--accent); border-radius: 6px; padding: 1px 6px; margin-right: 4px; }
 .option { padding: 8px; margin: 6px -4px; gap: 14px; }
@@ -338,7 +338,6 @@ input::placeholder { color: #7789a5; font-size: 14px; }
   .thumb { width: 18vw; }
   .option-image { width: 54px; height: 58px; }
   .option { gap: 10px; }
-  .line-controls { gap: 4px; }
   .tabs .search-toggle { width: 40px; }
 }
 .kobe .artwork {

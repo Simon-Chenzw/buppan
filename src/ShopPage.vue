@@ -1,20 +1,16 @@
 <script setup lang="ts">
-import { computed, nextTick, onDeactivated, ref, shallowRef } from 'vue'
+import { computed, nextTick, ref, shallowRef } from 'vue'
 import type { Person } from './useGroup'
 import type { Plan } from './usePlanner'
 import type { Exchange } from './useExchange'
-import { limitText, matchesProduct, variantName, type Product, type Variant } from './catalog'
+import { matchesProduct, type Product } from './catalog'
 import Icon from './components/Icon.vue'
 import GiftProgress from './components/GiftProgress.vue'
 import OrderTotal from './components/OrderTotal.vue'
 import ProductCard from './components/ProductCard.vue'
-import ProductImage from './components/ProductImage.vue'
-import QuantityStepper from './components/QuantityStepper.vue'
-import Sheet from './components/Sheet.vue'
-import SizeGuide from './components/SizeGuide.vue'
 
 const props = defineProps<{ plan: Plan; draft?: Person; exchange: Exchange }>()
-defineEmits<{ cart: []; zoom: [product: Product, variant?: Variant] }>()
+defineEmits<{ cart: []; details: [product: Product] }>()
 
 const { concert, me, currency } = props.plan
 const { products, members } = concert
@@ -23,8 +19,6 @@ const count = computed(() => selection.value.count.value)
 const total = computed(() => selection.value.total.value)
 // A friend may want to save a draft after removing its last item.
 const showCheckout = computed(() => count.value > 0 || !!props.draft)
-const panel = shallowRef<Product>()
-onDeactivated(() => { panel.value = undefined })
 
 const categories = ['全部分类', ...new Set(products.map(p => p.category))]
 const section = shallowRef<typeof concert.sections[number]>()
@@ -34,15 +28,11 @@ const searchInput = ref<HTMLInputElement>()
 const query = ref('')
 const layout = ref<'grid' | 'list'>('grid')
 
-function member(variant: Variant) {
-  return variant.style ? members[variant.style] : undefined
-}
-
 const filtered = computed(() => products.filter(product =>
   (!section.value || section.value.series.includes(product.series))
   && (category.value === categories[0] || product.category === category.value)
   && (matchesProduct(product, query.value)
-    || product.variants.some(v => member(v)?.name.includes(query.value.trim()))),
+    || product.variants.some(v => v.style && members[v.style]?.name.includes(query.value.trim()))),
 ))
 
 function clearSearch() {
@@ -56,14 +46,6 @@ async function toggleSearch() {
   await nextTick()
   searchInput.value?.focus()
 }
-
-const variedPrices = computed(() => {
-  const variants = panel.value?.variants
-  return variants?.some(v => v.price !== variants[0].price)
-})
-const subtotal = computed(() => panel.value?.variants.reduce(
-  (sum, variant) => sum + variant.price * selection.value.quantity(variant), 0,
-) ?? 0)
 </script>
 
 <template>
@@ -100,7 +82,7 @@ const subtotal = computed(() => panel.value?.variants.reduce(
 
     <section v-if="filtered.length" class="wrap products" :class="layout" aria-label="物贩商品">
       <ProductCard v-for="product in filtered" :key="product.id" :product="product" :currency="currency"
-        :count="selection.productCount(product)" @open="panel = product" @add="selection.change(product, product.variants[0], 1)" />
+        :count="selection.productCount(product)" @open="$emit('details', product)" @add="selection.change(product, product.variants[0], 1)" />
     </section>
     <div v-else class="empty">
       <Icon name="search" />
@@ -121,40 +103,4 @@ const subtotal = computed(() => panel.value?.variants.reduce(
       </button>
     </OrderTotal>
   </footer>
-
-  <Sheet v-if="panel" :title="panel.shortName ?? panel.name" :code="panel.id.padStart(2, '0')" @close="panel = undefined">
-    <div class="detail" :class="{ compact: member(panel.variants[0]) }">
-      <button class="enlarged" :aria-label="'放大 ' + panel.name" @click="$emit('zoom', panel)">
-        <ProductImage :product="panel" />
-        <Icon name="zoom" />
-      </button>
-      <div class="description">
-        <p>{{ panel.series }}<template v-if="panel.shortName"> · {{ panel.name }}</template></p>
-        <div class="limits">
-          <b v-if="!variedPrices">{{ currency.format(panel.variants[0].price) }}</b>
-          <span v-if="limitText(panel)">{{ limitText(panel) }}<template v-if="panel.exclusive">，单枚和整盒二选一</template></span>
-        </div>
-        <p v-if="panel.note">{{ panel.note }}</p>
-      </div>
-    </div>
-    <SizeGuide v-if="panel.sizeGuide" :guide="panel.sizeGuide" />
-    <div v-for="variant in panel.variants" :key="variant.id" class="option" :class="{ chosen: selection.quantity(variant) }">
-      <button v-if="variant.image" class="option-image" :aria-label="'放大 ' + variantName(variant)"
-        @click="$emit('zoom', panel, variant)">
-        <ProductImage :product="panel" :variant="variant" />
-      </button>
-      <div class="option-info">
-        <strong>{{ member(variant)?.name || variantName(variant) || '数量' }}</strong>
-        <p v-if="member(variant)"><i :style="{ background: member(variant)?.color }"></i>{{ variantName(variant) }}</p>
-        <b v-if="variedPrices">{{ currency.format(variant.price) }}</b>
-        <p v-if="variant.bonus && selection.quantity(variant)">赠{{ variant.bonus }} × {{ selection.quantity(variant) }}</p>
-      </div>
-      <QuantityStepper :label="panel.name + variantName(variant)" :count="selection.quantity(variant)"
-        :can-add="selection.canAdd(panel, variant)" @change="selection.change(panel, variant, $event)" />
-    </div>
-    <template #footer="{ close }">
-      <div class="total"><bdi v-if="draft">{{ draft.name }}</bdi> 已选 {{ selection.productCount(panel) }} 件<strong>{{ currency.format(subtotal) }}</strong></div>
-      <button class="primary" @click="close"><Icon name="check" />确认选择</button>
-    </template>
-  </Sheet>
 </template>
