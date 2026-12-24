@@ -8,14 +8,17 @@ import { useSelection } from '../src/useSelection.ts'
 const [hongKong, kobe] = concerts
 const items = { '1-box': 2, '2-1': 1, '15-black-xl': 2 }
 
-test('published event codes are stable and small orders have short share codes', () => {
-  assert.deepEqual(concerts.map(c => c.shareId), ['hk', 'kb'])
-  const codes = concerts.flatMap(c => [c.shareId, ...(c.legacyShareIds ?? [])])
-  assert.equal(new Set(codes).size, codes.length)
+test('published event codes are unique and start with the first performance’s local YYMM', () => {
+  assert.equal(hongKong.shareId, '2701mygohk')
+  assert.equal(kobe.shareId, '2611mygokb')
+  assert.equal(new Set(concerts.map(c => c.shareId)).size, concerts.length)
   for (const concert of concerts) {
-    assert.ok(encodeList(concert, { 4: 1 }).length <= 12)
+    const month = concert.performances[0].date.slice(2, 7).replace('-', '')
+    assert.equal(concert.shareId.slice(0, 4), month)
+    assert.match(concert.shareId.slice(4), /^[a-z][a-z0-9]*$/)
+    assert.ok(encodeList(concert, { 4: 1 }).length <= concert.shareId.length + 10)
   }
-  assert.ok(encodeList(hongKong, items).length <= 18)
+  assert.ok(encodeList(hongKong, items).length <= hongKong.shareId.length + 16)
 })
 
 test('production handoffs use the custom domain while previews stay on their own origin', () => {
@@ -28,21 +31,25 @@ test('production handoffs use the custom domain while previews stay on their own
   assert.deepEqual(decodeList(legacy + '/#list=' + token, concerts).quantities, items)
 })
 
-test('previously shared links still resolve to their original concert and quantities', () => {
+test('version 1 links require the exact event ID', () => {
   const hk = '1.mygo-9th-hk.1..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAA'
   assert.deepEqual(decodeList('#list=' + hk, concerts), { concert: hongKong, name: '', quantities: { 4: 1 } })
   for (const day of [1, 2]) {
-    const path = 'mygo-9th-kobe-day' + day
-    const original = '1.' + path + '.1.54Gv.AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgoAAAA'
-    const compact = '2.k' + day + '.1.54Gv.AwABIQIiCg'
-    for (const token of [original, compact]) {
-      const decoded = decodeList('https://buppan.gokoruri.com/event/' + path + '#list=' + token, concerts)
-      assert.equal(decoded.concert, kobe)
-      assert.equal(decoded.name, '灯')
-      assert.deepEqual(decoded.quantities, { '6-pack': 10, '6-box': 2, '1-1': 1 })
-      assert.equal(encodeList(decoded.concert, decoded.quantities, decoded.name), '2.kb.1.54Gv.AwABIQIiCg')
-      assert.throws(() => decodeList(token.slice(0, -2), concerts))
-    }
+    const old = '1.mygo-9th-kobe-day' + day + '.1.54Gv.AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgoAAAA'
+    assert.throws(() => decodeList(old, concerts), /找不到对应的演出/)
+  }
+})
+
+test('only an exact, unique dated code can select an event', () => {
+  const order = { '6-pack': 10, '6-box': 2, '1-1': 1 }
+  const token = encodeList(kobe, order, '灯')
+  assert.equal(token, '2.2611mygokb.1.54Gv.AwABIQIiCg')
+  const otherMonth = { ...kobe, id: 'later', shareId: '2701mygokb' }
+  const sameMonth = { ...kobe, id: 'other', shareId: '2611mygohk' }
+  assert.equal(decodeList(token, [otherMonth, sameMonth, kobe]).concert, kobe)
+  assert.throws(() => decodeList(token, [kobe, { ...kobe, id: 'collision' }]), /分享码重复/)
+  for (const code of ['kb', 'k1', 'k2', 'hk', '2611', 'mygokb', '2612mygokb']) {
+    assert.throws(() => decodeList(token.replace(kobe.shareId, code), concerts), /找不到对应的演出/)
   }
 })
 
@@ -65,7 +72,7 @@ test('packed quantities round-trip at each width and reject truncation or nonzer
 
 test('partial, duplicate, out-of-order and unknown item indexes are rejected', () => {
   for (const data of [[2, 0, 1], [2, 1, 2, 1, 1], [2, 1, 2, 0, 1], [1, 67, 1], [1, 0, 0], [0, 3, 1]]) {
-    assert.throws(() => decodeList('2.hk.1..' + Buffer.from(data).toString('base64url'), concerts))
+    assert.throws(() => decodeList('2.' + hongKong.shareId + '.1..' + Buffer.from(data).toString('base64url'), concerts), /清单链接无效/)
   }
 })
 

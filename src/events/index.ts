@@ -12,10 +12,8 @@ interface Performance {
 
 export interface Concert {
   id: string
-  /** Stable across catalog updates. Never reuse a published share ID. */
+  /** First performance's local YYMM + short keyword. Never reuse a published ID. */
   shareId: string
-  legacyIds?: string[]
-  legacyShareIds?: string[]
   catalogVersion: number
   name: string
   location: string
