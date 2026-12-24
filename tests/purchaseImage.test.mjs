@@ -97,6 +97,41 @@ test('each page uses the full total with no gaps, duplicates or reordered varian
   assert.equal(pages.flatMap(p => p.items).reduce((sum, item) => sum + item.count, 0), count)
 })
 
+test('only equally ordered complete sets merge after summing across buyers', () => {
+  const plan = makePlan()
+  const stand = hk.products.find(p => p.id === '2')
+  const all = Object.fromEntries(stand.variants.map(v => [v.id, 1]))
+  plan.me.selection.restore({ '2-1': 1, '2-2': 1 })
+  plan.addPerson('甲', { '2-3': 1, '2-4': 1, '2-5': 1 })
+  assert.deepEqual(purchaseImagePages(plan, 'mine')[0].items.map(i => i.code), ['2-1', '2-2'])
+  const image = purchaseImagePages(plan, 'group')[0]
+  assert.equal(image.items.length, 1)
+  const [row] = image.items
+  assert.deepEqual([row.code, row.detail, row.image, row.count], ['02', '全5款 · 各1件', stand.image, 5])
+  assert.deepEqual([image.orderCount, image.orderTotal], [5, 600])
+  assert.equal(plan.summary.value.lines.length, 5)
+  plan.addPerson('乙', { ...all, '2-4': 2 })
+  const mixed = purchaseImagePages(plan, 'group')[0]
+  assert.equal(mixed.items.length, 5)
+  assert.deepEqual(mixed.items.map(i => [i.code, i.count]), [
+    ['2-1', 2], ['2-2', 2], ['2-3', 2], ['2-4', 3], ['2-5', 2],
+  ])
+  assert.ok(mixed.items.every(i => !i.full))
+  assert.deepEqual([mixed.orderCount, mixed.orderTotal], [11, 1320])
+  assert.equal(row.count, 5)
+})
+
+test('complete size runs state the sizes while different packages keep their own rows', () => {
+  const plan = makePlan(kobe)
+  plan.me.selection.restore({ '1-1': 1, '1-2': 1, '1-3': 1, '6-pack': 1, '6-box': 1 })
+  const image = purchaseImagePages(plan, 'mine')[0]
+  assert.deepEqual(image.items.map(i => [i.detail, i.count]), [['M/L/XL · 各1件', 3], ['单包', 1], ['整盒', 1]])
+  assert.equal(image.orderCount, 5)
+  plan.me.selection.restore({ '1-1': 1, '1-2': 2, '1-3': 1 })
+  assert.deepEqual(purchaseImagePages(plan, 'mine')[0].items.map(i => [i.detail, i.count]),
+    [['M', 1], ['L', 2], ['XL', 1]])
+})
+
 test('a draft changes future pages only after confirmation and leaves earlier snapshots intact', () => {
   const plan = makePlan()
   const friend = plan.addPerson('朋友甲', { 4: 1 })

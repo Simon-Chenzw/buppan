@@ -1,8 +1,7 @@
-import { printedNumber, variantName } from './catalog.ts'
+import { imageOrder, type PurchaseScope } from './imageOrder.ts'
 import { drawPhoto, loadPhoto, painter, png } from './imageCanvas.ts'
 import type { Plan } from './usePlanner'
 
-export type PurchaseScope = 'mine' | 'group'
 const width = 1080
 const footer = 144
 const maxItems = 8
@@ -12,22 +11,9 @@ const ink = '#10264a'
 // of buyers, allocations and warnings stay in the planner.
 export function purchaseImagePages(plan: Plan, scope: PurchaseScope) {
   const { concert, currency } = plan
-  const combined = scope === 'group' ? plan.summary.value : undefined
-  const selection = plan.me.selection
-  const lines = combined?.lines ?? selection.lines.value
-  const orderCount = combined?.count ?? selection.count.value
-  const orderTotal = combined?.total ?? selection.total.value
-  const items = lines.map(({ product, variant, count }) => {
-    const style = concert.members[variant.style ?? '']?.name ?? variant.style
-    return {
-      id: variant.id, count,
-      code: printedNumber(variant) ?? product.id.padStart(2, '0'),
-      title: product.shortName ?? product.name,
-      detail: variantName({ ...variant, style }),
-      image: variant.image ?? product.image,
-      thumbnail: product.thumbnail.src,
-    }
-  })
+  const { rows, count: orderCount, total: orderTotal } = imageOrder(plan, scope)
+  // No unit prices, subtotals or buyer information on the seller's copy.
+  const items = rows.map(({ price, subtotal, series, ...item }) => item)
   const pages = Math.ceil(items.length / maxItems)
   const offset = (i: number) => Math.ceil(i * items.length / pages)
   const rowHeight = items.length <= 2 ? 264 : 202
@@ -74,7 +60,8 @@ export async function renderPurchaseImage(page: PurchasePage, signal?: AbortSign
         label(item.title, 426, y, 48, ink, 420)
       }
       box(870, y - 56, 180, 112, 22, accent)
-      label('×' + item.count, 960, y, 76, 'white', 158, 800, 'center')
+      const quantity = item.full ? `共${item.count}件` : '×' + item.count
+      label(quantity, 964, y, item.full ? 47 : 64, 'white', 162, 800, 'center')
     })
 
     const y = height - footer / 2

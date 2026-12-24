@@ -131,7 +131,13 @@ only the original total appears. No exchange rate table is bundled with the app.
 
 Tap **采购图** in **我的清单** for your own items or in **代购清单**
 for the combined order. The combined image follows the **一起买** switch.
-It adds up identical variants and keeps sizes, colours and packaging separate.
+It adds up identical variants before formatting the image.
+
+Purchase images combine styles or sizes into one row only when
+the entire set is selected at the same quantity and unit price. Five styles
+at two each take one row and count as ten items. If one style has three,
+all five appear on separate rows. Partial sets, different packaging and
+products with multiple colours and sizes also keep separate rows.
 
 The browser generates 1080-pixel-wide PNGs locally. Each page shows up to
 eight rows with the item number, photo, variant, name and quantity. The footer
