@@ -1,97 +1,161 @@
-import { drawPhoto, drawRows, imageSize, imageWidth as width, loadImage, painter, renderPng } from './imageCanvas.ts'
+import { drawRows, imageWidth as width, loadImage, renderPng } from './imageCanvas.ts'
 import { imageOrder, type PurchaseScope } from './imageOrder.ts'
+import { drawQr, encodeQr } from './qr.ts'
+import { eventPath } from './routes.ts'
+import { shareLink, shareOrigin } from './share.ts'
+import { banner, listImageLayout, rail, right, shareFont, textLeft, wrapText } from './shareLayout.ts'
+import { drawSharePhoto } from './sharePhoto.ts'
 import type { Plan } from './usePlanner'
 
-const header = 276
-const itemsTop = header + 112
-const footer = 162
-const ink = '#13294c'
-const muted = '#526987'
-
-// Balance the two lines by rendered width, preferring a space near the middle.
-function showHeading(name: string, measure: (text: string) => number) {
-  const width = measure(name)
-  if (width <= 430 || !Intl.Segmenter) return [name]
-  let split = 0
-  let best = Infinity
-  for (const { index, segment } of new Intl.Segmenter().segment(name)) {
-    if (!index) continue
-    const gap = Math.abs(measure(name.slice(0, index)) - width / 2)
-    const score = segment.trim() ? gap : gap - width * 0.15
-    if (score < best) {
-      split = index
-      best = score
-    }
-  }
-  return [name.slice(0, split).trimEnd(), name.slice(split).trimStart()]
+const fallback = {
+  ink: '#152e59', sky: '#132d66', wash: '#21468b', qr: ['#067485', '#2055b0', '#6e40a0'],
+  artLeft: 466, qrTop: 154, crop: undefined,
 }
 
-// The share sheet reserves this space while the image loads or the sender changes.
-export function listImageLayout(length: number) {
-  const rowHeight = length === 1 ? 348 : length === 2 ? 280 : 236
-  return { ...imageSize(itemsTop + length * rowHeight + footer), rowHeight }
+type Layout = ReturnType<typeof listImageLayout>
+type Concert = Plan['concert']
+
+function gradient(ctx: CanvasRenderingContext2D, x: number, end: number, startColor: string, endColor: string) {
+  const fill = ctx.createLinearGradient(x, 0, end, 0)
+  fill.addColorStop(0, startColor)
+  fill.addColorStop(1, endColor)
+  return fill
+}
+
+function measureText(ctx: CanvasRenderingContext2D) {
+  return (value: string, size: number, weight = 700) => {
+    ctx.font = shareFont(size, weight)
+    return ctx.measureText(value).width
+  }
+}
+
+function drawHeading(ctx: CanvasRenderingContext2D, concert: Concert, layout: Layout,
+  total: string, qr: ReturnType<typeof encodeQr>, cover?: HTMLImageElement) {
+  const theme = concert.shareImage ?? fallback
+  const { ink, sky, wash, artLeft, crop } = theme
+  const { head, side, qrLeft, summaryRight, names, stacked, titleWidth, amountWidth } = layout
+  const measure = measureText(ctx)
+  function text(value: string, x: number, y: number, size: number, color: string, max: number,
+    weight = 700, align: CanvasTextAlign = 'left') {
+    const fit = Math.min(size, Math.max(30, Math.floor(size * max / measure(value, size, weight))))
+    ctx.fillStyle = color
+    ctx.textAlign = align
+    ctx.font = shareFont(fit, weight)
+    ctx.fillText(value, x, y, max)
+  }
+
+  ctx.fillStyle = gradient(ctx, 0, 418, sky, wash)
+  ctx.fillRect(0, 0, width, banner)
+  if (cover) {
+    const w = width - artLeft
+    const sw = crop?.width ?? Math.min(cover.naturalWidth, cover.naturalHeight * w / banner)
+    const sh = sw * banner / w
+    ctx.drawImage(cover, crop?.x ?? (cover.naturalWidth - sw) / 2, crop?.y ?? (cover.naturalHeight - sh) / 2,
+      sw, sh, artLeft, 0, w, banner)
+    ctx.fillStyle = gradient(ctx, artLeft, artLeft + 65, wash, wash + '00')
+    ctx.fillRect(artLeft, 0, 65, banner)
+  }
+  const titleSpace = artLeft - 42
+  const show = wrapText(concert.name, titleSpace, v => measure(v, 35))
+  const nameSize = show.length === 1 ? 49 : Math.min(40, 120 / show.length)
+  show.forEach((line, i) => text(line, 44, (show.length === 1 ? 89 : 78) + (i - (show.length - 1) / 2) * nameSize,
+    nameSize, 'white', titleSpace))
+  if (concert.edition) text(concert.edition, 46, 161, 38, 'white', 135)
+  const dateX = concert.edition ? 195 : 46
+  text(concert.dateLabel, dateX, 164, 37, '#edfbff', artLeft - dateX + 10, 500)
+
+  // Reserve the entire QR above the merchandise, even on a one-item list.
+  drawQr(ctx, qr, qrLeft, head - side - 12, side, theme.qr)
+  const cy = (banner + head) / 2
+  if (stacked) {
+    names.forEach((line, i) => text(line, 46, cy - 37 + (i - (names.length - 1) / 2) * 48,
+      names.length === 1 ? 43 : 36, ink, summaryRight - 46))
+    const totalY = cy + 36 + (names.length - 1) * 21
+    text('合计', 46, totalY, 34, ink, 84, 500)
+    text(total, 136, totalY, 56, concert.themeColor, summaryRight - 136)
+  } else {
+    text(names[0], 46, cy - 3, 48, ink, titleWidth)
+    text('合计', summaryRight - amountWidth - 21, cy, 34, ink, 84, 500, 'right')
+    text(total, summaryRight, cy, 60, concert.themeColor, amountWidth + 1, 700, 'right')
+  }
+  ctx.fillStyle = ink + '22'
+  ctx.fillRect(0, head - 2, width, 2)
+}
+
+async function drawItems(ctx: CanvasRenderingContext2D, concert: Concert, layout: Layout, signal?: AbortSignal) {
+  const { ink, qr, wash } = concert.shareImage ?? fallback
+  const { head, layoutHeight, items } = layout
+  const tint = ctx.createLinearGradient(0, head, rail, layoutHeight)
+  tint.addColorStop(0, qr[0] + '13')
+  tint.addColorStop(0.52, concert.themeColor + '12')
+  tint.addColorStop(1, qr[2] + '0f')
+  ctx.fillStyle = tint
+  ctx.fillRect(0, head, rail, layoutHeight - head)
+
+  ctx.textBaseline = 'alphabetic'
+  function write(value: string, x: number, y: number, size: number, color: string, weight = 700,
+    align: CanvasTextAlign = 'left') {
+    ctx.font = shareFont(size, weight)
+    ctx.textAlign = align
+    ctx.fillStyle = color
+    const m = ctx.measureText(value)
+    ctx.fillText(value, x, Math.round(y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2))
+    return m.width
+  }
+  await drawRows(items, (item, index, photo) => {
+    const { top, mid, count, titles, details, extent, colors, swatchWidth } = item
+    if (index) {
+      ctx.fillStyle = wash + '26'
+      ctx.fillRect(textLeft, top - 1, right - textLeft, 2)
+    }
+    drawSharePhoto(ctx, photo, item.image, rail / 2, mid)
+    const qty = write(String(count), right, mid, 64, concert.themeColor, 700, 'right')
+    write('×', right - qty - 12, mid, 45, concert.themeColor, 500, 'right')
+    let y = mid - extent / 2 + 30
+    for (const title of titles) {
+      write(title, textLeft, y, 49, ink)
+      y += 60
+    }
+    y += 6
+    colors.forEach((color, i) => {
+      ctx.fillStyle = color
+      ctx.beginPath()
+      ctx.arc(textLeft + 12 + i * (swatchWidth - 10) / colors.length, y, 12, 0, 2 * Math.PI)
+      ctx.fill()
+    })
+    for (const detail of details) {
+      write(detail, textLeft + swatchWidth, y, 40, ink + 'c7', 500)
+      y += 52
+    }
+  }, signal)
 }
 
 export async function createListImage(plan: Plan, sender: string, signal?: AbortSignal,
   scope: PurchaseScope = 'mine'): Promise<File> {
   signal?.throwIfAborted()
   const { concert, currency } = plan
-  // Capture the entire order before awaiting images.
-  const combined = scope === 'group'
-  const { rows, variants, count, total } = imageOrder(plan, scope)
+  const { rows, total } = imageOrder(plan, scope)
   if (!rows.length) throw new Error('请先选择商品。')
-  const name = sender || '我'
-  const title = concert.edition + (combined ? '代购汇总' : '物贩清单')
-  const totals = combined ? `合计  ${plan.orders.value.length} 人 · ${count} 件` : `全单合计  ${count} 件`
-  const filePrefix = combined ? 'group-list' : 'list'
-  const layout = listImageLayout(rows.length)
-  const { rowHeight, layoutHeight: height } = layout
-  const accent = concert.themeColor
-  const colors = Object.values(concert.members)
+
+  // Freeze the QR and order together before loading any artwork. Shared group
+  // images take viewers to the shop and never encode a participant's order.
+  const grouped = scope === 'group'
+  const origin = document.location.origin
+  const link = grouped ? shareOrigin(origin) + eventPath(concert, 'shop')
+    : shareLink(origin, concert, plan.me.selection.snapshot.value, sender)
+  const qr = encodeQr(link)
+  const title = (sender || '我') + (grouped ? '的代购清单' : '的清单')
+  const amount = currency.formatToParts(total).map(part => part.type === 'currency'
+    ? (concert.currency === 'JPY' ? '¥' : part.value) + ' ' : part.value).join('')
+  const measure = document.createElement('canvas').getContext('2d')
+  if (!measure) throw new Error('当前浏览器无法生成图片。')
+  const layout = listImageLayout(rows, title, amount, qr.size, (concert.shareImage ?? fallback).qrTop, measureText(measure))
   const cover = await loadImage(concert.artwork, signal)
-  return renderPng(`${concert.id}-${filePrefix}.png`, layout, async ctx => {
-    const { label, box, textWidth } = painter(ctx)
-    const heading = showHeading(concert.name, text => textWidth(text, 38))
-    const bottom = height - footer
-    box(0, 0, width, height, 0, '#eff4fb')
-    box(0, 0, width, header, 0, accent)
-    if (cover) {
-      // Keep the group visible beside the title panel.
-      const [x, y, w, h] = concert.artworkLayout === 'yokohama' ? [0, 90, 1440, 611]
-        : concert.artworkLayout === 'kobe' ? [410, 66, 755, 320] : [290, 28, 910, 386]
-      ctx.drawImage(cover, x, y, w, h, 430, 0, 650, header)
-    }
-    const shade = ctx.createLinearGradient(0, 0, width, 0)
-    shade.addColorStop(0, '#0e2046')
-    shade.addColorStop(0.4, '#19396c')
-    shade.addColorStop(cover ? 0.52 : 1, '#19396c00')
-    ctx.fillStyle = shade
-    ctx.fillRect(0, 0, width, header)
-    if (heading.length === 1) label(heading[0], 48, 60, 38, '#cfe6ff', 409)
-    else heading.forEach((line, i) => label(line, 48, 36 + i * 40, 35, '#cfe6ff', 409))
-    label(title, 46, heading.length === 1 ? 135 : 145, 58, 'white', 420)
-    label(concert.dateLabel, 48, 213, 37, 'white', 408)
-    colors.forEach(({ color }, i) => box(i * width / colors.length, header, width / colors.length, 10, 0, color))
-    label(name, 48, header + 63, Math.min(43, 790 / Array.from(name).length), ink, 785)
-    label(`${variants} 款`, 1030, header + 63, 36, muted, 200, 600, 'right')
-    box(30, itemsTop, 1020, bottom - itemsTop, 34, 'white')
-    await drawRows(rows, (item, index, image) => {
-      const y = itemsTop + rowHeight * (index + 0.5)
-      if (index) box(56, y - rowHeight / 2, 968, 2, 0, '#dce7f6')
-      const size = Math.min(280, rowHeight - 42)
-      const x = 84 + size
-      drawPhoto(ctx, image, 54, y - size / 2, size, size)
-      const { code, count, price, subtotal } = item
-      const badge = 33 + code.length * 22
-      box(x, y - 90, badge, 57, 13, '#eff4fb')
-      label(code, x + badge / 2, y - 62, 34, accent, badge - 16, 700, 'center')
-      label(item.title, x + badge + 18, y - 62, 43, ink, 842 - x - badge)
-      label([item.detail, item.series].filter(Boolean).join(' · '), x, y + 4, 36, muted, 936 - x, 500)
-      label('单价 ' + currency.format(price), x, y + 66, 35, muted, 690 - x, 500)
-      label(item.full ? `共${count}件` : '×' + count, 1014, y - 62, item.full ? 44 : 50, accent, 146, 750, 'right')
-      label(currency.format(subtotal), 1014, y + 64, 43, ink, 300, 700, 'right')
-    }, signal)
-    label(totals, 52, bottom + 78, 44, ink, 426)
-    label(currency.format(total), 1024, bottom + 78, 64, accent, 524, 750, 'right')
+  const file = concert.id + (grouped ? '-group-list.png' : '-list.png')
+  return renderPng(file, layout, async ctx => {
+    ctx.fillStyle = 'white'
+    ctx.fillRect(0, 0, width, layout.layoutHeight)
+    drawHeading(ctx, concert, layout, amount, qr, cover)
+    await drawItems(ctx, concert, layout, signal)
   }, signal)
 }
