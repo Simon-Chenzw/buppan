@@ -2,6 +2,7 @@
 import { computed, ref, shallowRef } from 'vue'
 import { printedNumber, variantName } from '../catalog'
 import { giftProgress } from '../checkout'
+import type { Concert } from '../events'
 import { cleanName } from '../identity'
 import { anonymousName, friendTarget, importChanges } from '../importList'
 import { decodeList, sameList } from '../share'
@@ -11,7 +12,7 @@ import Icon from './Icon.vue'
 import ProductImage from './ProductImage.vue'
 import Sheet from './Sheet.vue'
 
-const props = defineProps<{ plans: Plan[]; input: string; unavailable: boolean }>()
+const props = defineProps<{ plans: Plan[]; current?: Concert; input: string; unavailable: boolean }>()
 const emit = defineEmits<{ close: []; imported: [plan: Plan, guestId: string] }>()
 const text = ref(props.input)
 const error = ref('')
@@ -29,7 +30,7 @@ const preview = shallowRef<{
 
 function parse() {
   try {
-    const decoded = decodeList(text.value, props.plans.map(p => p.concert))
+    const decoded = decodeList(text.value, props.plans.map(p => p.concert), props.current)
     const { concert, quantities } = decoded
     const plan = props.plans.find(p => p.concert === concert)!
     const selection = useSelection(concert.products)
@@ -159,11 +160,11 @@ function saveGuest() {
       </div>
     </div>
     <form v-else id="paste-list" @submit.prevent="parse">
-      <label for="list-link">粘贴朋友发来的清单链接或分享码</label>
-      <textarea id="list-link" v-model="text" placeholder="https://…/#list=…" rows="3"
+      <label for="list-link">粘贴清单链接{{ current ? '或本场分享码' : '' }}</label>
+      <textarea id="list-link" v-model="text" placeholder="https://…/event/…#list=…" rows="3"
         autocapitalize="off" autocomplete="off" spellcheck="false" @input="error = ''" />
       <p v-if="error" role="alert">{{ error }}</p>
-      <p v-else>核对商品并确认后，才会保存到代购清单。</p>
+      <p v-else>跨场导入请粘贴完整链接。核对商品并确认后才会保存。</p>
     </form>
     <template #footer>
       <button class="cancel" @click="back">{{ confirming || (step === 'guest' && !input) ? '返回' : '取消' }}</button>

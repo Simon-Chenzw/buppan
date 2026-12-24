@@ -1,11 +1,12 @@
 import type { Concert } from './events'
 import { workerHost } from './hosts.ts'
+import { decodeSender, encodeSender } from './identity.ts'
+import { sharedConcert, sharePath } from './routes.ts'
 
 export const LIST_HASH = '#list='
-const VERSION = '2'
 const invalid = '清单链接无效或不完整，请重新复制。'
 
-// The catalog revision fixes the set of variant IDs. Sorting keeps display order irrelevant.
+// Sorting keeps the compact item indexes independent of display order.
 function variantIds(concert: Concert) {
   return concert.products.flatMap(product => product.variants.map(v => v.id)).sort()
 }
@@ -61,44 +62,75 @@ function unpackCounts(data: Uint8Array, size: number) {
   return counts
 }
 
+// CRC-16/CCITT-FALSE covers the public path and the exact bytes in the private fragment.
+// The origin is deliberately excluded so the same code works offline and on either host.
+export function listChecksum(concert: Concert, payload: Uint8Array) {
+  let crc = 0xffff
+  const path = new TextEncoder().encode(sharePath(concert))
+  for (const byte of [...path, ...payload]) {
+    crc ^= byte << 8
+    for (let bit = 0; bit < 8; bit++) {
+      crc = ((crc << 1) ^ (crc & 0x8000 ? 0x1021 : 0)) & 0xffff
+    }
+  }
+  return crc
+}
+
 export function encodeList(concert: Concert, quantities: Record<string, number>, name = '') {
   const counts = variantIds(concert).map(id => quantities[id] ?? 0)
   if (!counts.some(Boolean) || counts.some(n => !Number.isInteger(n) || n < 0 || n > 255)) {
     throw new Error('无法分享空清单或超出范围的数量。')
   }
-  const sender = encodeBytes(new TextEncoder().encode(name.replace(/[\p{Cc}\u202a-\u202e]/gu, '').trim().slice(0, 24)))
-  return [VERSION, concert.shareId, concert.catalogVersion, sender, encodeBytes(packCounts(counts))].join('.')
+  const payload = new Uint8Array([...encodeSender(name), ...packCounts(counts)])
+  const crc = listChecksum(concert, payload)
+  return encodeBytes(new Uint8Array([...payload, crc >> 8, crc & 0xff]))
 }
 
-export function shareLink(page: string, token: string) {
+export function shareLink(page: string, concert: Concert, quantities: Record<string, number>, name = '') {
   const url = new URL(page)
-  // Keep old local lists accessible while directing new handoffs to the main site.
   if (url.origin === 'https://' + workerHost) url.hostname = 'buppan.gokoruri.com'
-  return url.origin + url.pathname + LIST_HASH + token
+  return url.origin + sharePath(concert) + LIST_HASH + encodeList(concert, quantities, name)
 }
 
-export function decodeList(input: string, concerts: Concert[]) {
+export function decodeList(input: string, concerts: readonly Concert[], current?: Concert) {
   const value = input.trim()
   if (!value || value.length > 2048) throw new Error(invalid)
-  const hash = value.indexOf(LIST_HASH)
-  const token = hash < 0 ? value : value.slice(hash + LIST_HASH.length)
-  const parts = token.split('.')
-  if (parts.length !== 5) throw new Error(invalid)
-  const [version, id, revision, sender, data] = parts
-  const legacy = version === '1'
-  if (!legacy && version !== VERSION) throw new Error('不支持此分享版本，请更新页面后再试。')
-  const matches = concerts.filter(event => (legacy ? event.id : event.shareId) === id)
-  if (!matches.length) throw new Error('找不到对应的演出，请核对链接。')
-  if (matches.length > 1) throw new Error('演出分享码重复，无法确定要导入的演出。')
-  const [concert] = matches
-  if (revision !== String(concert.catalogVersion)) throw new Error('商品目录版本不一致，请使用当前版本重新分享。')
+
+  // Only a bare code uses the open event. A link must identify its own event.
+  let path = current && sharePath(current)
+  let token = value.startsWith(LIST_HASH) ? value.slice(LIST_HASH.length) : value
+  if (value.indexOf(LIST_HASH) > 0) {
+    let url: URL
+    try {
+      url = new URL(value, 'https://buppan.gokoruri.com/')
+    } catch {
+      throw new Error(invalid)
+    }
+    if (!['http:', 'https:'].includes(url.protocol) || !url.hash.startsWith(LIST_HASH)) throw new Error(invalid)
+    path = url.pathname.replace(/\/$/, '')
+    token = url.hash.slice(LIST_HASH.length)
+  }
+  const concert = path && sharedConcert(path, concerts)
+  if (!concert) throw new Error('找不到对应的演出，请粘贴完整的清单链接。')
+
+  let bytes: Uint8Array
   try {
-    const name = new TextDecoder('utf-8', { fatal: true }).decode(decodeBytes(sender))
-    if (name.length > 24 || /[\p{Cc}\u202a-\u202e]/u.test(name)) throw new Error(invalid)
+    bytes = decodeBytes(token)
+  } catch {
+    throw new Error(invalid)
+  }
+  if (bytes.length < 6) throw new Error(invalid)
+  const payload = bytes.subarray(0, -2)
+  const crc = (bytes[bytes.length - 2] << 8) | bytes[bytes.length - 1]
+  if (crc !== listChecksum(concert, payload)) {
+    throw new Error('清单校验失败，请核对演出或重新复制完整链接。')
+  }
+
+  try {
+    const { name, length } = decodeSender(payload)
     const ids = variantIds(concert)
-    const bytes = decodeBytes(data)
-    const counts = legacy ? bytes : unpackCounts(bytes, ids.length)
-    if (counts.length !== ids.length || !counts.some(Boolean)) throw new Error(invalid)
+    const counts = unpackCounts(payload.subarray(length), ids.length)
+    if (!counts.some(Boolean)) throw new Error(invalid)
     const quantities: Record<string, number> = {}
     counts.forEach((n, index) => {
       if (n) quantities[ids[index]] = n

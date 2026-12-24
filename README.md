@@ -154,26 +154,29 @@ anyone's identity.
 Go to **我的清单 → 分享图 → 代购链接** to copy a link or save a QR code.
 Links and QR codes contain only your own order.
 Anyone with the link can read this snapshot. Later edits do not change it.
-The buyer opens the link, scans the code or pastes the link or token under
+The buyer opens the link, scans the code or pastes the link under
 **代购清单 → 导入清单** (labelled **导入朋友清单** on an empty list).
-All three paths open the same order confirmation.
+The full link selects the right event. To paste just the code after
+`#list=`, first open that event's group list.
 The buyer can set a local name and confirm the order. Their personal list
-stays intact. Older anonymous links get a suggested name based on the show
+stays intact. Anonymous orders get a suggested name based on the show
 and contents. An identical order opens without adding quantities. When a
 name matches, the buyer can add a separate friend or review the changes
 before replacing an order.
 
-The browser generates the QR code locally. The `#list=` URL fragment contains
-the format version, concert code, catalog revision, optional UTF-8 name
-and counts in sorted variant ID order. Version 2 uses a unique `shareId`
-made of the first show's local `YYMM` and a short keyword, such as
-`2611mygokb` for Kobe or `2701mygohk` for Hong Kong. Retired two-character
-codes no longer work. Version 1 requires the exact event ID.
+The browser generates the QR code locally. In `/event/<shareId>#list=<code>`,
+the path identifies the show by its first local `YYMM` and a short keyword
+(`2611mygokb` or `2701mygohk`). The base64url fragment contains the sender,
+quantities and a two-byte CRC-16/CCITT-FALSE checksum. The checksum covers
+the event path and payload to catch copying errors. Anyone can create a
+valid checksum, so confirm the sender and items before saving.
 
-Version 2 stores sparse index/count pairs or packed counts. Names and counts
-use base64url. Keep catalog revisions in sync with the variant set. The receiver
-rejects mismatched revisions and checks quantities against local purchase
-limits. Prices, gifts and exchange rates are calculated on the receiving device.
+Default names pack all 60 random bits into eight bytes including the tag.
+Custom names use a one-byte length and UTF-8 text. Quantities use sparse
+index/count pairs or packed counts in sorted variant ID order. Share links
+carry no version fields. Use them promptly with the same catalog on both
+devices. Older versioned codes are unsupported. The receiver checks limits
+and calculates prices, gifts and exchange rates locally.
 
 ## Development
 
@@ -193,7 +196,7 @@ outputs. A release reuses unchanged files and validates new downloads
 against their build hashes before activation.
 When hosting elsewhere, serve `index.html` for direct visits to `/event/*`.
 Older `/shop` and `/cart` links use the last selected show and also need this
-rewrite. A `/#list=` link identifies its event through the token.
+rewrite.
 
 ## Product images
 

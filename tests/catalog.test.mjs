@@ -9,7 +9,8 @@ const { products } = event
 
 test('each event has one storage key, an unambiguous route, a theme and valid catalog assets', () => {
   assert.deepEqual(concerts.map(c => c.id), ['mygo-9th-hk', 'mygo-9th-kobe'])
-  assert.equal(new Set(concerts.map(c => c.id)).size, concerts.length)
+  const paths = concerts.flatMap(c => [c.id, c.shareId])
+  assert.equal(new Set(paths).size, paths.length)
   assert.equal(new Set(concerts.map(c => c.themeColor)).size, concerts.length)
   for (const concert of concerts) {
     assert.ok(concert.performances.length > 0)
