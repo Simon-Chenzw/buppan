@@ -28,8 +28,9 @@ function parse() {
       : props.input
     const plan = props.plans.find(p => p.concert === list.concert)!
     fallbackName.value = plan.suggestName(list.source)
-    guestName.value = fallbackName.value
     targetId.value = friendTarget(plan.friends.value, list.source, list.selection.snapshot.value)
+    // Do not silently create a second order when this name already has a draft.
+    guestName.value = targetId.value === '' && plan.hasNewDraft(list.source) ? list.source : fallbackName.value
     error.value = ''
     preview.value = { ...list, plan }
     step.value = 'guest'
@@ -43,11 +44,17 @@ const concert = computed(() => preview.value?.concert)
 const gift = computed(() => giftProgress(preview.value?.selection.total.value ?? 0, concert.value?.gift))
 const friends = computed(() => preview.value?.plan.friends.value ?? [])
 const friend = computed(() => friends.value.find(p => p.id === targetId.value))
-const nameError = computed(() => targetId.value === '' ? preview.value?.plan.nameError(proposedName.value) : '')
+const nameError = computed(() => {
+  if (!preview.value || targetId.value !== '') return ''
+  if (preview.value.plan.hasNewDraft(proposedName.value)) return '此称呼有未提交的草稿。请先处理草稿，或换个称呼另存。'
+  return preview.value.plan.nameError(proposedName.value)
+})
 const blocked = computed(() => preview.value?.plan.newer.value)
 const duplicate = computed(() => !!preview.value && !!friend.value && sameList(
   friend.value.selection.snapshot.value, preview.value.selection.snapshot.value,
 ))
+const conflict = computed(() => !duplicate.value && !!friend.value && preview.value?.plan.hasDraft(friend.value.id))
+const disabled = computed(() => blocked.value || conflict.value || !!nameError.value || targetId.value === null)
 const confirming = computed(() => step.value === 'update')
 const changes = computed(() => {
   if (!confirming.value || !preview.value || !friend.value) return []
@@ -67,7 +74,7 @@ function back() {
 }
 
 function saveGuest() {
-  if (!preview.value || blocked.value || targetId.value === null || nameError.value) return
+  if (!preview.value || disabled.value) return
   const { plan, selection, source } = preview.value
   const quantities = selection.snapshot.value
   if (targetId.value === '') {
@@ -122,8 +129,9 @@ function saveGuest() {
             <p v-if="nameError" role="alert">{{ nameError }}</p>
           </template>
         </div>
-        <div v-if="friend" class="message">
-          <bdi>{{ friend.name }}</bdi>{{ duplicate ? ' 的清单与这份相同，无需重复导入。' : ' 已有清单，请核对更新。' }}
+        <div v-if="friend" class="message" :class="{ warning: conflict }">
+          <template v-if="conflict"><bdi>{{ friend.name }}</bdi>还有未保存的补选，请先回代购清单处理草稿。</template>
+          <template v-else><bdi>{{ friend.name }}</bdi>{{ duplicate ? ' 的清单与这份相同，无需重复导入。' : ' 已有清单，请核对更新。' }}</template>
           <button class="save-as-new" @click="targetId = ''; error = ''">另存为新朋友</button>
         </div>
       </template>
@@ -159,8 +167,8 @@ function saveGuest() {
     <template #footer>
       <button class="cancel" @click="back">{{ confirming ? '返回' : '取消' }}</button>
       <button v-if="step === 'paste'" class="primary" type="submit" form="paste-list" :disabled="!text.trim()">核对清单</button>
-      <button v-else-if="confirming" class="primary danger" :disabled="blocked" @click="saveGuest">确认更新</button>
-      <button v-else class="primary" :disabled="blocked || !!nameError || targetId === null" @click="saveGuest">
+      <button v-else-if="confirming" class="primary danger" :disabled="disabled" @click="saveGuest">确认更新</button>
+      <button v-else class="primary" :disabled="disabled" @click="saveGuest">
         {{ duplicate ? '查看清单' : friend ? '核对更新' : '确认代购' }}
       </button>
     </template>

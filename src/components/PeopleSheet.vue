@@ -10,7 +10,8 @@ const removing = ref(false)
 const name = ref(props.friend?.name ?? '')
 const fallback = props.friend?.name ?? props.plan.suggestName()
 const proposed = computed(() => name.value.trim() || fallback)
-const error = computed(() => props.plan.nameError(proposed.value, props.friend?.id))
+const error = computed(() => props.plan.nameError(proposed.value, props.friend?.id)
+  || (props.plan.hasNewDraft(proposed.value) ? '该称呼已有未提交的草稿。' : ''))
 
 function save() {
   if (error.value) return
@@ -25,7 +26,7 @@ function save() {
 
 <template>
   <Sheet v-if="removing && friend" key="remove" title="移除代购清单？" @close="removing = false">
-    <p class="clear-note">将移除<bdi>「{{ friend.name }}」</bdi>本场的 {{ friend.selection.count.value }} 件商品。其他清单不受影响。</p>
+    <p class="clear-note">将移除<bdi>「{{ friend.name }}」</bdi>本场的 {{ friend.selection.count.value }} 件商品。<template v-if="plan.hasDraft(friend.id)">未保存的补选也会移除。</template>其他清单不受影响。</p>
     <template #footer>
       <button class="cancel" @click="removing = false">取消</button>
       <button class="primary danger" @click="plan.removePerson(friend.id); emit('removed')">确认移除</button>

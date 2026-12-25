@@ -43,6 +43,7 @@ async function readLink() {
 }
 
 function readLocation() {
+  if (section.value === 'shop' && location.pathname === eventPath(active.value.concert) && page.value?.interceptBack()) return
   readRoute()
   void readLink()
 }

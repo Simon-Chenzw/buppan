@@ -2,7 +2,7 @@
 import { onMounted, ref, useId } from 'vue'
 import Icon from './Icon.vue'
 
-defineProps<{ title: string; code?: string; cart?: boolean; busy?: boolean }>()
+defineProps<{ title: string; code?: string; busy?: boolean }>()
 defineEmits<{ close: [] }>()
 const dialog = ref<HTMLDialogElement>()
 const heading = useId()
@@ -12,7 +12,7 @@ onMounted(() => dialog.value?.showModal())
 <template>
   <dialog ref="dialog" :aria-labelledby="heading" @close="$emit('close')"
     @cancel="busy && $event.preventDefault()" @click.self="!busy && dialog?.close()">
-    <div class="sheet" :class="{ cart }">
+    <div class="sheet">
       <header>
         <h2 :id="heading" tabindex="-1" autofocus>{{ title }}<span v-if="code" class="code">{{ code }}</span></h2>
         <div v-if="$slots.actions" class="actions"><slot name="actions" /></div>
@@ -51,7 +51,6 @@ header, footer {
 }
 header { padding-block: 14px 10px; }
 .actions { display: flex; flex: none; gap: 8px; margin-left: auto; }
-.cart h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 header button {
   flex: none;
   width: 44px;
@@ -81,7 +80,6 @@ h2 {
   background: var(--tint);
 }
 .sheet-content { overflow-y: auto; overscroll-behavior: contain; padding-inline: var(--gutter); }
-.cart .sheet-content { flex: 1 1 auto; background: var(--page); }
 footer { border-top: 1px solid var(--line); }
 @media (max-width: 640px) {
   dialog { margin: auto auto 0; border-radius: 24px 24px 0 0; }

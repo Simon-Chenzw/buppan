@@ -100,7 +100,12 @@ Switch between **我的清单** and **代购清单** using the tabs on a show's 
 Tap **添加清单** to import an order or shop for a friend. Open a friend's
 list to rename the friend or remove their order. Tap **补选商品** or a
 line item to edit a copy of that order in the shop. Choose **加入代购**
-for a new friend or **保存修改** for an existing order.
+for a new friend or **保存修改** for an existing order. Until then the
+group total uses only confirmed orders. Cancelling a changed draft asks
+whether to discard the edits. If interrupted, resume the draft under
+**代购清单**. The browser stores drafts separately by show and friend.
+If the original order changed, the draft can only be kept as a separate
+order or discarded.
 The **一起买** switch at the top of the roster controls whether the combined
 total, purchase image and share image include your own items.
 
@@ -189,6 +194,7 @@ stays intact. Anonymous orders get a suggested name based on the show
 and contents. An identical order opens without adding quantities. When a
 name matches, the buyer can add a separate friend or review the changes
 before replacing an order.
+Resolve any unfinished edits for that friend before replacing their order.
 
 The browser generates the QR code locally. In `/event/<shareId>#list=<code>`,
 the path identifies the show by its first local `YYMM` and a short keyword

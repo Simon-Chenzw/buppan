@@ -2,7 +2,7 @@ import { computed, onScopeDispose, reactive, ref, shallowRef, watch } from 'vue'
 import { readExchange } from './checkout'
 import type { Concert } from './events'
 import { isDefaultName, profileName, randomName } from './identity'
-import { LIST_VERSION, clearStorage, openStorage, openStorageChannel, readStorage, writeStorage, type SavedList } from './storage'
+import { LIST_VERSION, clearStorage, openStorage, openStorageChannel, readStorage, writeStorage, type EventEdit } from './storage'
 import { useGroup } from './useGroup'
 
 function createPlan(concert: Concert) {
@@ -11,6 +11,7 @@ function createPlan(concert: Concert) {
     ...useGroup(concert.products),
     newer: ref(false),
     adjusted: ref(false),
+    draftError: ref(false),
     currency: new Intl.NumberFormat('zh-CN', {
       style: 'currency', currency: concert.currency, minimumFractionDigits: 0,
     }),
@@ -52,6 +53,8 @@ export function usePlanner(concerts: Concert[]) {
       plan.me.selection.clear()
       plan.friends.value = []
       plan.includeMe.value = true
+      plan.restoreDrafts(undefined)
+      plan.draftError.value = false
       plan.adjusted.value = plan.newer.value = false
     }
     username.value = ''
@@ -72,7 +75,7 @@ export function usePlanner(concerts: Concert[]) {
     if (!disposed) resets?.postMessage({ previous, alias })
   }
 
-  async function save(key: string, value: string | SavedList) {
+  async function save(key: string, value: string | EventEdit) {
     if (!ready.value || !db || unavailable.value) return
     pending.value++
     try {
@@ -89,11 +92,13 @@ export function usePlanner(concerts: Concert[]) {
   // Bind each watcher to one concert so a rapid switch can never redirect a pending write.
   for (const plan of plans) {
     const { id, catalogVersion } = plan.concert
-    watch(plan.snapshot, snapshot => {
-      if (!ready.value || plan.newer.value) return
-      plan.adjusted.value = false
-      void save(id, { version: LIST_VERSION, catalogVersion, ...snapshot })
-    }, { flush: 'sync' })
+    // Vue batches synchronous changes to the roster and the draft into a
+    // single write. Initialization and resets must never replay stale orders.
+    watch([plan.snapshot, plan.draftData, defaultName, ready], ([after, drafts, profile], [before, previousDrafts, previousProfile, loaded]) => {
+      if (!loaded || !ready.value || profile !== previousProfile || plan.newer.value) return
+      if (before !== after) plan.adjusted.value = false
+      void save(id, { catalogVersion, before, after, previousDrafts, drafts })
+    })
   }
   watch(username, value => save('username', value), { flush: 'sync' })
   watch(exchange, value => save('exchange', JSON.stringify(value)), { flush: 'sync' })
@@ -111,13 +116,17 @@ export function usePlanner(concerts: Concert[]) {
       active.value = plans.find(p => p.concert.id === saved.activeEvent) ?? plans[0]
       plans.forEach((plan, i) => {
         const list = saved.lists[i]
-        if (!list || list.version < LIST_VERSION) return
+        if (!list || list.version < LIST_VERSION) {
+          plan.draftError.value = !plan.restoreDrafts(saved.drafts[i])
+          return
+        }
         if (list.version !== LIST_VERSION || !Number.isSafeInteger(list.catalogVersion)
           || list.catalogVersion > plan.concert.catalogVersion) {
           plan.newer.value = true
           return
         }
         plan.adjusted.value = !plan.restoreGroup(list)
+        plan.draftError.value = !plan.restoreDrafts(saved.drafts[i])
       })
     } catch {
       disconnect()

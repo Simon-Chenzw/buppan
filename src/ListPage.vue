@@ -2,7 +2,9 @@
 import { computed, useTemplateRef } from 'vue'
 import type { Product, Variant } from './catalog'
 import type { Exchange } from './useExchange'
+import type { Draft } from './useGroup'
 import type { Plan } from './usePlanner'
+import DraftList from './components/DraftList.vue'
 import GiftProgress from './components/GiftProgress.vue'
 import Icon from './components/Icon.vue'
 import OrderItems from './components/OrderItems.vue'
@@ -13,6 +15,7 @@ export type ListView = 'mine' | 'group'
 const props = defineProps<{ plan: Plan; exchange: Exchange }>()
 const emit = defineEmits<{
   shop: []
+  resume: [draft: Draft]
   open: [mode: 'share' | 'purchaseImage']
   add: []
   select: [id: string]
@@ -60,10 +63,11 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
     </div>
 
     <div id="list-content" role="tabpanel" :aria-labelledby="grouped ? 'group-tab' : 'mine-tab'">
+      <DraftList v-if="grouped" :plan="plan" @resume="emit('resume', $event)" />
       <OrderRoster v-if="grouped && hasEntries" :plan="plan" @select="emit('select', $event)" @own="switchTo('mine')" />
       <div v-else-if="grouped" class="empty-list">
         <Icon name="people" />
-        <h2>还没有朋友的清单</h2>
+        <h2>{{ plan.pendingDrafts.value.length ? '还没有已确认的清单' : '还没有朋友的清单' }}</h2>
         <button class="primary add-list" @click="emit('add')">添加清单</button>
       </div>
       <div v-else-if="count" class="product-list">

@@ -1,6 +1,7 @@
 import { computed, ref, shallowRef } from 'vue'
 import type { Product } from './catalog'
 import { cleanName, randomName } from './identity.ts'
+import { sameList } from './share.ts'
 import { purchaseSummary } from './purchase.ts'
 import { useSelection } from './useSelection.ts'
 
@@ -10,6 +11,10 @@ export interface Person {
   name: string
   source?: string // Original sender or anonymous snapshot name, independent of a local nickname.
   selection: ReturnType<typeof useSelection>
+}
+
+export interface Draft extends Person {
+  original: Quantities
 }
 
 export interface GroupSnapshot {
@@ -29,6 +34,11 @@ export function useGroup(products: Product[]) {
   const me: Person = { id: 'me', name: '我', selection: useSelection(products) }
   const friends = shallowRef<Person[]>([])
   const includeMe = ref(true)
+  const drafts = shallowRef<Draft[]>([])
+  const pendingDrafts = computed(() => drafts.value.filter(draftChanged))
+  const draftData = computed(() => JSON.stringify(pendingDrafts.value.map(({ id, name, original, selection }) => ({
+    id, name, original, quantities: selection.snapshot.value,
+  }))))
   const people = computed(() => [me, ...friends.value])
   const snapshot = computed<GroupSnapshot>(() => ({
     includeMe: includeMe.value,
@@ -45,6 +55,7 @@ export function useGroup(products: Product[]) {
   function suggestName(hint = '') {
     const base = cleanName(hint) || randomName()
     const taken = new Set(people.value.map(p => p.name))
+    for (const draft of pendingDrafts.value) if (!draft.id) taken.add(draft.name)
     let candidate = base
     for (let i = 2; taken.has(candidate); i++) {
       const suffix = '-' + i
@@ -72,26 +83,83 @@ export function useGroup(products: Product[]) {
     return true
   }
 
-  // Changes to a friend's order stay outside the persistent roster until explicitly accepted.
-  function createDraft(name: string, friend?: Person): Person {
-    const selection = useSelection(products)
-    if (friend) selection.restore(friend.selection.snapshot.value)
-    return { id: friend?.id ?? '', name, selection }
+  function draftChanged(draft: Draft) {
+    return !sameList(draft.original, draft.selection.snapshot.value)
   }
 
-  function saveDraft(draft: Person) {
+  function hasDraft(id: string) {
+    return pendingDrafts.value.some(d => d.id === id)
+  }
+
+  function hasNewDraft(name: string) {
+    return pendingDrafts.value.some(d => !d.id && d.name === name)
+  }
+
+  // Identify existing friends by id, new orders by their reserved local name.
+  function createDraft(name: string, friend?: Person): Draft {
+    const existing = drafts.value.find(d => friend ? d.id === friend.id : !d.id && d.name === name)
+    if (existing) return existing
+    const selection = useSelection(products)
+    const original = friend?.selection.snapshot.value ?? {}
+    selection.restore(original)
+    const draft = { id: friend?.id ?? '', name, original, selection }
+    drafts.value = [...drafts.value, draft]
+    return draft
+  }
+
+  function discardDraft(draft: Draft) {
+    drafts.value = drafts.value.filter(d => d !== draft)
+  }
+
+  function draftConflict(draft: Draft) {
+    if (!draft.id) return !!nameError(draft.name)
+    const friend = friends.value.find(p => p.id === draft.id)
+    return !friend || !sameList(friend.selection.snapshot.value, draft.original)
+  }
+
+  function saveDraft(draft: Draft) {
+    if (!drafts.value.includes(draft) || !draft.selection.count.value || !draftChanged(draft) || draftConflict(draft)) return
     const quantities = draft.selection.snapshot.value
-    if (draft.id) return replacePerson(draft.id, quantities) ? draft.id : undefined
-    if (draft.selection.count.value) return addPerson(draft.name, quantities)?.id
+    const id = draft.id
+      ? (replacePerson(draft.id, quantities) ? draft.id : undefined)
+      : addPerson(draft.name, quantities)?.id
+    if (id) discardDraft(draft)
+    return id
+  }
+
+  function restoreDrafts(raw: unknown) {
+    drafts.value = []
+    if (!raw) return true
+    if (typeof raw !== 'string') return false
+    let entries: unknown
+    try { entries = JSON.parse(raw) } catch { return false }
+    if (!Array.isArray(entries)) return false
+    const restored: Draft[] = []
+    for (const item of entries) {
+      if (typeof item?.id !== 'string' || item.id === me.id || typeof item.name !== 'string'
+        || !item.name || cleanName(item.name) !== item.name
+        || restored.some(d => item.id ? d.id === item.id : !d.id && d.name === item.name)) continue
+      const selection = useSelection(products)
+      // Validate both snapshots against today's catalog. Never rebase silently.
+      if (!selection.restore(item.original) || (!item.id && selection.count.value)) continue
+      const original = selection.snapshot.value
+      if (!selection.restore(item.quantities) || sameList(original, selection.snapshot.value)) continue
+      const name = friends.value.find(p => p.id === item.id)?.name ?? item.name
+      restored.push({ id: item.id, name, original, selection })
+    }
+    drafts.value = restored
+    return restored.length === entries.length
   }
 
   function renamePerson(id: string, name: string) {
-    if (nameError(name, id)) return
+    if (nameError(name, id) || hasNewDraft(name.trim())) return
     friends.value = friends.value.map(p => p.id === id ? { ...p, name: name.trim() } : p)
+    drafts.value = drafts.value.map(d => d.id === id ? { ...d, name: name.trim() } : d)
   }
 
   function removePerson(id: string) {
     friends.value = friends.value.filter(p => p.id !== id)
+    drafts.value = drafts.value.filter(d => d.id !== id)
   }
 
   function restoreGroup(saved: GroupSnapshot) {
@@ -116,6 +184,7 @@ export function useGroup(products: Product[]) {
 
   return {
     me, friends, people, includeMe, orders, snapshot, summary, nameError, suggestName, addPerson,
-    replacePerson, createDraft, saveDraft, renamePerson, removePerson, restoreGroup,
+    replacePerson, renamePerson, removePerson, restoreGroup,
+    pendingDrafts, draftData, hasDraft, hasNewDraft, createDraft, saveDraft, discardDraft, draftConflict, draftChanged, restoreDrafts,
   }
 }
