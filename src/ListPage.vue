@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import type { Product, Variant } from './catalog'
 import type { Exchange } from './useExchange'
 import type { Plan } from './usePlanner'
@@ -13,7 +13,7 @@ export type ListView = 'mine' | 'group'
 const props = defineProps<{ plan: Plan; exchange: Exchange }>()
 const emit = defineEmits<{
   shop: []
-  open: [mode: 'clear' | 'share' | 'add' | 'purchaseImage']
+  open: [mode: 'share' | 'add' | 'purchaseImage']
   import: []
   select: [id: string]
   details: [product: Product, variant: Variant]
@@ -26,8 +26,6 @@ const total = computed(() => grouped.value ? summary.value.total : me.selection.
 const hasEntries = computed(() => grouped.value ? friends.value.length > 0 : count.value > 0)
 const mineTab = useTemplateRef('mineTab')
 const groupTab = useTemplateRef('groupTab')
-const editing = ref(false)
-watch([view, hasEntries], () => { editing.value = false })
 
 function switchTo(next: ListView) {
   if (view.value === next) return
@@ -62,10 +60,6 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
       <button v-if="grouped && hasEntries" class="add-person" aria-haspopup="dialog" @click="emit('open', 'add')">
         <Icon name="plus" />手动添加
       </button>
-      <template v-if="!grouped && count">
-        <button v-if="editing" class="clear-button" aria-haspopup="dialog" @click="emit('open', 'clear')">清空</button>
-        <button class="edit-items" aria-controls="list-content" @click="editing = !editing">{{ editing ? '完成' : '编辑' }}</button>
-      </template>
     </div>
 
     <div id="list-content" role="tabpanel" :aria-labelledby="grouped ? 'group-tab' : 'mine-tab'">
@@ -77,7 +71,7 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
         <button class="add-person" aria-haspopup="dialog" @click="emit('open', 'add')">手动添加</button>
       </div>
       <div v-else-if="count" class="product-list">
-        <OrderItems :plan="plan" :person="me" :mode="editing ? 'edit' : 'summary'"
+        <OrderItems :plan="plan" :person="me" mode="summary"
           @details="(product, variant) => emit('details', product, variant)" />
       </div>
       <div v-else class="empty-list">
@@ -138,7 +132,6 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  /* Reserve two 44px actions and their gaps so the tabs never shift during editing. */
   width: min(232px, 100% - 100px);
   margin-right: auto;
   border-radius: 13px;
@@ -161,7 +154,6 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
 }
 .list-nav > button { min-width: 44px; min-height: 44px; color: var(--accent-dark); font-size: 14px; gap: 3px; }
 .list-nav > button:last-child { justify-content: flex-end; }
-.list-nav .clear-button { color: var(--secondary); font-weight: 500; }
 .list-nav .icon { width: 16px; }
 #list-content { flex: 1; display: flex; flex-direction: column; }
 .list-footer { border-color: var(--divider); box-shadow: 0 -4px 14px #142c4a06; }

@@ -8,7 +8,7 @@ import type { Plan } from '../usePlanner'
 import ProductImage from './ProductImage.vue'
 import QuantityStepper from './QuantityStepper.vue'
 
-const props = withDefaults(defineProps<{ plan: Plan; person: Person; mode?: 'cart' | 'summary' | 'edit' }>(), {
+const props = withDefaults(defineProps<{ plan: Plan; person: Person; mode?: 'cart' | 'summary' }>(), {
   mode: 'cart',
 })
 const emit = defineEmits<{ details: [product: Product, variant: Variant] }>()
@@ -38,8 +38,10 @@ const amountId = useId()
       </span>
     </button>
     <div :id="amountId + line.variant.id" class="line-amount">
-      <b v-if="!cart">{{ currency.format(line.subtotal) }}</b>
-      <span v-if="mode === 'summary'">× {{ line.count }}</span>
+      <template v-if="!cart">
+        <b>{{ currency.format(line.subtotal) }}</b>
+        <span>× {{ line.count }}</span>
+      </template>
       <QuantityStepper v-else :label="line.product.name + variantName(line.variant)" :count="line.count"
         :can-add="selection.canAdd(line.product, line.variant)" @change="selection.change(line.product, line.variant, $event)" />
     </div>
@@ -65,11 +67,8 @@ const amountId = useId()
   gap: clamp(10px, 3.6vw, 18px);
 }
 .list-line + .list-line { border-top: 1px solid var(--divider); }
-/* The full row opens details. The stepper stays above the expanded hit area. */
+/* The full list row opens the selected variant in the shop. */
 .list-line .line-description::after { content: ""; position: absolute; inset: 0; }
-.list-line .stepper { position: relative; border-radius: 10px; background: #f2f5f9; }
-.list-line .stepper :deep(button) { box-shadow: none; background: transparent; color: inherit; }
-.list-line .stepper :deep(button:disabled) { color: #abb5c3; }
 .list-line .thumb { width: clamp(64px, 19vw, 88px); height: clamp(68px, 19vw, 88px); }
 .list-line .line-info { display: grid; gap: 5px; overflow-wrap: anywhere; }
 .list-line strong { font-size: 16px; line-height: 1.4; }

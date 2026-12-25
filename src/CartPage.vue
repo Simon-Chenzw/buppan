@@ -12,6 +12,7 @@ defineEmits<{
   continue: []
   finish: []
   share: []
+  clear: []
   details: [product: Product, variant: Variant]
 }>()
 
@@ -36,6 +37,7 @@ const { count, lines, total } = person.selection
         <bdi v-if="draft">{{ person.name }}</bdi>
         <span v-if="draft">未保存</span>
         <span v-else>{{ lines.length }} 款 · {{ count }} 件</span>
+        <button v-if="!draft && count" class="clear-button" aria-haspopup="dialog" @click="$emit('clear')">清空</button>
       </div>
       <OrderItems :plan="plan" :person="person" @details="(product, variant) => $emit('details', product, variant)">
         <template #empty>
@@ -88,5 +90,6 @@ h1 { font-size: 18px; }
 .cart-context strong { min-width: 0; overflow-wrap: anywhere; }
 .cart-context bdi { flex: 0 0 auto; max-width: 32%; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
 .cart-context span { font-size: 13px; color: var(--muted); margin-left: auto; flex: none; }
+.clear-button { flex: none; min-height: 44px; min-width: 44px; color: var(--muted); font-size: 14px; }
 .cart-context + :deep(.line) { margin-top: 0; }
 </style>

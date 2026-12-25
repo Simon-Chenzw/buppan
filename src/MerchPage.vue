@@ -97,6 +97,12 @@ function openShop(order?: Person) {
   emit('navigate')
 }
 
+async function openShopProduct(product: Product, variant: Variant) {
+  openShop()
+  await nextTick()
+  if (page.value === 'shop') showProduct(product, variant)
+}
+
 function openCart() {
   shopScroll = window.scrollY
   history.pushState({ shopFromList: !!history.state?.shopFromList, cartFromShop: true, draft: !!draft.value }, '', eventPath(concert, 'cart'))
@@ -206,9 +212,10 @@ watch([page, view], () => {
     <AppNotice :status="status" :show-update="page === 'list'" />
 
     <ListPage v-if="page === 'list'" v-model:view="view" :plan="plan" :exchange="exchange"
-      @shop="openShop()" @open="panel = $event" @import="emit('import')" @select="showOrder" @details="showProduct" />
+      @shop="openShop()" @open="panel = $event" @import="emit('import')" @select="showOrder" @details="openShopProduct" />
     <CartPage v-if="page === 'cart'" :plan="plan" :draft="draft" :exchange="exchange"
-      @continue="continueShopping" @finish="draft ? saveDraft() : returnToList()" @share="panel = 'share'" @details="showProduct" />
+      @continue="continueShopping" @finish="draft ? saveDraft() : returnToList()" @share="panel = 'share'"
+      @clear="panel = 'clear'" @details="showProduct" />
     <KeepAlive v-if="draft">
       <ShopPage v-if="page === 'shop'" :plan="plan" :draft="draft" :exchange="exchange" @cart="openCart" @details="showProduct" />
     </KeepAlive>
