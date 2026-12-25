@@ -31,7 +31,6 @@ const props = defineProps<{
 const emit = defineEmits<{ events: []; navigate: []; profile: []; rename: [name: string]; import: [] }>()
 
 const { concert, me, friends, summary, currency, adjusted } = props.plan
-const colors = Object.values(concert.members).map(member => member.color)
 const view = ref<ListView>('mine')
 const panel = ref<'info' | 'clear' | 'share' | 'purchaseImage' | 'guest' | 'add' | 'manage'>()
 const details = shallowRef<{ product: Product; initialVariant?: Variant; person: Person }>()
@@ -192,15 +191,11 @@ watch([page, view], () => {
       <img class="artwork" :src="concert.artwork" alt="" fetchpriority="high" />
       <div class="topbar wrap">
         <button class="back-to-events" aria-label="返回演出列表" @click="emit('events')"><Icon name="next" /></button>
-        <h1 class="branding">{{ concert.name }}</h1>
         <ProfileButton :username="username" @click="emit('profile')" />
         <button class="info-button" aria-label="物贩须知" @click="panel = 'info'"><Icon name="info" />须知</button>
       </div>
       <div class="details wrap">
-        <h2 class="event-title">{{ concert.edition ? concert.edition + '物贩' : '物贩清单' }}</h2>
-        <span v-if="colors.length" class="stripes" aria-hidden="true">
-          <i v-for="(color, index) in colors" :key="index" :style="{ background: color }"></i>
-        </span>
+        <h1 class="branding">{{ concert.fullName }}</h1>
         <span class="venue">{{ concert.venue }}</span>
         <span class="event-dates">{{ concert.dateLabel }}</span>
       </div>
@@ -210,7 +205,7 @@ watch([page, view], () => {
     <p v-else-if="adjusted" class="storage-warning" role="status">商品或限购已有变化，已按当前规则调整清单，请核对。</p>
     <AppNotice :status="status" :show-update="page === 'list'" />
 
-    <ListPage v-if="page === 'list'" v-model:view="view" :plan="plan" :exchange="exchange" :notice="storageWarning ? '' : notice"
+    <ListPage v-if="page === 'list'" v-model:view="view" :plan="plan" :exchange="exchange"
       @shop="openShop()" @open="panel = $event" @import="emit('import')" @select="showOrder" @details="showProduct" />
     <CartPage v-if="page === 'cart'" :plan="plan" :draft="draft" :exchange="exchange"
       @continue="continueShopping" @finish="draft ? saveDraft() : returnToList()" @share="panel = 'share'" @details="showProduct" />
