@@ -46,15 +46,16 @@ async function addToHome() {
         <template v-else-if="pwa.update === 'applying'">正在更新…</template>
         <template v-else-if="!pwa.online">当前离线</template>
         <template v-else-if="pwa.update === 'checking'">正在检查更新…</template>
-        <template v-else-if="pwa.update === 'failed'">更新未完成</template>
-        <template v-else-if="checked">已是最新版本</template>
+        <template v-else-if="pwa.update === 'check-failed'">检查更新失败</template>
+        <template v-else-if="pwa.update === 'install-failed'">新版本安装未完成</template>
+        <template v-else-if="checked && pwa.update === 'current'">已是最新版本</template>
         <template v-else>应用更新</template>
       </span>
       <button v-if="updateReady" :disabled="!canReload" @click="applyUpdate">立即更新</button>
       <button v-else-if="pwa.offline === 'cleared'" :disabled="!pwa.online || pwa.update === 'checking'" @click="checkUpdates">重新缓存</button>
       <button v-else :disabled="!pwa.online || pwa.update === 'checking' || pwa.update === 'applying'"
         @click="checked = true; checkUpdates()">
-        {{ pwa.offline === 'failed' || pwa.update === 'failed' ? '重试' : '检查更新' }}
+        {{ pwa.offline === 'failed' || pwa.update === 'check-failed' || pwa.update === 'install-failed' ? '重试' : '检查更新' }}
       </button>
     </div>
     <p v-if="updateReady && !canReload" class="help">请先保存更改，再刷新应用。</p>

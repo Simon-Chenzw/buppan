@@ -4,6 +4,17 @@ const cacheName = 'buppan-static-v1'
 const keys = new Map(Object.entries(revisions).map(([path, revision]) =>
   [path, new URL(path + '?rev=' + revision, self.location.origin).href]))
 
+async function download(path) {
+  const options = { redirect: 'error', integrity: 'sha256-' + revisions[path] }
+  // An edge can serve the previous HTML or image with HTTP 200. Retry only that
+  // file at a revision-specific URL and require the same integrity check.
+  const response = await fetch(path, { ...options, cache: 'reload' }).catch(() => null)
+  if (response?.ok) return response
+  const retry = await fetch(path + '?rev=' + encodeURIComponent(revisions[path]), { ...options, cache: 'no-store' })
+  if (!retry.ok) throw new Error('Unavailable offline asset: ' + path)
+  return retry
+}
+
 async function prepare() {
   const cache = await caches.open(cacheName)
   const saved = new Set((await cache.keys()).map(request => request.url))
@@ -11,10 +22,7 @@ async function prepare() {
   // Limit concurrent downloads on mobile. A retry reuses every complete response.
   for (let i = 0; i < missing.length; i += 6) {
     await Promise.all(missing.slice(i, i + 6).map(async ([path, key]) => {
-      // During rollout an edge can still serve the previous HTML or photo with HTTP 200.
-      const response = await fetch(path, { cache: 'reload', redirect: 'error', integrity: 'sha256-' + revisions[path] })
-      if (!response.ok) throw new Error('Unavailable offline asset: ' + path)
-      await cache.put(key, response)
+      await cache.put(key, await download(path))
     }))
   }
 }

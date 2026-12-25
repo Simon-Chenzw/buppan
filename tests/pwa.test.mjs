@@ -41,9 +41,16 @@ function worker(revisions, saved = new Map(), unavailable = '', site = origin) {
   runInNewContext(source, {
     self, URL, __PRECACHE__: revisions, __PREVIEW_SUFFIX__: previewSuffix,
     caches: { open: () => cache, match: async key => saved.get(key) },
-    async fetch(path, options) {
-      fetched.push(path)
+    async fetch(url, options) {
+      fetched.push(url)
+      const { pathname: path, searchParams } = new URL(url, origin)
       assert.equal(options.integrity, 'sha256-' + revisions[path])
+      assert.equal(options.redirect, 'error')
+      if (searchParams.has('rev')) {
+        assert.equal(searchParams.get('rev'), revisions[path])
+        assert.equal(options.cache, 'no-store')
+      }
+      if (typeof unavailable === 'function') unavailable(url)
       return { ok: path !== unavailable, version: revisions[path] }
     },
   })
@@ -109,12 +116,25 @@ test('offline navigation handles deep links and excludes private and third-party
   assert.equal(app.saved.size, 3)
 })
 
+test('only a file rejected by integrity is retried at its revision-specific URL', async () => {
+  const revisions = { ...assets, '/': 'stale+/=' }
+  const app = worker(revisions, new Map(), url => {
+    if (url === '/') throw new TypeError('Integrity check failed')
+  })
+  await app.dispatch('install')
+  assert.deepEqual(app.fetched, [...Object.keys(revisions), '/?rev=stale%2B%2F%3D'])
+  assert.equal((await app.get('/')).version, revisions['/'])
+  await app.dispatch('message', { data: 'CHECK_OFFLINE', ports: [{ postMessage: assert.ok }] })
+  assert.equal(app.fetched.length, 4)
+})
+
 test('a failed upgrade preserves the last release and reuses unchanged images on retry', async () => {
   const old = worker(assets)
   await old.dispatch('install')
   const next = { ...assets, '/': 'new-page', '/assets/app.js': 'new-script' }
   const broken = worker(next, old.saved, '/')
   await assert.rejects(broken.dispatch('install'), /Unavailable offline asset/)
+  assert.deepEqual(broken.fetched, ['/', '/assets/app.js', '/?rev=new-page'])
   assert.equal((await old.get('/shop')).version, 'page')
   assert.equal((await old.get('/assets/app.js')).version, 'script')
   const updated = worker(next, old.saved)

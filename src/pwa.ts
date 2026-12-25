@@ -7,7 +7,7 @@ interface InstallPrompt extends Event {
 }
 
 type Offline = 'unsupported' | 'preparing' | 'ready' | 'failed' | 'cleared'
-type Update = 'idle' | 'checking' | 'current' | 'waiting' | 'applying' | 'reload' | 'failed'
+type Update = 'idle' | 'checking' | 'current' | 'waiting' | 'applying' | 'reload' | 'check-failed' | 'install-failed'
 
 const preview = location.hostname.endsWith(previewSuffix)
 
@@ -59,7 +59,9 @@ export async function install() {
 }
 
 function observe(worker: ServiceWorker) {
+  const owner = registration
   function changed() {
+    if (registration !== owner) return
     if (worker.state === 'installing' && registration?.active) pwa.update = 'checking'
     if (worker.state === 'installed' && registration?.active) {
       pwa.dismissed = false
@@ -70,12 +72,16 @@ function observe(worker: ServiceWorker) {
       if (pwa.update === 'checking') pwa.update = 'current'
     }
     if (worker.state === 'redundant' && pwa.update === 'checking') {
-      pwa.update = 'failed'
+      pwa.update = 'install-failed'
       if (!registration?.active) pwa.offline = 'failed'
     }
   }
   worker.addEventListener('statechange', changed)
   changed()
+}
+
+function updateFound() {
+  if (registration?.installing) observe(registration.installing)
 }
 
 function verify(worker: ServiceWorker) {
@@ -89,7 +95,12 @@ function verify(worker: ServiceWorker) {
     else pwa.offline = 'failed'
   }
   channel.port1.onmessage = event => finish(event.data === true)
-  worker.postMessage('CHECK_OFFLINE', [channel.port2])
+  try {
+    worker.postMessage('CHECK_OFFLINE', [channel.port2])
+  } catch {
+    // A worker being replaced may stop accepting messages. Still check for updates.
+    finish(false)
+  }
 }
 
 export async function checkUpdates() {
@@ -98,32 +109,36 @@ export async function checkUpdates() {
   pwa.update = 'checking'
   if (pwa.offline !== 'ready') pwa.offline = 'preparing'
   try {
-    if (!registration?.active) {
-      // Re-registering a working offline app can stall while the browser checks the network.
-      const existing = await navigator.serviceWorker.getRegistration('/')
-      const reuse = existing?.active?.scriptURL === new URL('/sw.js', location.origin).href
-      if (!reuse && !pwa.online) {
-        pwa.offline = 'failed'
-        pwa.update = 'idle'
-        return
-      }
-      const reg = reuse ? existing : await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+    // A tab can retain an active worker after its registration has been removed.
+    // Look up the scope again, but don't re-register a working offline app.
+    const existing = await navigator.serviceWorker.getRegistration('/')
+    const worker = existing?.active ?? existing?.waiting ?? existing?.installing
+    const reuse = existing && worker?.scriptURL === new URL('/sw.js', location.origin).href
+    if (!reuse && !pwa.online) {
+      pwa.offline = 'failed'
+      pwa.update = 'idle'
+      return
+    }
+    const reg = reuse ? existing : await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+    if (reg !== registration) {
+      registration?.removeEventListener('updatefound', updateFound)
       registration = reg
-      reg.addEventListener('updatefound', () => {
-        if (reg.installing) observe(reg.installing)
-      })
-      if (reg.installing) observe(reg.installing)
-      if (reg.active?.state === 'activating') observe(reg.active)
+      reg.addEventListener('updatefound', updateFound)
+      updateFound()
     }
-    const { active } = registration
-    if (active?.state === 'activated') {
+    const { active } = reg
+    // WebKit can keep reporting "activating" after the new worker takes control.
+    if (active?.state === 'activated' || active?.state === 'activating') {
       verify(active)
-      if (pwa.online && !registration.waiting && !registration.installing) await registration.update()
+      if (pwa.online && !reg.waiting && !reg.installing) await reg.update()
     }
-    if (registration.waiting && active) pwa.update = 'waiting'
-    else if (!registration.installing) pwa.update = pwa.online ? 'current' : 'idle'
+    // A fast install may have already succeeded or failed while update() was pending.
+    if (pwa.update !== 'checking') return
+    if (reg.waiting && active) pwa.update = 'waiting'
+    else if (!reg.installing) pwa.update = pwa.online ? 'current' : 'idle'
   } catch {
-    pwa.update = 'failed'
+    if (pwa.update !== 'checking') return
+    pwa.update = 'check-failed'
     if (!registration?.active) pwa.offline = 'failed'
   }
 }
