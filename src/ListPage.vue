@@ -53,7 +53,7 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
 <template>
   <main class="list-page">
     <div class="list-nav">
-      <div class="list-tabs" role="tablist" aria-label="清单" @keydown="keyTab">
+      <div class="list-tabs" :class="{ grouped }" role="tablist" aria-label="清单" @keydown="keyTab">
         <button id="mine-tab" ref="mineTab" role="tab" class="mine-tab" aria-controls="list-content"
           :aria-selected="!grouped" :tabindex="grouped ? -1 : 0" @click="switchTo('mine')">我的清单</button>
         <button id="group-tab" ref="groupTab" role="tab" class="group-tab" aria-controls="list-content"
@@ -128,22 +128,36 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
   z-index: 2;
   display: flex;
   align-items: center;
+  padding-block: 3px;
   gap: 6px;
   background: white;
   border-bottom: 1px solid var(--divider);
   box-shadow: 0 calc(-1 * env(safe-area-inset-top)) white;
 }
-.list-tabs { display: flex; margin-right: auto; gap: clamp(20px, 7vw, 36px); }
-.list-tabs button { position: relative; min-height: 50px; color: var(--secondary); font-size: 16px; font-weight: 500; }
-.list-tabs button[aria-selected=true] { color: inherit; font-weight: 700; }
-.list-tabs button[aria-selected=true]::after {
+.list-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* Reserve two 44px actions and their gaps so the tabs never shift during editing. */
+  width: min(232px, 100% - 100px);
+  margin-right: auto;
+  border-radius: 13px;
+  background: #eff2f7;
+}
+.list-tabs::before {
   content: "";
   position: absolute;
-  bottom: -1px;
-  height: 3px;
-  width: 28px;
-  border-radius: 3px;
+  inset: 3px auto 3px 3px;
+  width: calc(50% - 3px);
+  border-radius: 10px;
   background: var(--accent);
+  transition: transform .18s ease;
+}
+.list-tabs.grouped::before { transform: translateX(100%); }
+.list-tabs button { position: relative; min-height: 44px; font-size: 16px; color: #495b73; border-radius: 12px; }
+.list-tabs button[aria-selected=true] { color: white; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) {
+  .list-tabs::before, .list-tabs button { transition: none; }
 }
 .list-nav > button { min-width: 44px; min-height: 44px; color: var(--accent-dark); font-size: 14px; gap: 3px; }
 .list-nav > button:last-child { justify-content: flex-end; }
@@ -211,7 +225,7 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
   .list-actions { gap: 12px; }
 }
 @media (max-height: 520px) {
-  .list-tabs button { min-height: 44px; }
+  .list-nav { padding-block: 0; }
   .empty-list { padding-block: 12px; }
   .empty-list > .icon { display: none; }
   .empty-list h2 { margin-top: 0; }
