@@ -187,9 +187,6 @@ input::placeholder { color: #7789a5; font-size: 14px; }
   font-size: 14px;
   text-align: center;
 }
-.cart-heading { display: flex; justify-content: space-between; align-items: center; min-height: 44px; font-size: 14px; }
-.cart-heading button { font-weight: 500; color: var(--muted); min-width: 44px; height: 44px; }
-.cart-heading + .line { margin-top: 0; }
 .sheet-action {
   min-width: 44px;
   height: 36px;

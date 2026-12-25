@@ -108,16 +108,18 @@ test('offline navigation handles deep links and excludes private and third-party
   const app = worker(assets)
   await app.dispatch('install')
   await app.dispatch('activate')
-  for (const path of ['/', '/shop', '/shop/?from=home', '/cart/', '/cart?q=1',
+  for (const path of ['/', '/shop', '/shop/?from=home',
     '/event/2701mygohk#list=private', '/event/2611mygokb/#list=private',
     '/event/2607mygoyh#list=private', '/event/mygo-9th-yokohama', '/event/mygo-9th-yokohama/shop',
     '/event/mygo-9th-hk', '/event/mygo-9th-kobe', '/event/mygo-9th-hk/add', '/event/mygo-9th-kobe/add/',
-    '/event/mygo-9th-kobe/shop', '/event/mygo-9th-kobe/cart/?from=shop']) {
+    '/event/mygo-9th-kobe/shop']) {
     assert.equal(await (await app.get(path)).clone().text(), 'page')
   }
   assert.equal((await app.get('/events/show/item.webp', 'no-cors')).version, 'photo')
   assert.equal(app.get('https://rates.example.org/'), undefined)
   assert.equal(app.get('/other'), undefined)
+  assert.equal(app.get('/cart'), undefined)
+  assert.equal(app.get('/event/mygo-9th-kobe/cart/'), undefined)
   assert.equal(app.get('/update/'), undefined)
   assert.equal(app.get('/event/mygo-9th-hk', 'no-cors'), undefined)
   assert.equal(app.get('/event/mygo-9th-hk/image.webp'), undefined)
@@ -169,7 +171,7 @@ test('a failed upgrade preserves the last release and reuses unchanged images on
   assert.equal(await (await old.get('/')).clone().text(), 'page')
   assert.ok(![...broken.fetched, ...updated.fetched].includes('/events/show/item.webp'))
   await updated.dispatch('activate')
-  assert.equal(await (await updated.get('/cart')).text(), 'new-page')
+  assert.equal(await (await updated.get('/event/mygo-9th-kobe/shop')).text(), 'new-page')
   assert.equal(updated.saved.size, Object.keys(next).length)
 })
 

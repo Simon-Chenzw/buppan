@@ -19,10 +19,12 @@ const cached = computed(() => !manual.value && (failed.value || loading.value) &
 
 <template>
   <div class="checkout checkout-total">
+    <slot name="leading" />
     <button class="exchange-toggle total" aria-haspopup="dialog" @click="editing = true">
       <strong>{{ currency.format(total) }} <Icon name="exchange" /></strong>
-      <span class="breakdown">
-        <span>{{ people !== undefined ? people + ' 人 · ' : '共 ' }}{{ count }} 件</span>
+      <slot name="caption" />
+      <span v-if="!$slots.caption || converted" class="breakdown">
+        <span v-if="!$slots.caption">{{ people !== undefined ? people + ' 人 · ' : '共 ' }}{{ count }} 件</span>
         <span v-if="converted" class="estimate">≈ {{ converted }}</span>
         <small v-if="converted && cached" :title="cached.date">缓存</small>
       </span>

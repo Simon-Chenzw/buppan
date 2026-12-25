@@ -12,7 +12,7 @@ Safari's **分享 → 添加到主屏幕**. Open the installed app online before
 show and wait for **所有场次均可离线选购和出图** in **个人设置**.
 
 The first visit caches the app and all listed merchandise photos (about
-23 MB). You can then reopen the list, shop or cart, import a saved link and
+23 MB). You can then reopen the list or shop, import a saved link and
 generate images offline. Live rates and external sites need a connection.
 If the browser evicts files, reconnect and tap **重试** in settings.
 
@@ -67,18 +67,16 @@ per play without specifying medals per play, so the app displays the medal
 limit and prices the selected plays.
 
 Tap **去商城选购** or **继续选购** to open the catalog at `/event/<id>/shop`. Each change
-updates your personal list immediately. Tap **查看购物车** to check the items,
-adjust quantities or share your list at `/event/<id>/cart`. Tap an item in the
-cart or an individual list to open its catalog details at the selected variant.
-Use **−** and **+** to adjust any size or style. The details stay open even
-when the quantity reaches zero. Tap **确认选择** to return to the same list or cart.
-Choose **继续选购** to return to your place in the catalog or **完成选购** to go
-back to your personal list.
-The cart is a planning tool and does not place an order.
+updates your personal list immediately. Expand **已选** at the bottom of the
+shop to check quantities, adjust them or clear your own list. Tap an item in
+the tray or in your list to open its details at the selected variant. Use
+**−** and **+** to adjust any size or style, then tap **确认选择**. Collapse
+the tray to continue browsing at the same position. **查看我的清单** takes
+you back to the list. The app does not place an order.
 
-Once a list contains items, its bottom bar keeps **采购图** and **分享图**
+Once a list contains items, its bottom bar keeps **采购图** and **分享**
 in the same positions on both tabs. The third button opens the catalog
-(**继续选购**) on your own list or imports a friend's order (**导入清单**)
+(**继续选购**) on your own list or opens **添加清单**
 on the group list.
 
 IndexedDB stores the profile, last selected show, friends, individual lists
@@ -99,12 +97,10 @@ versions are tracked separately in [storage.ts](src/storage.ts).
 ## Shopping for friends
 
 Switch between **我的清单** and **代购清单** using the tabs on a show's page.
-Under **代购清单**, use the import button at the bottom or tap **手动添加**
-beside **收单明细**.
-Open a friend's list to adjust quantities, rename the friend or remove the list.
-Tap **手动补选** to browse the catalog for that friend. Both manual entry and
-supplementary shopping use a draft. Choose **查看购物车 → 保存并返回** to save
-the draft. Cancelling from the catalog or reloading discards unsaved changes.
+Tap **添加清单** to import an order or shop for a friend. Open a friend's
+list to rename the friend or remove their order. Tap **补选商品** or a
+line item to edit a copy of that order in the shop. Choose **加入代购**
+for a new friend or **保存修改** for an existing order.
 The **一起买** switch at the top of the roster controls whether the combined
 total, purchase image and share image include your own items.
 
@@ -120,13 +116,13 @@ when you split an order.
 The order total and gift thresholds use the show's original currency. In
 [Hong Kong](https://x.com/EUPD_official/status/2134936936242425905/photo/3),
 each full HK$200 in a single order earns a random clear card while supplies
-last. The catalog, cart and list show the estimated gift count and the amount
+last. The catalog and list show the estimated gift count and the amount
 until the next gift. In Yokohama, each sealed box of eight protein bar packs
 earns one postcard while supplies last. Loose packs do not earn postcards.
 The Kobe CD and Blu-ray promotion does not apply to the listed goods.
 
 The browser locale suggests a display currency. Tap the total in the bottom
-bar of the catalog, cart or list to choose another currency, enter a manual
+bar of the catalog or list to choose another currency, enter a manual
 rate or turn off conversion. Manual rates take priority for each currency pair. Automatic
 mode requests the pair from [Frankfurter](https://frankfurter.dev/) without
 sending the list, name or amount. The last successful rate and its date are
@@ -157,12 +153,12 @@ press and hold the image to save it to your photo library.
 
 ## Sharing a list
 
-Tap **分享图** on either list or **分享** in the cart. The header shows
+Tap **分享** on either list. The header shows
 the concert, your name, the total in the show's currency and a QR code.
 Each row shows a product photo, name, variant and quantity. A complete set
 with equal quantities takes one row and shows the number of sets.
 
-- From **我的清单** or the cart, anyone who scans the code can review
+- From **我的清单**, anyone who scans the code can review
   and import a snapshot of your personal order.
 - From **代购清单**, the image combines quantities and shows your name as
   the organizer even if **一起买** is off. The code opens the show's shop.
@@ -181,11 +177,11 @@ anyone's identity.
 
 ### Asking a friend to buy for you
 
-Go to **我的清单 → 分享图 → 代购链接** to copy a link or save a QR code.
+Go to **我的清单 → 分享 → 代购链接** to copy a link or save a QR code.
 Links and QR codes contain only your own order.
 Anyone with the link can read this snapshot. Later edits do not change it.
 The buyer opens the link, scans the code or pastes the link under
-**代购清单 → 导入清单** (labelled **导入朋友清单** on an empty list).
+**代购清单 → 添加清单**.
 The full link selects the right event. To paste just the code after
 `#list=`, first open that event's group list.
 The buyer can set a local name and confirm the order. Their personal list
@@ -226,7 +222,7 @@ service worker registration. Vite generates `dist/sw.js` from the build
 outputs. A release reuses unchanged files and validates new downloads
 against their build hashes before activation.
 When hosting elsewhere, serve `index.html` for direct visits to `/event/*`.
-Older `/shop` and `/cart` links use the last selected show and also need this
+Older `/shop` links use the last selected show and also need this
 rewrite.
 
 ## Clothing sizes

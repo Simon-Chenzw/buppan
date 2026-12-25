@@ -13,7 +13,7 @@ test('the root and invalid event paths show the directory regardless of the last
 test('all show pages have stable paths and take precedence over the previous selection', () => {
   for (const concert of concerts) {
     const last = concerts.find(c => c !== concert)
-    for (const page of ['list', 'shop', 'cart', 'add']) {
+    for (const page of ['list', 'shop', 'add']) {
       const path = eventPath(concert, page)
       assert.equal(path, '/event/' + concert.id + (page === 'list' ? '' : '/' + page))
       for (const suffix of ['', '/']) {
@@ -31,10 +31,11 @@ test('retired Kobe paths do not open any event, shop or cart', () => {
   }
 })
 
-test('old shop and cart bookmarks keep their last selected show', () => {
+test('shop bookmarks keep the last show and retired carts have no route', () => {
   for (const concert of concerts) {
     assert.deepEqual(eventRoute('/shop', concerts, concert), { concert, page: 'shop' })
-    assert.deepEqual(eventRoute('/cart/', concerts, concert), { concert, page: 'cart' })
+    assert.equal(eventRoute('/cart/', concerts, concert), undefined)
+    assert.equal(eventRoute(eventPath(concert) + '/cart', concerts, concert), undefined)
   }
 })
 

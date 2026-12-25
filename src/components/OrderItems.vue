@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
-import { printedNumber, variantName, type Product, type Variant } from '../catalog'
-import GiftProgress from './GiftProgress.vue'
-import Icon from './Icon.vue'
+import { variantName, type Product, type Variant } from '../catalog'
 import type { Person } from '../useGroup'
 import type { Plan } from '../usePlanner'
 import ProductImage from './ProductImage.vue'
@@ -16,10 +14,16 @@ const { concert, currency } = props.plan
 const selection = computed(() => props.person.selection)
 const cart = computed(() => props.mode === 'cart')
 const amountId = useId()
+
+function lineDescription(product: Product, variant: Variant, subtotal: number) {
+  const label = concert.members[variant.style ?? '']?.name ?? variantName(variant)
+  return cart.value
+    ? [label || product.series, currency.format(subtotal)].join(' · ')
+    : [label, product.series].filter(Boolean).join(' · ')
+}
 </script>
 
 <template>
-  <GiftProgress v-if="cart && selection.count.value" :plan="plan" :total="selection.total.value" />
   <slot v-if="!selection.count.value" name="empty" />
   <div v-for="line in selection.lines.value" :key="line.variant.id" class="line" :class="cart ? 'cart-line' : 'list-line'">
     <button class="line-description" aria-haspopup="dialog"
@@ -27,14 +31,9 @@ const amountId = useId()
       @click="emit('details', line.product, line.variant)">
       <span class="thumb"><ProductImage :product="line.product" :variant="line.variant" /></span>
       <span class="line-info">
-        <strong>
-          <span v-if="cart" class="code">{{ printedNumber(line.variant) ?? line.product.id.padStart(2, '0') }}</span>
-          {{ line.product.shortName ?? line.product.name }}
-        </strong>
-        <Icon v-if="cart" name="next" />
-        <span class="variant-text">{{ [concert.members[line.variant.style ?? '']?.name ?? variantName(line.variant), line.product.series].filter(Boolean).join(' · ') }}</span>
+        <strong>{{ line.product.shortName ?? line.product.name }}</strong>
+        <span class="variant-text">{{ lineDescription(line.product, line.variant, line.subtotal) }}</span>
         <span v-if="line.variant.bonus" class="variant-text">赠{{ line.variant.bonus }} × {{ line.count }}</span>
-        <b v-if="cart">{{ currency.format(line.subtotal) }}</b>
       </span>
     </button>
     <div :id="amountId + line.variant.id" class="line-amount">
@@ -49,18 +48,17 @@ const amountId = useId()
 </template>
 
 <style scoped>
-.line { display: grid; grid-template-columns: minmax(0, 1fr); }
+.line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .line-description { text-align: left; font-weight: 400; gap: inherit; border-radius: 8px; }
-.cart-line > * { grid-area: 1 / 1; }
-.cart-line .line-amount { place-self: end; display: flex; }
-.cart-line .line-info { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-.line-info .icon { color: var(--muted); width: 16px; height: 16px; }
-.variant-text, .line-info b { grid-column: 1 / -1; }
-.line-info b { display: flex; align-items: center; min-height: 36px; }
+.line-info { display: grid; gap: 3px; overflow-wrap: anywhere; }
+.variant-text { margin: 0; }
+.cart-line { margin: 0; padding: 9px 0; border-radius: 0; border-top: 1px solid var(--line); }
+.cart-line .thumb { width: clamp(44px, 14vw, 56px); height: 56px; }
+.cart-line .line-amount { display: flex; }
+.cart-line strong { font-size: 14px; }
+.cart-line .variant-text { font-size: 12px; }
 .list-line {
   position: relative;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
   margin: 0;
   border-radius: 0;
   padding: 10px 0;
@@ -70,9 +68,9 @@ const amountId = useId()
 /* The full list row opens the selected variant in the shop. */
 .list-line .line-description::after { content: ""; position: absolute; inset: 0; }
 .list-line .thumb { width: clamp(64px, 19vw, 88px); height: clamp(68px, 19vw, 88px); }
-.list-line .line-info { display: grid; gap: 5px; overflow-wrap: anywhere; }
+.list-line .line-info { gap: 5px; }
 .list-line strong { font-size: 16px; line-height: 1.4; }
-.list-line .variant-text { margin: 0; color: var(--secondary); }
+.list-line .variant-text { color: var(--secondary); }
 .list-line .line-amount { display: grid; justify-items: end; gap: 4px; font-variant-numeric: tabular-nums; }
 .line-amount b { font: 600 16px/1.4 system-ui, sans-serif; }
 .line-amount > span { font-size: 14px; font-weight: 500; color: #4a5a70; }

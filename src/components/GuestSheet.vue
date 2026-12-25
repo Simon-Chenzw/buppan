@@ -17,8 +17,7 @@ defineProps<{
 defineEmits<{
   close: []
   manage: []
-  supplement: []
-  details: [product: Product, variant: Variant]
+  supplement: [product?: Product, variant?: Variant]
 }>()
 </script>
 
@@ -29,16 +28,16 @@ defineEmits<{
         <Icon name="edit" />管理
       </button>
     </template>
-    <div class="cart-heading">
+    <div class="guest-heading">
       <strong>{{ plan.concert.fullName }} · {{ plan.concert.dateLabel }}</strong>
       <button class="return-group" @click="$emit('close')">返回代购</button>
     </div>
-    <OrderItems :plan="plan" :person="person" @details="(p, v) => $emit('details', p, v)">
+    <OrderItems :plan="plan" :person="person" mode="summary" @details="(p, v) => $emit('supplement', p, v)">
       <template #empty>
         <div class="empty">
           <Icon name="bag" />
           <h3>还没有选购商品</h3>
-          <p>点击下方「手动补选」添加商品</p>
+          <p>点击下方「补选商品」添加商品</p>
         </div>
       </template>
     </OrderItems>
@@ -47,7 +46,7 @@ defineEmits<{
       <OrderTotal :plan="plan" :exchange="exchange"
         :count="person.selection.count.value" :total="person.selection.total.value">
         <button class="primary supplement-button" @click="$emit('supplement')">
-          <Icon name="plus" />手动补选
+          <Icon name="plus" />补选商品
         </button>
       </OrderTotal>
     </template>
@@ -56,10 +55,12 @@ defineEmits<{
 
 <style scoped>
 .icon { width: 17px; }
-.cart-heading { gap: 6px; }
-.cart-heading strong { overflow-wrap: anywhere; }
-.cart-heading .return-group { flex: none; color: var(--accent); font-weight: 600; }
+.guest-heading { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; }
+.guest-heading button { min-height: 44px; }
+:deep(.sheet-content) { --divider: var(--line); --secondary: var(--muted); background: white; }
+.guest-heading strong { overflow-wrap: anywhere; }
+.guest-heading .return-group { flex: none; color: var(--accent); font-weight: 600; }
 @media (max-width: 380px) {
-  .cart-heading, .cart-heading button { font-size: 12px; }
+  .guest-heading, .guest-heading button { font-size: 12px; }
 }
 </style>

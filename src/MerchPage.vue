@@ -5,12 +5,12 @@ import type { ImportPreview } from './importList'
 import type { Plan, StorageStatus } from './usePlanner'
 import { giftProgress, type ExchangeSettings } from './checkout'
 import { useExchange } from './useExchange'
+import { sameList } from './share'
 import { eventPath, type EventPage } from './routes'
 import type { Product, Variant } from './catalog'
 import ListPage, { type ListView } from './ListPage.vue'
 import AddPage from './AddPage.vue'
 import ShopPage from './ShopPage.vue'
-import CartPage from './CartPage.vue'
 import GuestSheet from './components/GuestSheet.vue'
 import PeopleSheet from './components/PeopleSheet.vue'
 import AppNotice from './components/AppNotice.vue'
@@ -39,6 +39,9 @@ const details = shallowRef<{ product: Product; initialVariant?: Variant; person:
 const guestId = ref('')
 const guest = computed(() => friends.value.find(p => p.id === guestId.value))
 const draft = shallowRef<Person>()
+const draftChanged = computed(() => !!draft.value && !sameList(
+  guest.value?.selection.snapshot.value ?? {}, draft.value.selection.snapshot.value,
+))
 const page = toRef(props, 'section')
 const { count, total } = me.selection
 const checkoutTotal = computed(() => {
@@ -59,8 +62,7 @@ const storageWarning = computed(() => {
 const notice = computed(() => storageWarning.value || (props.status === 'saving' ? '正在保存…' : '清单自动保存在本机浏览器'))
 
 function showProduct(product: Product, initialVariant?: Variant) {
-  const person = draft.value ?? (panel.value === 'guest' ? guest.value : me)
-  if (person) details.value = { product, initialVariant, person }
+  details.value = { product, initialVariant, person: draft.value ?? me }
 }
 
 function showOrder(id: string) {
@@ -91,7 +93,6 @@ defineExpose({ showImported, prepareImport })
 
 // Remember only the navigation path. Names and draft items stay out of history.
 let listScroll = 0
-let shopScroll = 0
 let returning = false
 
 function openAdd() {
@@ -107,7 +108,6 @@ function backFromAdd() {
 function openShop(order?: Person) {
   const fromAdd = page.value === 'add'
   if (!fromAdd) listScroll = window.scrollY
-  shopScroll = 0
   draft.value = order
   panel.value = undefined
   const state = { shopFromList: !fromAdd || !!history.state?.addFromList, draft: !!order }
@@ -123,12 +123,6 @@ async function openShopProduct(product: Product, variant: Variant) {
   if (page.value === 'shop') showProduct(product, variant)
 }
 
-function openCart() {
-  shopScroll = window.scrollY
-  history.pushState({ shopFromList: !!history.state?.shopFromList, cartFromShop: true, draft: !!draft.value }, '', eventPath(concert, 'cart'))
-  emit('navigate')
-}
-
 watch(page, (next, previous) => {
   returning = false
   if (next !== 'list' && history.state?.draft && !draft.value) {
@@ -141,7 +135,6 @@ watch(page, (next, previous) => {
   details.value = undefined
   if (editing.value) exchange.close(false)
   panel.value = undefined
-  if (previous === 'shop' && next === 'cart') shopScroll = window.scrollY
   if (next === 'add') {
     view.value = 'group'
     guestId.value = ''
@@ -151,7 +144,7 @@ watch(page, (next, previous) => {
   } else if (next !== 'list' && !draft.value) {
     view.value = 'mine'
   }
-  nextTick(() => window.scrollTo(0, next === 'list' ? listScroll : next === 'shop' ? shopScroll : 0))
+  nextTick(() => window.scrollTo(0, next === 'list' ? listScroll : 0))
 }, { immediate: true })
 
 function goBack(steps: number, fallback: EventPage) {
@@ -166,22 +159,21 @@ function goBack(steps: number, fallback: EventPage) {
   }
 }
 
-function continueShopping() {
-  goBack(history.state?.cartFromShop ? 1 : 0, 'shop')
-}
-
 function returnToList() {
-  const { shopFromList, cartFromShop } = history.state ?? {}
-  goBack(shopFromList ? (cartFromShop ? 2 : 1) : 0, 'list')
+  goBack(history.state?.shopFromList ? 1 : 0, 'list')
 }
 
-function startDraft(name: string, person?: Person) {
+async function startDraft(name: string, person?: Person, product?: Product, variant?: Variant) {
   guestId.value = person?.id ?? ''
   openShop(props.plan.createDraft(name, person))
+  if (product) {
+    await nextTick()
+    if (page.value === 'shop') showProduct(product, variant)
+  }
 }
 
 function saveDraft() {
-  if (!draft.value || returning) return
+  if (!draft.value || !draftChanged.value || !draft.value.selection.count.value || returning) return
   const id = props.plan.saveDraft(draft.value)
   if (!id) return
   guestId.value = id
@@ -189,7 +181,7 @@ function saveDraft() {
 }
 
 watch([page, view], () => {
-  const titles = { add: '添加清单', shop: '商城', cart: '购物车', list: view.value === 'mine' ? '我的清单' : '代购清单' }
+  const titles = { add: '添加清单', shop: '商城', list: view.value === 'mine' ? '我的清单' : '代购清单' }
   const title = titles[page.value]
   document.title = title + ' · ' + concert.fullName
 }, { immediate: true })
@@ -203,11 +195,11 @@ watch([page, view], () => {
       <img class="artwork" :src="concert.artwork" alt="" fetchpriority="high" />
       <div v-if="draft" class="wrap draft-bar">
         <button class="cancel-draft" @click="returnToList">取消</button>
-        <strong>为<bdi>{{ draft.name }}</bdi>选购</strong>
+        <strong>为<bdi>{{ draft.name }}</bdi>{{ draft.id ? '补选' : '选购' }}</strong>
         <small>{{ concert.edition || concert.name }}</small>
       </div>
       <div v-else class="wrap shop-top">
-        <button class="back-to-list" @click="returnToList"><Icon name="next" />我的清单</button>
+        <button class="back-to-list" @click="returnToList"><Icon name="next" />返回</button>
         <h1 :aria-label="concert.fullName + ' · 商城'">
           <span>{{ concert.name }}</span>
           <small v-if="concert.edition">{{ concert.edition }}</small>
@@ -238,19 +230,16 @@ watch([page, view], () => {
       @shop="openShop()" @open="panel = $event" @add="openAdd" @select="showOrder" @details="openShopProduct" />
     <AddPage v-if="page === 'add'" :concert="concert" @back="backFromAdd"
       @manual="panel = 'add'" @import="emit('import', $event)" />
-    <CartPage v-if="page === 'cart'" :plan="plan" :draft="draft" :exchange="exchange"
-      @continue="continueShopping" @finish="draft ? saveDraft() : returnToList()" @share="panel = 'share'"
-      @clear="panel = 'clear'" @details="showProduct" />
-    <KeepAlive v-if="draft">
-      <ShopPage v-if="page === 'shop'" :plan="plan" :draft="draft" :exchange="exchange" @cart="openCart" @details="showProduct" />
-    </KeepAlive>
+    <ShopPage v-if="page === 'shop' && draft" :plan="plan" :draft="draft" :draft-changed="draftChanged"
+      :storage-status="status" :exchange="exchange" @finish="saveDraft" @details="showProduct" />
     <KeepAlive>
-      <ShopPage v-if="page === 'shop' && !draft" :plan="plan" :exchange="exchange" @cart="openCart" @details="showProduct" />
+      <ShopPage v-if="page === 'shop' && !draft" :plan="plan" :exchange="exchange" :storage-status="status"
+        @finish="returnToList" @clear="panel = 'clear'" @details="showProduct" />
     </KeepAlive>
 
     <PeopleSheet v-if="panel === 'add' || panel === 'manage'" :plan="plan" :friend="panel === 'manage' ? guest : undefined"
       @close="panel = panel === 'manage' ? 'guest' : undefined" @removed="panel = undefined" @create="startDraft" />
-    <ShareSheet v-else-if="panel === 'share'" :plan="plan" :scope="page === 'list' ? view : 'mine'" :username="username"
+    <ShareSheet v-else-if="panel === 'share'" :plan="plan" :scope="view" :username="username"
       :default-name="defaultName" :unavailable="status === 'unavailable'"
       @rename="emit('rename', $event)" @close="panel = undefined" />
     <PurchaseImageSheet v-else-if="panel === 'purchaseImage'" :plan="plan"
@@ -303,7 +292,8 @@ watch([page, view], () => {
     <ExchangeSheet v-else-if="editing" :exchange="exchange" :amount="currency.format(checkoutTotal)" />
     <GuestSheet v-else-if="panel === 'guest' && guest" :person="guest"
       :plan="plan" :exchange="exchange" :notice="notice"
-      @close="panel = undefined" @manage="panel = 'manage'" @supplement="guest && startDraft(guest.name, guest)" @details="showProduct" />
+      @close="panel = undefined" @manage="panel = 'manage'"
+      @supplement="(product, variant) => guest && startDraft(guest.name, guest, product, variant)" />
     <ProductSheet v-if="details" :plan="plan" v-bind="details" @close="details = undefined" />
   </div>
 </template>
