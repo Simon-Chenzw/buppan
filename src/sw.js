@@ -91,7 +91,7 @@ if (self.location.hostname.endsWith(__PREVIEW_SUFFIX__)) {
     const url = new URL(request.url)
     if (request.method !== 'GET' || url.origin !== self.location.origin) return
     const appPage = request.mode === 'navigate'
-      && /^\/(?:event\/[\w-]+(?:\/(?:shop|cart))?\/?|shop\/?|cart\/?|index\.html)?$/.test(url.pathname)
+      && /^\/(?:event\/[\w-]+(?:\/(?:shop|cart|add))?\/?|shop\/?|cart\/?|index\.html)?$/.test(url.pathname)
     const key = keys.get(appPage ? '/' : url.pathname)
     if (!key) return
     event.respondWith(caches.match(key, { cacheName }).catch(() => undefined).then(hit => hit || fetch(request)))

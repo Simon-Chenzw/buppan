@@ -3,53 +3,43 @@ import { computed, ref, shallowRef } from 'vue'
 import { printedNumber, variantName } from '../catalog'
 import { giftProgress } from '../checkout'
 import type { Concert } from '../events'
-import { cleanName } from '../identity'
-import { anonymousName, friendTarget, importChanges } from '../importList'
-import { decodeList, sameList } from '../share'
+import { friendTarget, importChanges, previewList, type ImportPreview } from '../importList'
+import { sameList } from '../share'
 import type { Plan } from '../usePlanner'
-import { useSelection } from '../useSelection'
 import Icon from './Icon.vue'
 import ProductImage from './ProductImage.vue'
 import Sheet from './Sheet.vue'
 
-const props = defineProps<{ plans: Plan[]; current?: Concert; input: string; unavailable: boolean }>()
+const props = defineProps<{ plans: Plan[]; current?: Concert; input: string | ImportPreview; unavailable: boolean }>()
 const emit = defineEmits<{ close: []; imported: [plan: Plan, guestId: string] }>()
-const text = ref(props.input)
+const text = ref(typeof props.input === 'string' ? props.input : '')
 const error = ref('')
 const step = ref<'paste' | 'guest' | 'update'>('paste')
 const targetId = ref<string | null>('')
 const guestName = ref('')
 const fallbackName = ref('')
 const proposedName = computed(() => guestName.value.trim() || fallbackName.value)
-const preview = shallowRef<{
-  plan: Plan
-  name: string
-  source: string
-  selection: ReturnType<typeof useSelection>
-}>()
+const preview = shallowRef<ImportPreview & { plan: Plan }>()
 
 function parse() {
   try {
-    const decoded = decodeList(text.value, props.plans.map(p => p.concert), props.current)
-    const { concert, quantities } = decoded
-    const plan = props.plans.find(p => p.concert === concert)!
-    const selection = useSelection(concert.products)
-    if (!selection.restore(quantities)) throw new Error('清单中的数量或规格不符合本场限购规则，无法导入。')
-    const name = cleanName(decoded.name)
-    const source = name || anonymousName(concert.id, quantities)
-    fallbackName.value = plan.suggestName(source)
+    const list = typeof props.input === 'string'
+      ? previewList(text.value, props.plans.map(p => p.concert), props.current)
+      : props.input
+    const plan = props.plans.find(p => p.concert === list.concert)!
+    fallbackName.value = plan.suggestName(list.source)
     guestName.value = fallbackName.value
-    targetId.value = friendTarget(plan.friends.value, source, quantities)
+    targetId.value = friendTarget(plan.friends.value, list.source, list.selection.snapshot.value)
     error.value = ''
-    preview.value = { plan, name, source, selection }
+    preview.value = { ...list, plan }
     step.value = 'guest'
   } catch (e) {
     error.value = e instanceof Error ? e.message : '无法读取清单，请检查链接。'
   }
 }
 
-if (text.value) parse()
-const concert = computed(() => preview.value?.plan.concert)
+parse()
+const concert = computed(() => preview.value?.concert)
 const gift = computed(() => giftProgress(preview.value?.selection.total.value ?? 0, concert.value?.gift))
 const friends = computed(() => preview.value?.plan.friends.value ?? [])
 const friend = computed(() => friends.value.find(p => p.id === targetId.value))
@@ -73,7 +63,6 @@ const title = computed(() => ({
 function back() {
   error.value = ''
   if (step.value === 'update') step.value = 'guest'
-  else if (step.value === 'guest' && !props.input) step.value = 'paste'
   else emit('close')
 }
 
@@ -161,14 +150,14 @@ function saveGuest() {
       </div>
     </div>
     <form v-else id="paste-list" @submit.prevent="parse">
-      <label for="list-link">粘贴清单链接{{ current ? '或本场分享码' : '' }}</label>
-      <textarea id="list-link" v-model="text" placeholder="https://…/event/…#list=…" rows="3"
+      <label for="correct-link">粘贴清单链接{{ current ? '或本场 Token' : '' }}</label>
+      <textarea id="correct-link" v-model="text" placeholder="https://…/event/…#list=…" rows="3"
         autocapitalize="off" autocomplete="off" spellcheck="false" @input="error = ''" />
       <p v-if="error" role="alert">{{ error }}</p>
       <p v-else>跨场导入请粘贴完整链接。核对商品并确认后才会保存。</p>
     </form>
     <template #footer>
-      <button class="cancel" @click="back">{{ confirming || (step === 'guest' && !input) ? '返回' : '取消' }}</button>
+      <button class="cancel" @click="back">{{ confirming ? '返回' : '取消' }}</button>
       <button v-if="step === 'paste'" class="primary" type="submit" form="paste-list" :disabled="!text.trim()">核对清单</button>
       <button v-else-if="confirming" class="primary danger" :disabled="blocked" @click="saveGuest">确认更新</button>
       <button v-else class="primary" :disabled="blocked || !!nameError || targetId === null" @click="saveGuest">

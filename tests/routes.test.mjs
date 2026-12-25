@@ -13,7 +13,7 @@ test('the root and invalid event paths show the directory regardless of the last
 test('all show pages have stable paths and take precedence over the previous selection', () => {
   for (const concert of concerts) {
     const last = concerts.find(c => c !== concert)
-    for (const page of ['list', 'shop', 'cart']) {
+    for (const page of ['list', 'shop', 'cart', 'add']) {
       const path = eventPath(concert, page)
       assert.equal(path, '/event/' + concert.id + (page === 'list' ? '' : '/' + page))
       for (const suffix of ['', '/']) {

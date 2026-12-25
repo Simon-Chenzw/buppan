@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { concerts } from './events'
+import type { ImportPreview } from './importList'
 import { eventPath, eventRoute, type EventPage } from './routes'
 import { LIST_HASH } from './share'
 import EventList from './EventList.vue'
@@ -13,7 +14,7 @@ import './style.css'
 const { plans, active, username, defaultName, exchange, status, ready, clearData } = usePlanner(concerts)
 const page = useTemplateRef('page')
 const section = ref<EventPage | 'home'>('home')
-const incoming = ref<string>()
+const incoming = shallowRef<string | ImportPreview>()
 const profile = ref(false)
 const cleared = ref('')
 
@@ -89,7 +90,7 @@ function closeImport() {
 
 async function showImported(plan: Plan, guestId: string) {
   closeImport()
-  if (section.value !== 'list' || active.value !== plan) {
+  if ((section.value !== 'list' && section.value !== 'add') || active.value !== plan) {
     history.replaceState(null, '', eventPath(plan.concert))
     readRoute()
     window.scrollTo(0, 0)
@@ -105,10 +106,10 @@ async function showImported(plan: Plan, guestId: string) {
       @choose="openEvent" @profile="profile = true" />
     <MerchPage v-else ref="page" :key="active.concert.id + defaultName" :plan="active" :section="section"
       :status="status" :username="username" :default-name="defaultName" :exchange="exchange"
-      @rename="username = $event" @events="backToEvents" @navigate="readRoute" @profile="profile = true" @import="incoming = ''" />
+      @rename="username = $event" @events="backToEvents" @navigate="readRoute" @profile="profile = true" @import="incoming = $event" />
     <div v-if="profile || incoming !== undefined" class="panels"
       :style="section !== 'home' ? { '--accent': active.concert.themeColor } : {}">
-      <ImportSheet v-if="incoming !== undefined" :key="incoming" :input="incoming" :plans="plans"
+      <ImportSheet v-if="incoming !== undefined" :key="typeof incoming === 'string' ? incoming : 'preview'" :input="incoming" :plans="plans"
         :current="section === 'home' ? undefined : active.concert"
         :unavailable="status === 'unavailable'" @close="closeImport" @imported="showImported" />
       <ProfileSheet v-else :username="username" :default-name="defaultName" :status="status"

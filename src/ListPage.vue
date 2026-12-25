@@ -13,8 +13,8 @@ export type ListView = 'mine' | 'group'
 const props = defineProps<{ plan: Plan; exchange: Exchange }>()
 const emit = defineEmits<{
   shop: []
-  open: [mode: 'share' | 'add' | 'purchaseImage']
-  import: []
+  open: [mode: 'share' | 'purchaseImage']
+  add: []
   select: [id: string]
   details: [product: Product, variant: Variant]
 }>()
@@ -57,9 +57,6 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
         <button id="group-tab" ref="groupTab" role="tab" class="group-tab" aria-controls="list-content"
           :aria-selected="grouped" :tabindex="grouped ? 0 : -1" @click="switchTo('group')">代购清单</button>
       </div>
-      <button v-if="grouped && hasEntries" class="add-person" aria-haspopup="dialog" @click="emit('open', 'add')">
-        <Icon name="plus" />手动添加
-      </button>
     </div>
 
     <div id="list-content" role="tabpanel" :aria-labelledby="grouped ? 'group-tab' : 'mine-tab'">
@@ -67,8 +64,7 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
       <div v-else-if="grouped" class="empty-list">
         <Icon name="people" />
         <h2>还没有朋友的清单</h2>
-        <button class="primary group-import" @click="emit('import')">导入朋友清单</button>
-        <button class="add-person" aria-haspopup="dialog" @click="emit('open', 'add')">手动添加</button>
+        <button class="primary add-list" @click="emit('add')">添加清单</button>
       </div>
       <div v-else-if="count" class="product-list">
         <OrderItems :plan="plan" :person="me" mode="summary"
@@ -98,7 +94,7 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
             </button>
           </template>
           <button v-if="!grouped" class="primary shop-button" @click="emit('shop')">继续选购</button>
-          <button v-else class="primary group-import" @click="emit('import')">导入清单</button>
+          <button v-else class="primary add-list" @click="emit('add')">添加清单</button>
         </div>
       </OrderTotal>
     </footer>
@@ -120,10 +116,7 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
   position: sticky;
   top: env(safe-area-inset-top);
   z-index: 2;
-  display: flex;
-  align-items: center;
   padding-block: 3px;
-  gap: 6px;
   background: white;
   border-bottom: 1px solid var(--divider);
   box-shadow: 0 calc(-1 * env(safe-area-inset-top)) white;
@@ -132,8 +125,8 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  width: min(232px, 100% - 100px);
-  margin-right: auto;
+  width: min(100%, 420px);
+  margin-inline: auto;
   border-radius: 13px;
   background: #eff2f7;
 }
@@ -152,9 +145,6 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
 @media (prefers-reduced-motion: reduce) {
   .list-tabs::before, .list-tabs button { transition: none; }
 }
-.list-nav > button { min-width: 44px; min-height: 44px; color: var(--accent-dark); font-size: 14px; gap: 3px; }
-.list-nav > button:last-child { justify-content: flex-end; }
-.list-nav .icon { width: 16px; }
 #list-content { flex: 1; display: flex; flex-direction: column; }
 .list-footer { border-color: var(--divider); box-shadow: 0 -4px 14px #142c4a06; }
 .checkout { flex-wrap: wrap; row-gap: 4px; }
@@ -195,7 +185,6 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
 .empty-list h2 { color: #152239; font-size: 19px; margin: 18px 0 4px; }
 .empty-list p { font-size: 14px; }
 .empty-list .primary { width: 180px; margin: 22px 0 0; }
-.empty-list .add-person { min-height: 44px; margin-top: 4px; font-size: 14px; color: var(--accent-dark); }
 .samples { gap: 0; padding: 16px 2px; }
 .samples img {
   width: clamp(78px, 23vw, 112px);

@@ -1,8 +1,23 @@
 import type { Product } from './catalog'
-import { sameList } from './share.ts'
+import type { Concert } from './events'
+import { cleanName } from './identity.ts'
+import { decodeList, sameList } from './share.ts'
 import type { Person } from './useGroup'
+import { useSelection } from './useSelection.ts'
 
 type Quantities = Record<string, number>
+
+// A preview is detached from the saved lists until the recipient confirms.
+export function previewList(input: string, concerts: readonly Concert[], current?: Concert) {
+  const decoded = decodeList(input, concerts, current)
+  const { concert, quantities } = decoded
+  const selection = useSelection(concert.products)
+  if (!selection.restore(quantities)) throw new Error('清单中的数量或规格不符合本场限购规则，无法导入。')
+  const name = cleanName(decoded.name)
+  return { concert, selection, name, source: name || anonymousName(concert.id, quantities) }
+}
+
+export type ImportPreview = ReturnType<typeof previewList>
 
 // Legacy anonymous links have no sender. Give the same snapshot a repeatable name.
 export function anonymousName(concertId: string, quantities: Quantities) {

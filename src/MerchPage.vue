@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, toRef, watch } from 'vue'
 import type { Person } from './useGroup'
+import type { ImportPreview } from './importList'
 import type { Plan, StorageStatus } from './usePlanner'
 import { giftProgress, type ExchangeSettings } from './checkout'
 import { useExchange } from './useExchange'
 import { eventPath, type EventPage } from './routes'
 import type { Product, Variant } from './catalog'
 import ListPage, { type ListView } from './ListPage.vue'
+import AddPage from './AddPage.vue'
 import ShopPage from './ShopPage.vue'
 import CartPage from './CartPage.vue'
 import GuestSheet from './components/GuestSheet.vue'
@@ -28,7 +30,7 @@ const props = defineProps<{
   status: StorageStatus
   exchange: ExchangeSettings
 }>()
-const emit = defineEmits<{ events: []; navigate: []; profile: []; rename: [name: string]; import: [] }>()
+const emit = defineEmits<{ events: []; navigate: []; profile: []; rename: [name: string]; import: [preview: ImportPreview] }>()
 
 const { concert, me, friends, summary, currency, adjusted } = props.plan
 const view = ref<ListView>('mine')
@@ -73,7 +75,10 @@ function showOrder(id: string) {
 
 function showImported(id: string) {
   view.value = 'group'
-  showOrder(id)
+  if (page.value === 'add') {
+    guestId.value = id
+    backFromAdd()
+  } else showOrder(id)
 }
 function prepareImport() {
   if (draft.value) return false
@@ -88,12 +93,27 @@ defineExpose({ showImported, prepareImport })
 let listScroll = 0
 let shopScroll = 0
 let returning = false
-function openShop(order?: Person) {
+
+function openAdd() {
   listScroll = window.scrollY
+  history.pushState({ addFromList: true }, '', eventPath(concert, 'add'))
+  emit('navigate')
+}
+
+function backFromAdd() {
+  goBack(history.state?.addFromList ? 1 : 0, 'list')
+}
+
+function openShop(order?: Person) {
+  const fromAdd = page.value === 'add'
+  if (!fromAdd) listScroll = window.scrollY
   shopScroll = 0
   draft.value = order
   panel.value = undefined
-  history.pushState({ shopFromList: true, draft: !!order }, '', eventPath(concert, 'shop'))
+  const state = { shopFromList: !fromAdd || !!history.state?.addFromList, draft: !!order }
+  // Choosing manual entry consumes the add page. Saving or cancelling returns to the roster.
+  if (fromAdd) history.replaceState(state, '', eventPath(concert, 'shop'))
+  else history.pushState(state, '', eventPath(concert, 'shop'))
   emit('navigate')
 }
 
@@ -122,7 +142,10 @@ watch(page, (next, previous) => {
   if (editing.value) exchange.close(false)
   panel.value = undefined
   if (previous === 'shop' && next === 'cart') shopScroll = window.scrollY
-  if (next === 'list' && draft.value) {
+  if (next === 'add') {
+    view.value = 'group'
+    guestId.value = ''
+  } else if (next === 'list' && (draft.value || previous === 'add')) {
     draft.value = undefined
     if (guest.value) panel.value = 'guest'
   } else if (next !== 'list' && !draft.value) {
@@ -166,7 +189,7 @@ function saveDraft() {
 }
 
 watch([page, view], () => {
-  const titles = { shop: '商城', cart: '购物车', list: view.value === 'mine' ? '我的清单' : '代购清单' }
+  const titles = { add: '添加清单', shop: '商城', cart: '购物车', list: view.value === 'mine' ? '我的清单' : '代购清单' }
   const title = titles[page.value]
   document.title = title + ' · ' + concert.fullName
 }, { immediate: true })
@@ -212,7 +235,9 @@ watch([page, view], () => {
     <AppNotice :status="status" :show-update="page === 'list'" />
 
     <ListPage v-if="page === 'list'" v-model:view="view" :plan="plan" :exchange="exchange"
-      @shop="openShop()" @open="panel = $event" @import="emit('import')" @select="showOrder" @details="openShopProduct" />
+      @shop="openShop()" @open="panel = $event" @add="openAdd" @select="showOrder" @details="openShopProduct" />
+    <AddPage v-if="page === 'add'" :concert="concert" @back="backFromAdd"
+      @manual="panel = 'add'" @import="emit('import', $event)" />
     <CartPage v-if="page === 'cart'" :plan="plan" :draft="draft" :exchange="exchange"
       @continue="continueShopping" @finish="draft ? saveDraft() : returnToList()" @share="panel = 'share'"
       @clear="panel = 'clear'" @details="showProduct" />

@@ -1,12 +1,31 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { anonymousName, friendTarget, importChanges } from '../src/importList.ts'
+import { anonymousName, friendTarget, importChanges, previewList } from '../src/importList.ts'
+import { encodeList, shareLink } from '../src/share.ts'
 import { concerts } from '../src/events/index.ts'
 import { useSelection } from '../src/useSelection.ts'
 
 const [hk, kobe] = concerts
 const original = { '4': 1, '5': 1 }
 const edited = { '5': 1, '6': 1 }
+
+test('the add page can preview a local token or a link from another event', () => {
+  const token = encodeList(hk, original, '小灯')
+  const local = previewList(token, concerts, hk)
+  assert.equal(local.source, '小灯')
+  assert.deepEqual(local.selection.snapshot.value, original)
+  assert.throws(() => previewList(token, concerts, kobe), /校验失败/)
+  const link = shareLink('https://example.org/', hk, original)
+  const other = previewList(link, concerts, kobe)
+  assert.equal(other.concert, hk)
+  assert.equal(other.source, anonymousName(hk.id, original))
+  assert.deepEqual(other.selection.snapshot.value, original)
+})
+
+test('preview rejects malformed tokens and quantities exceeding the catalog limit', () => {
+  assert.throws(() => previewList('BAD', concerts, hk), /无效/)
+  assert.throws(() => previewList(encodeList(hk, { '1-box': 255 }), concerts, hk), /限购/)
+})
 
 function friend(name, quantities, source) {
   const selection = useSelection(hk.products)
