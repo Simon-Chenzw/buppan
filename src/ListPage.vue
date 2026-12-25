@@ -2,6 +2,7 @@
 import { computed, useTemplateRef } from 'vue'
 import type { Product, Variant } from './catalog'
 import type { Exchange } from './useExchange'
+import type { OrderFeedback } from './importList'
 import type { Draft } from './useGroup'
 import type { Plan } from './usePlanner'
 import DraftList from './components/DraftList.vue'
@@ -12,7 +13,7 @@ import OrderRoster from './components/OrderRoster.vue'
 import OrderTotal from './components/OrderTotal.vue'
 
 export type ListView = 'mine' | 'group'
-const props = defineProps<{ plan: Plan; exchange: Exchange }>()
+const props = defineProps<{ plan: Plan; exchange: Exchange; feedback?: OrderFeedback }>()
 const emit = defineEmits<{
   shop: []
   resume: [draft: Draft]
@@ -64,7 +65,7 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
 
     <div id="list-content" role="tabpanel" :aria-labelledby="grouped ? 'group-tab' : 'mine-tab'">
       <DraftList v-if="grouped" :plan="plan" @resume="emit('resume', $event)" />
-      <OrderRoster v-if="grouped && hasEntries" :plan="plan" @select="emit('select', $event)" @own="switchTo('mine')" />
+      <OrderRoster v-if="grouped && hasEntries" :plan="plan" :feedback="feedback" @select="emit('select', $event)" @own="switchTo('mine')" />
       <div v-else-if="grouped" class="empty-list">
         <Icon name="people" />
         <h2>{{ plan.pendingDrafts.value.length ? '还没有已确认的清单' : '还没有朋友的清单' }}</h2>

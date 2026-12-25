@@ -1,17 +1,23 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useTemplateRef, watch } from 'vue'
 import { printedNumber, variantName } from '../catalog'
+import type { OrderFeedback } from '../importList'
 import type { Plan } from '../usePlanner'
 import Icon from './Icon.vue'
 
-const props = defineProps<{ plan: Plan }>()
+const props = defineProps<{ plan: Plan; feedback?: OrderFeedback }>()
 defineEmits<{ select: [id: string]; own: [] }>()
 const { me, friends, includeMe, currency, concert, orders, summary } = props.plan
 const names = computed(() => new Map(orders.value.map(p => [p.id, p.name])))
+const roster = useTemplateRef('roster')
+watch([roster, () => props.feedback], () => {
+  if (!props.feedback || !roster.value) return
+  requestAnimationFrame(() => roster.value?.querySelector('.highlight')?.scrollIntoView({ block: 'nearest' }))
+}, { flush: 'post' })
 </script>
 
 <template>
-  <div class="roster">
+  <div ref="roster" class="roster">
     <div v-if="me.selection.count.value" class="own-row">
       <button @click="$emit('own')">
         <span class="avatar"><Icon name="user" /></span>
@@ -22,10 +28,12 @@ const names = computed(() => new Map(orders.value.map(p => [p.id, p.name])))
       </button>
       <label>一起买<input v-model="includeMe" type="checkbox" role="switch" class="include-me" aria-label="将我的清单计入采购" /></label>
     </div>
-    <button v-for="person in friends" :key="person.id" class="guest-row" @click="$emit('select', person.id)">
+    <button v-for="person in friends" :key="person.id" class="guest-row"
+      :class="{ highlight: feedback?.id === person.id }" @click="$emit('select', person.id)">
       <span class="avatar" aria-hidden="true">{{ Array.from(person.name)[0] }}</span>
       <span class="line-info">
         <bdi>{{ person.name }}</bdi>
+        <span v-if="feedback?.id === person.id" class="badge" role="status">{{ feedback.action === 'added' ? '已加入' : '已更新' }}</span>
         <small>{{ person.selection.lines.value.length }} 款 · {{ person.selection.count.value }} 件</small>
       </span>
       <b>{{ currency.format(person.selection.total.value) }}</b>
@@ -77,6 +85,9 @@ const names = computed(() => new Map(orders.value.map(p => [p.id, p.name])))
   background: color-mix(in srgb, var(--accent) 7%, white);
 }
 .line-info { overflow-wrap: anywhere; }
+.highlight { background: #edf9f6; border-radius: 12px; padding-inline: 10px; scroll-margin-block: 64px calc(160px + env(safe-area-inset-bottom)); }
+.highlight .avatar { background: #d1f4ed; color: #086759; }
+.badge { display: inline-block; padding: 1px 5px; border-radius: 6px; font-size: 12px; margin-left: 5px; color: #086759; background: #d1f4ed; }
 small { font-size: 13px; color: var(--secondary); font-weight: 400; }
 .line-info small { display: block; margin-top: 3px; }
 .guest-row > b { font: 600 16px system-ui, sans-serif; }

@@ -1,7 +1,7 @@
 import type { Product } from './catalog'
 import type { Concert } from './events'
 import { cleanName } from './identity.ts'
-import { decodeList, sameList } from './share.ts'
+import { decodeList } from './share.ts'
 import type { Person } from './useGroup'
 import { useSelection } from './useSelection.ts'
 
@@ -17,6 +17,8 @@ export function previewList(input: string, concerts: readonly Concert[], current
   return { concert, selection, name, source: name || anonymousName(concert.id, quantities) }
 }
 
+export type ImportAction = 'added' | 'updated' | 'view'
+export type OrderFeedback = { id: string; action: Exclude<ImportAction, 'view'> }
 export type ImportPreview = ReturnType<typeof previewList>
 
 // Legacy anonymous links have no sender. Give the same snapshot a repeatable name.
@@ -29,11 +31,13 @@ export function anonymousName(concertId: string, quantities: Quantities) {
   return '朋友 ' + (hash >>> 0).toString(36).toUpperCase().padStart(5, '0').slice(-5)
 }
 
-// '' creates a friend. null asks the recipient to resolve multiple possible matches.
-export function friendTarget(friends: Person[], source: string, quantities: Quantities): string | null {
-  const matching = friends.filter(person => person.source === source || person.name === source)
-  const same = matching.find(person => sameList(person.selection.snapshot.value, quantities))
-  if (same) return same.id
+export function friendCandidates(friends: Person[], name: string) {
+  return friends.filter(person => person.source === name || person.name === name)
+}
+
+// Equal quantities do not identify the sender. Ask when several friends match.
+export function friendTarget(friends: Person[], source: string): string | null {
+  const matching = friendCandidates(friends, source)
   if (!matching.length) return ''
   return matching.length === 1 ? matching[0].id : null
 }

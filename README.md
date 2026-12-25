@@ -97,7 +97,9 @@ versions are tracked separately in [storage.ts](src/storage.ts).
 ## Shopping for friends
 
 Switch between **我的清单** and **代购清单** using the tabs on a show's page.
-Tap **添加清单** to import an order or shop for a friend. Open a friend's
+Tap **添加清单** to scan a QR code, paste or upload an image, enter a
+link or token, or shop for a friend. Enter a local name or accept the
+suggestion, then tap **帮朋友选购**. Open a friend's
 list to rename the friend or remove their order. Tap **补选商品** or a
 line item to edit a copy of that order in the shop. Choose **加入代购**
 for a new friend or **保存修改** for an existing order. Until then the
@@ -193,8 +195,9 @@ The buyer can set a local name and confirm the order. Their personal list
 stays intact. Anonymous orders get a suggested name based on the show
 and contents. An identical order opens without adding quantities. When a
 name matches, the buyer can add a separate friend or review the changes
-before replacing an order.
+before replacing an order. Multiple matches require an explicit choice.
 Resolve any unfinished edits for that friend before replacing their order.
+Adding or replacing an order highlights that friend in the group list.
 
 The browser generates the QR code locally. In `/event/<shareId>#list=<code>`,
 the path identifies the show by its first local `YYMM` and a short keyword

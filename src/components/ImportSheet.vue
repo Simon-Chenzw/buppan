@@ -3,7 +3,7 @@ import { computed, ref, shallowRef } from 'vue'
 import { printedNumber, variantName } from '../catalog'
 import { giftProgress } from '../checkout'
 import type { Concert } from '../events'
-import { friendTarget, importChanges, previewList, type ImportPreview } from '../importList'
+import { friendTarget, importChanges, previewList, type ImportAction, type ImportPreview } from '../importList'
 import { sameList } from '../share'
 import type { Plan } from '../usePlanner'
 import Icon from './Icon.vue'
@@ -11,7 +11,7 @@ import ProductImage from './ProductImage.vue'
 import Sheet from './Sheet.vue'
 
 const props = defineProps<{ plans: Plan[]; current?: Concert; input: string | ImportPreview; unavailable: boolean }>()
-const emit = defineEmits<{ close: []; imported: [plan: Plan, guestId: string] }>()
+const emit = defineEmits<{ close: []; imported: [plan: Plan, guestId: string, action: ImportAction] }>()
 const text = ref(typeof props.input === 'string' ? props.input : '')
 const error = ref('')
 const step = ref<'paste' | 'guest' | 'update'>('paste')
@@ -28,7 +28,7 @@ function parse() {
       : props.input
     const plan = props.plans.find(p => p.concert === list.concert)!
     fallbackName.value = plan.suggestName(list.source)
-    targetId.value = friendTarget(plan.friends.value, list.source, list.selection.snapshot.value)
+    targetId.value = friendTarget(plan.friends.value, list.source)
     // Do not silently create a second order when this name already has a draft.
     guestName.value = targetId.value === '' && plan.hasNewDraft(list.source) ? list.source : fallbackName.value
     error.value = ''
@@ -63,8 +63,8 @@ const changes = computed(() => {
 })
 const title = computed(() => ({
   paste: '导入朋友清单',
-  guest: '帮朋友代购',
-  update: '更新代购清单？',
+  guest: '核对朋友的清单',
+  update: '替换' + (friend.value?.name ?? '朋友') + '的清单？',
 })[step.value])
 
 function back() {
@@ -79,23 +79,25 @@ function saveGuest() {
   const quantities = selection.snapshot.value
   if (targetId.value === '') {
     const added = plan.addPerson(proposedName.value, quantities, source)
-    if (added) emit('imported', plan, added.id)
+    if (added) emit('imported', plan, added.id, 'added')
     else error.value = '无法添加朋友，请检查称呼和清单。'
     return
   }
   const person = friend.value
   if (!person) return
-  if (!duplicate.value) {
-    if (step.value !== 'update') {
-      step.value = 'update'
-      return
-    }
-    if (!plan.replacePerson(person.id, quantities, source)) {
-      error.value = '更新失败，原清单未修改。'
-      return
-    }
+  if (duplicate.value) {
+    emit('imported', plan, person.id, 'view')
+    return
   }
-  emit('imported', plan, person.id)
+  if (step.value !== 'update') {
+    step.value = 'update'
+    return
+  }
+  if (!plan.replacePerson(person.id, quantities, source)) {
+    error.value = '更新失败，原清单未修改。'
+    return
+  }
+  emit('imported', plan, person.id, 'updated')
 }
 </script>
 
@@ -123,7 +125,7 @@ function saveGuest() {
             </select>
           </template>
           <template v-if="targetId === ''">
-            <label for="import-guest-name">用户名</label>
+            <label for="import-guest-name">本场称呼</label>
             <input id="import-guest-name" v-model="guestName" maxlength="24" autocomplete="off"
               :placeholder="fallbackName" :aria-invalid="!!nameError" @input="error = ''" />
             <p v-if="nameError" role="alert">{{ nameError }}</p>
@@ -131,16 +133,19 @@ function saveGuest() {
         </div>
         <div v-if="friend" class="message" :class="{ warning: conflict }">
           <template v-if="conflict"><bdi>{{ friend.name }}</bdi>还有未保存的补选，请先回代购清单处理草稿。</template>
-          <template v-else><bdi>{{ friend.name }}</bdi>{{ duplicate ? ' 的清单与这份相同，无需重复导入。' : ' 已有清单，请核对更新。' }}</template>
+          <template v-else-if="duplicate"><bdi>{{ friend.name }}</bdi>的清单与这份相同，无需重复导入。</template>
+          <template v-else>
+            {{ friend.name === preview.source || friend.source === preview.source ? '同名也可能是不同的人，' : '' }}请核对本机清单。<br />
+            <span class="local"><bdi>{{ friend.name }}</bdi> · {{ friend.selection.count.value }} 件 · {{ preview.plan.currency.format(friend.selection.total.value) }}</span>
+          </template>
           <button class="save-as-new" @click="targetId = ''; error = ''">另存为新朋友</button>
         </div>
       </template>
       <p v-if="error" role="alert">{{ error }}</p>
 
       <p v-if="confirming && friend" class="message warning" role="alert">
-        <b>「<bdi>{{ friend.name }}</bdi>」的代购清单</b>
-        原有 {{ friend.selection.count.value }} 件，合计 {{ preview.plan.currency.format(friend.selection.total.value) }}。
-        新清单会覆盖本地修改，数量不会叠加。
+        <b><bdi>{{ friend.name }}</bdi>　{{ preview.plan.currency.format(friend.selection.total.value) }} → {{ preview.plan.currency.format(preview.selection.total.value) }}</b>
+        原单 {{ friend.selection.count.value }} 件，新单 {{ preview.selection.count.value }} 件。确认后会覆盖本机修改，数量不会叠加。
       </p>
       <div v-for="line in confirming ? changes : preview.selection.lines.value" :key="line.variant.id"
         class="import-line" :class="{ 'change-line': confirming }">
@@ -167,9 +172,9 @@ function saveGuest() {
     <template #footer>
       <button class="cancel" @click="back">{{ confirming ? '返回' : '取消' }}</button>
       <button v-if="step === 'paste'" class="primary" type="submit" form="paste-list" :disabled="!text.trim()">核对清单</button>
-      <button v-else-if="confirming" class="primary danger" :disabled="disabled" @click="saveGuest">确认更新</button>
+      <button v-else-if="confirming" class="primary danger" :disabled="disabled" @click="saveGuest">确认替换</button>
       <button v-else class="primary" :disabled="disabled" @click="saveGuest">
-        {{ duplicate ? '查看清单' : friend ? '核对更新' : '确认代购' }}
+        {{ duplicate ? '查看清单' : friend ? '核对更新' : '加入代购' }}
       </button>
     </template>
   </Sheet>
@@ -190,6 +195,8 @@ h3 { font-size: 16px; overflow-wrap: anywhere; }
 .destination p { grid-column: 2; }
 .message { padding: 10px; margin: 8px 0; border-radius: 10px; background: var(--page); font-size: 14px; overflow-wrap: anywhere; }
 .warning { color: #82450b; background: #fff3d7; }
+.warning b { display: block; }
+.local { margin-right: 10px; }
 .save-as-new { min-height: 44px; margin: -7px 0; color: var(--accent); }
 .import-line { border-top: 1px solid var(--line); font-size: 14px; padding: 9px 0; gap: 10px; }
 .import-line img { flex: none; width: 54px; height: 50px; }

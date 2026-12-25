@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onMounted, onUnmounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { concerts } from './events'
-import type { ImportPreview } from './importList'
+import type { ImportAction, ImportPreview } from './importList'
 import { eventPath, eventRoute, type EventPage } from './routes'
 import { LIST_HASH } from './share'
 import EventList from './EventList.vue'
@@ -89,7 +89,7 @@ function closeImport() {
   incoming.value = undefined
 }
 
-async function showImported(plan: Plan, guestId: string) {
+async function showImported(plan: Plan, guestId: string, action: ImportAction) {
   closeImport()
   if ((section.value !== 'list' && section.value !== 'add') || active.value !== plan) {
     history.replaceState(null, '', eventPath(plan.concert))
@@ -97,7 +97,7 @@ async function showImported(plan: Plan, guestId: string) {
     window.scrollTo(0, 0)
   }
   await nextTick()
-  page.value?.showImported(guestId)
+  page.value?.showImported(guestId, action)
 }
 </script>
 

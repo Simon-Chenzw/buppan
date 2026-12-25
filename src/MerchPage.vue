@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, toRef, useTemplateRef, watch } from 'vue'
 import type { Draft, Person } from './useGroup'
-import type { ImportPreview } from './importList'
+import type { ImportAction, ImportPreview, OrderFeedback } from './importList'
 import type { Plan, StorageStatus } from './usePlanner'
 import { giftProgress, type ExchangeSettings } from './checkout'
 import { useExchange } from './useExchange'
@@ -33,9 +33,10 @@ const emit = defineEmits<{ events: []; navigate: []; profile: []; rename: [name:
 
 const { concert, me, friends, summary, currency, adjusted } = props.plan
 const view = ref<ListView>('mine')
-const panel = ref<'info' | 'clear' | 'share' | 'purchaseImage' | 'guest' | 'add' | 'manage' | 'discard' | 'conflict'>()
+const panel = ref<'info' | 'clear' | 'share' | 'purchaseImage' | 'guest' | 'manage' | 'discard' | 'conflict'>()
 const details = shallowRef<{ product: Product; initialVariant?: Variant; person: Person }>()
 const guestId = ref('')
+const feedback = ref<OrderFeedback>()
 const previousAmount = ref<number>()
 const guest = computed(() => friends.value.find(p => p.id === guestId.value))
 const draft = shallowRef<Draft>()
@@ -69,6 +70,7 @@ function showProduct(product: Product, initialVariant?: Variant) {
 }
 
 function showOrder(id: string) {
+  feedback.value = undefined
   previousAmount.value = undefined
   if (id === me.id) {
     view.value = 'mine'
@@ -79,14 +81,19 @@ function showOrder(id: string) {
   panel.value = 'guest'
 }
 
-function showImported(id: string) {
+function showImported(id: string, action: ImportAction) {
   view.value = 'group'
   previousAmount.value = undefined
-  if (page.value === 'add') {
-    guestId.value = id
-    backFromAdd()
-  } else showOrder(id)
+  feedback.value = action === 'view' ? undefined : { id, action }
+  guestId.value = action === 'view' ? id : ''
+  if (page.value === 'add') backFromAdd()
+  else if (action === 'view') showOrder(id)
 }
+
+watch(view, next => {
+  if (next === 'mine') feedback.value = undefined
+})
+
 function prepareImport() {
   if (draft.value) return false
   details.value = undefined
@@ -115,6 +122,7 @@ let listScroll = 0
 let returning = false
 
 function openAdd() {
+  feedback.value = undefined
   listScroll = window.scrollY
   history.pushState({ addFromList: true }, '', eventPath(concert, 'add'))
   emit('navigate')
@@ -198,6 +206,7 @@ async function resumeDraft(order: Draft, product?: Product, variant?: Variant) {
     return
   }
   previousAmount.value = undefined
+  feedback.value = undefined
   guestId.value = order.id
   openShop(order)
   if (product) {
@@ -227,7 +236,7 @@ function saveDraft() {
     return
   }
   if (draft.value.id) previousAmount.value = before
-  guestId.value = id
+  else feedback.value = { id, action: 'added' }
   returnToList()
 }
 
@@ -277,10 +286,10 @@ watch([page, view], () => {
     <p v-else-if="adjusted" class="storage-warning" role="status">商品或限购已有变化，已按当前规则调整清单，请核对。</p>
     <AppNotice :status="status" :show-update="page === 'list'" />
 
-    <ListPage v-if="page === 'list'" v-model:view="view" :plan="plan" :exchange="exchange"
+    <ListPage v-if="page === 'list'" v-model:view="view" :feedback="feedback" :plan="plan" :exchange="exchange"
       @resume="resumeDraft" @shop="openShop()" @open="panel = $event" @add="openAdd" @select="showOrder" @details="openShopProduct" />
-    <AddPage v-if="page === 'add'" :concert="concert" @back="backFromAdd"
-      @manual="panel = 'add'" @import="emit('import', $event)" />
+    <AddPage v-if="page === 'add'" :plan="plan" @back="backFromAdd"
+      @manual="startDraft" @import="emit('import', $event)" />
     <ShopPage ref="shop" v-if="page === 'shop' && draft" :draft-warning="draftWarning" :plan="plan" :draft="draft" :draft-changed="draftChanged"
       :storage-status="status" :exchange="exchange" @finish="saveDraft" @details="showProduct" />
     <KeepAlive>
@@ -288,8 +297,8 @@ watch([page, view], () => {
         @finish="returnToList" @clear="panel = 'clear'" @details="showProduct" />
     </KeepAlive>
 
-    <PeopleSheet v-if="panel === 'add' || panel === 'manage'" :plan="plan" :friend="panel === 'manage' ? guest : undefined"
-      @close="panel = panel === 'manage' ? 'guest' : undefined" @removed="panel = undefined" @create="startDraft" />
+    <PeopleSheet v-if="panel === 'manage' && guest" :plan="plan" :friend="guest"
+      @close="panel = 'guest'" @removed="panel = undefined" />
     <ShareSheet v-else-if="panel === 'share'" :plan="plan" :scope="view" :username="username"
       :default-name="defaultName" :unavailable="status === 'unavailable'"
       @rename="emit('rename', $event)" @close="panel = undefined" />

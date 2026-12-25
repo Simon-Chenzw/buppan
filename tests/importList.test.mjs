@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { anonymousName, friendTarget, importChanges, previewList } from '../src/importList.ts'
+import { anonymousName, friendCandidates, friendTarget, importChanges, previewList } from '../src/importList.ts'
 import { encodeList, shareLink } from '../src/share.ts'
 import { concerts } from '../src/events/index.ts'
 import { useSelection } from '../src/useSelection.ts'
@@ -47,20 +47,27 @@ test('anonymous reopens follow an edited alias and never match an unrelated orde
   const renamed = friend('小灯', edited, hint)
   const manual = friend('立希', original)
   const named = friend('爱音', original, '爱音')
-  assert.equal(friendTarget([manual, named], hint, original), '')
-  assert.equal(friendTarget([manual, named, renamed], hint, original), renamed.id)
-  assert.equal(friendTarget([renamed], anonymousName(hk.id, edited), edited), '')
+  assert.equal(friendTarget([manual, named], hint), '')
+  assert.equal(friendTarget([manual, named, renamed], hint), renamed.id)
+  assert.equal(friendTarget([renamed], anonymousName(hk.id, edited)), '')
 })
 
 test('named resends follow the original name after a local rename without conflating different people', () => {
   const aliased = friend('小灯', original, '灯')
   const other = friend('爱音', edited, '爱音')
-  assert.equal(friendTarget([aliased, other], '灯', edited), aliased.id)
-  assert.equal(friendTarget([aliased, other], '爱音', original), other.id)
-  assert.equal(friendTarget([aliased, other], '立希', original), '')
+  assert.equal(friendTarget([aliased, other], '灯'), aliased.id)
+  assert.equal(friendTarget([aliased, other], '爱音'), other.id)
+  assert.equal(friendTarget([aliased, other], '立希'), '')
+})
+
+test('multiple matches by sender or nickname always require choosing a friend, even for identical lists', () => {
+  const aliased = friend('小灯', original, '灯')
   const local = friend('灯', edited)
-  assert.equal(friendTarget([aliased, local], '灯', edited), local.id)
-  assert.equal(friendTarget([aliased, local], '灯', { 4: 1 }), null)
+  const copy = friend('灯-2', original, '灯')
+  const other = friend('海', original)
+  assert.deepEqual(friendCandidates([aliased, other, local], '灯'), [aliased, local])
+  assert.equal(friendTarget([aliased, local], '灯'), null)
+  assert.equal(friendTarget([copy, aliased], '灯'), null)
 })
 
 test('changes show additions, removals and quantity edits per variant in catalog order', () => {
