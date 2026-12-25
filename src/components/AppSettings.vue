@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { applyUpdate, checkUpdates, install, pwa, updateReady } from '../pwa'
 import Icon from './Icon.vue'
 
 defineProps<{ canReload: boolean }>()
 const help = ref(false)
 const checked = ref(false)
+const updateFailed = computed(() => pwa.update === 'check-failed' || pwa.update === 'install-failed')
 const apple = /iPad|iPhone|iPod/.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 const offlineText = {
@@ -55,10 +56,13 @@ async function addToHome() {
       <button v-else-if="pwa.offline === 'cleared'" :disabled="!pwa.online || pwa.update === 'checking'" @click="checkUpdates">重新缓存</button>
       <button v-else :disabled="!pwa.online || pwa.update === 'checking' || pwa.update === 'applying'"
         @click="checked = true; checkUpdates()">
-        {{ pwa.offline === 'failed' || pwa.update === 'check-failed' || pwa.update === 'install-failed' ? '重试' : '检查更新' }}
+        {{ pwa.offline === 'failed' || updateFailed ? '重试' : '检查更新' }}
       </button>
     </div>
     <p v-if="updateReady && !canReload" class="help">请先保存更改，再刷新应用。</p>
+    <p v-else-if="pwa.online && updateFailed && pwa.offline !== 'cleared'" class="help">
+      重试仍失败时，可打开<a href="/update/" target="_blank" rel="noopener">更新修复页</a>。
+    </p>
   </section>
 </template>
 

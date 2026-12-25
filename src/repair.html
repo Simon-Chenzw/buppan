@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1f6ff">
+  <link rel="icon" href="/buppan.svg">
+  <title>修复应用更新 · buppan</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f1f6ff; color: #14284b; font: 16px/1.6 system-ui, sans-serif; }
+    main { width: min(100% - 32px, 420px); margin: clamp(32px, 12vh, 120px) auto; }
+    header { display: flex; align-items: center; gap: 9px; color: #155cd0; font-weight: 750; font-size: 20px; }
+    svg { background: #155cd0; padding: 7px; border-radius: 11px; }
+    h1 { font-size: 25px; margin: 20px 0 6px; }
+    p, dt { margin: 0; color: #506381; font-size: 14px; }
+    section { margin: 22px 0 12px; padding: 20px; background: white; border-radius: 18px; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 10px; margin: 0; align-items: center; }
+    dd { margin: 0; text-align: right; font: 600 15px/1.5 ui-monospace, monospace; }
+    #status { border-top: 1px solid #dee7f6; margin-top: 16px; padding: 16px 0; color: #183c74; overflow-wrap: anywhere; }
+    #status.error { color: #aa3041; }
+    button, a { display: block; width: 100%; padding: 12px; text-align: center; font: 600 16px/1.5 system-ui, sans-serif; }
+    button { border: none; border-radius: 12px; color: white; background: #155cd0; cursor: pointer; }
+    button:disabled { opacity: .65; cursor: default; }
+    button[hidden] { display: none; }
+    a { color: #155cd0; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10a9 9 0 0 1 15-5l3 3m0-6v6h-6M21 14a9 9 0 0 1-15 5l-3-3m0 6v-6h6"/>
+      </svg>
+      buppan
+    </header>
+    <h1>修复应用更新</h1>
+    <p>请先保存其他标签页中的修改。更新会保留用户名、个人清单和代购清单，已缓存的相同图片会继续使用。</p>
+    <section>
+      <dl>
+        <dt>当前首页</dt><dd id="current">正在读取…</dd>
+        <dt>目标版本</dt><dd id="target"></dd>
+      </dl>
+      <p id="status" role="status">请保持联网，更新期间不要关闭此页。</p>
+      <button id="repair" disabled>修复并更新</button>
+    </section>
+    <a href="/">返回首页</a>
+  </main>
+  <script>
+    const entry = __ENTRY__
+    const release = '__RELEASE__'
+    const url = new URL('/sw.js?rev=' + release, location.origin).href
+    const button = document.querySelector('#repair')
+    const statusLine = document.querySelector('#status')
+    const current = document.querySelector('#current')
+    const service = navigator.serviceWorker
+    const label = path => path.slice('/assets/index-'.length, -3)
+    document.querySelector('#target').textContent = label(entry)
+
+    // GET / goes through the controlling worker. This page itself never does.
+    async function readHome() {
+      const response = await fetch('/', { cache: 'no-store' })
+      const script = (await response.text()).match(/<script[^>]+src=["'](\/assets\/index-[\w-]+\.js)["']/)?.[1]
+      current.textContent = script ? label(script) : '无法识别'
+      return script
+    }
+
+    function confirmRelease(worker) {
+      return new Promise((resolve, reject) => {
+        const channel = new MessageChannel()
+        const timer = setTimeout(() => done(false), 6000)
+        function done(ok) {
+          clearTimeout(timer)
+          channel.port1.close()
+          if (ok) resolve()
+          else reject(new Error('更新脚本版本不一致，请稍后重新打开此页。'))
+        }
+        channel.port1.onmessage = event => done(event.data === release)
+        worker.postMessage('GET_RELEASE', [channel.port2])
+      })
+    }
+
+    let failure
+    async function repair() {
+      button.disabled = true
+      statusLine.className = ''
+      statusLine.textContent = '正在获取更新脚本…'
+      failure = ''
+      try {
+        const reg = await service.register(url, { scope: '/', updateViaCache: 'none' })
+        const worker = [reg.installing, reg.waiting, reg.active].find(w => w?.scriptURL === url)
+        if (!worker) throw new Error('未找到目标更新脚本。')
+        statusLine.textContent = '正在校验页面和离线资源…'
+        const deadline = Date.now() + 120000
+        const pause = () => new Promise(resolve => setTimeout(resolve, 200))
+        while (worker.state === 'installing' && Date.now() < deadline) await pause()
+        if (worker.state === 'redundant') throw new Error('离线资源安装失败。')
+        if (worker.state === 'installing') throw new Error('离线资源下载超时。')
+        await confirmRelease(worker)
+        statusLine.textContent = '正在启用新版本…'
+        if (worker.state === 'installed') worker.postMessage('APPLY_UPDATE')
+        while (service.controller !== worker && Date.now() < deadline) await pause()
+        if (service.controller !== worker || await readHome() !== entry) {
+          throw new Error('浏览器尚未切换到新首页，请关闭其他本站标签页后重试。')
+        }
+        statusLine.textContent = '更新完成，请返回首页。'
+        button.hidden = true
+      } catch (error) {
+        statusLine.className = 'error'
+        statusLine.textContent = failure || (error.name === 'Error' ? error.message : '更新脚本请求失败（' + error.name + '）。')
+        button.textContent = '重试'
+        button.disabled = false
+      }
+    }
+
+    if (!service || location.hostname.endsWith(__PREVIEW_SUFFIX__)) {
+      statusLine.textContent = '请用支持离线功能的浏览器在正式站打开此页。'
+    } else {
+      service.addEventListener('message', event => {
+        const data = event.data
+        if (event.source?.scriptURL !== url || data?.type !== 'INSTALL_FAILED') return
+        failure = data.reason === 'space' ? '浏览器可用存储空间不足。'
+          : data.reason === 'asset' ? '未能缓存文件 ' + data.path : '无法访问浏览器的离线缓存。'
+      })
+      readHome().catch(() => { current.textContent = '无法读取' })
+      button.disabled = false
+      button.addEventListener('click', repair)
+    }
+  </script>
+</body>
+</html>

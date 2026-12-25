@@ -28,6 +28,13 @@ on the list. You can also check for updates in **个人设置**. A failed
 download leaves the current version available. Only the tab that requests
 the update reloads immediately.
 
+If updates repeatedly fail, save edits in open tabs and visit
+[/update/](https://buppan.gokoruri.com/update/) in the same browser while
+online. This page loads independently of the cached app. Tap **修复并更新**
+and return to the home page once the update completes. Repair keeps local
+lists and settings. If a file fails verification, the previous app remains
+available and the repair page shows which file failed.
+
 Cloudflare Workers serves the custom domain and the original
 `buppan.simonchenzw.workers.dev` address. They have separate browser storage.
 Existing lists stay at the address where you created them. New links and QR

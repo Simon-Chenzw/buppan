@@ -84,6 +84,11 @@ function updateFound() {
   if (registration?.installing) observe(registration.installing)
 }
 
+function isAppWorker(worker?: ServiceWorker | null) {
+  // Manual recovery registers the same root worker with a release query.
+  return worker?.scriptURL.split('?')[0] === new URL('/sw.js', location.origin).href
+}
+
 function verify(worker: ServiceWorker) {
   const channel = new MessageChannel()
   const timeout = window.setTimeout(() => finish(false), 60000)
@@ -113,7 +118,7 @@ export async function checkUpdates() {
     // Look up the scope again, but don't re-register a working offline app.
     const existing = await navigator.serviceWorker.getRegistration('/')
     const worker = existing?.active ?? existing?.waiting ?? existing?.installing
-    const reuse = existing && worker?.scriptURL === new URL('/sw.js', location.origin).href
+    const reuse = existing && isAppWorker(worker)
     if (!reuse && !pwa.online) {
       pwa.offline = 'failed'
       pwa.update = 'idle'
@@ -153,7 +158,7 @@ export function applyUpdate() {
 async function retirePreviewWorker() {
   // The network can serve the new page before the old worker has updated itself.
   const previous = await navigator.serviceWorker.getRegistration('/')
-  if (previous?.active?.scriptURL !== new URL('/sw.js', location.origin).href) return
+  if (!previous || !isAppWorker(previous.active)) return
   await previous.unregister()
   await deleteOfflineFiles(caches)
 }

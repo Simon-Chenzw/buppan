@@ -1,2 +1,4 @@
 /sw.js
   Cache-Control: no-cache
+/update/
+  Cache-Control: no-store
