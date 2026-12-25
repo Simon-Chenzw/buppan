@@ -9,6 +9,17 @@ const props = defineProps<{ plan: Plan; feedback?: OrderFeedback }>()
 defineEmits<{ select: [id: string]; own: [] }>()
 const { me, friends, includeMe, currency, concert, orders, summary } = props.plan
 const names = computed(() => new Map(orders.value.map(p => [p.id, p.name])))
+const allocation = useTemplateRef('allocation')
+function showLimits() {
+  const section = allocation.value
+  if (!section) return
+  section.open = true
+  const warning = section.querySelector('.warning')
+  warning?.scrollIntoView({ block: 'center' })
+  section.querySelector('summary')?.focus({ preventScroll: true })
+}
+defineExpose({ showLimits })
+
 const roster = useTemplateRef('roster')
 watch([roster, () => props.feedback], () => {
   if (!props.feedback || !roster.value) return
@@ -41,13 +52,11 @@ watch([roster, () => props.feedback], () => {
     </button>
   </div>
   <div v-if="orders.length > 1" class="group-summary">
-    <details>
+    <details ref="allocation">
       <summary>
         商品分配 <small>{{ summary.lines.length }} 款</small>
-        <span v-if="summary.warnings" class="warning">{{ summary.warnings }} 种商品需分单</span>
         <Icon name="down" />
       </summary>
-      <p v-if="summary.warnings && concert.gift" class="warning">分单时按每笔金额计算满赠</p>
       <div v-for="line in summary.lines" :key="line.variant.id" class="allocation">
         <strong>
           <span class="code">{{ printedNumber(line.variant) ?? line.product.id.padStart(2, '0') }}</span>
@@ -111,7 +120,6 @@ details[open] summary .icon { transform: rotate(180deg); }
 .recipients bdi { overflow-wrap: anywhere; }
 .warning { color: #87450a; font-size: 13px; }
 p.warning { padding-block: 4px; }
-summary + .warning { padding: 0 0 10px; }
 @media (max-width: 360px) {
   .own-row, .guest-row { gap: 7px; }
   .avatar { width: 36px; height: 36px; }

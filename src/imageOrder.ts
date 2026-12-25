@@ -1,8 +1,8 @@
-import { printedNumber, variantName, type Product, type Variant } from './catalog.ts'
+import { limitText, printedNumber, variantName, type Product, type Variant } from './catalog.ts'
 import type { Plan } from './usePlanner'
 
 export type PurchaseScope = 'mine' | 'group'
-type Line = { product: Product; variant: Variant; count: number }
+type Line = { product: Product; variant: Variant; count: number; warning?: string }
 
 // Only collapse a complete run of styles or sizes. Packs, boxes and different
 // colours with their own size runs still need separate instructions at the counter.
@@ -41,20 +41,23 @@ export function imageOrder(plan: Plan, scope: PurchaseScope) {
   for (const [product, group] of groups) {
     const code = product.id.padStart(2, '0')
     const base = { title: product.shortName ?? product.name, thumbnail: product.thumbnail.src }
+    // A complete set may span many per-style limits. Use the original lines'
+    // warnings, never the displayed total number of pieces in the set.
+    const limit = group.some(line => line.warning) ? limitText(product) : ''
     const run = fullRun(group)
     if (run) {
       rows.push({
-        ...base, id: product.id, code, image: product.image, detail: run.detail, full: true,
+        ...base, id: product.id, code, image: product.image, detail: run.detail, full: true, limit,
         count: group.reduce((sum, line) => sum + line.count, 0),
         share: { detail: run.shareDetail, count: group[0].count, colors: swatches(product.variants) },
       })
     } else {
-      for (const { variant, count } of group) {
+      for (const { variant, count, warning } of group) {
         const style = concert.members[variant.style ?? '']?.name ?? variant.style
         const detail = variantName({ ...variant, style })
         rows.push({
           ...base, id: variant.id, code: printedNumber(variant) ?? code,
-          image: variant.image ?? product.image, detail, full: false, count,
+          image: variant.image ?? product.image, detail, full: false, count, limit: warning ? limit : '',
           share: { detail, count, colors: swatches([variant]) },
         })
       }

@@ -42,18 +42,37 @@ test('group purchases combine variants without truncating over-limit quantities'
   assert.equal(plan.summary.value.warnings, 1)
 })
 
-test('only the full order price is passed to the renderer, including for split purchases', () => {
+test('only over-limit rows carry the counter rule and prices stay in the footer', () => {
   const plan = makePlan()
   plan.me.selection.restore({ 4: 1, 5: 1 })
   plan.addPerson('朋友甲', { 4: 2 })
   const image = purchaseImageLayout(plan, 'group')
   assert.equal(image.orderTotal, 270)
   assert.equal(image.items[0].detail, '')
+  assert.deepEqual(image.items.map(item => item.limit), ['限购 2 件', ''])
+  assert.equal(purchaseImageLayout(plan, 'mine').items[0].limit, '')
   assert.equal('note' in image, false)
   assert.equal('total' in image, false)
   for (const item of image.items) {
     assert.equal('subtotal' in item || 'price' in item || 'warning' in item || 'allocations' in item, false)
   }
+})
+
+test('incompatible packages and shared shirt quantities annotate both affected rows', () => {
+  const plan = makePlan()
+  plan.me.selection.restore({ '1-single': 1, '15-white-m': 1, 4: 2 })
+  plan.addPerson('朋友甲', { '1-box': 1, '15-black-xl': 2 })
+  const image = purchaseImageLayout(plan, 'group')
+  assert.deepEqual(image.items.map(item => item.limit), [
+    '限购 10 枚 或 2 盒', '限购 10 枚 或 2 盒', '', '合计限购 2 件', '合计限购 2 件',
+  ])
+  let top = 0
+  for (const item of image.items) {
+    assert.equal(item.top, top)
+    assert.equal(item.height, item.limit ? 180 : image.rowHeight)
+    top += item.height
+  }
+  assert.equal(image.layoutHeight, top + 114)
 })
 
 test('printed codes, members, shirt sizes and packaging stay distinguishable', () => {
@@ -74,6 +93,7 @@ test('printed codes, members, shirt sizes and packaging stay distinguishable', (
   assert.deepEqual(image.items.map(i => [i.id, i.count]), [['6-pack', 11], ['6-box', 2]])
   assert.match(image.items[0].detail, /包/)
   assert.match(image.items[1].detail, /盒/)
+  assert.ok(image.items.every(item => item.limit === '每盒 10 包，合计限购 30 包'))
   assert.equal(japan.summary.value.warnings, 1)
   assert.deepEqual([image.orderCount, image.orderTotal], [13, 17050])
 })
@@ -104,6 +124,7 @@ test('only equally ordered complete sets merge after summing across buyers', () 
   assert.equal(image.items.length, 1)
   const [row] = image.items
   assert.deepEqual([row.code, row.detail, row.image, row.count], ['02', '全5款 · 各1件', stand.image, 5])
+  assert.equal(row.limit, '')
   assert.deepEqual([image.orderCount, image.orderTotal], [5, 600])
   assert.equal(plan.summary.value.lines.length, 5)
   plan.addPerson('乙', { ...all, '2-4': 2 })
@@ -113,8 +134,12 @@ test('only equally ordered complete sets merge after summing across buyers', () 
     ['2-1', 2], ['2-2', 2], ['2-3', 2], ['2-4', 3], ['2-5', 2],
   ])
   assert.ok(mixed.items.every(i => !i.full))
+  assert.deepEqual(mixed.items.map(i => i.limit), ['', '', '', '每款限购 2 件', ''])
   assert.deepEqual([mixed.orderCount, mixed.orderTotal], [11, 1320])
   assert.equal(row.count, 5)
+  plan.addPerson('丙', { '2-1': 1, '2-2': 1, '2-3': 1, '2-5': 1 })
+  const sets = purchaseImageLayout(plan, 'group')
+  assert.deepEqual(sets.items.map(i => [i.detail, i.limit]), [['全5款 · 各3件', '每款限购 2 件']])
 })
 
 test('complete size runs state the sizes while different packages keep their own rows', () => {
@@ -141,7 +166,7 @@ test('a draft changes future exports only after confirmation and leaves earlier 
   assert.deepEqual(purchaseImageLayout(plan, 'mine').items, [])
 })
 
-test('one PNG shows only merchandise, quantities and the final total, and supports cancellation', async t => {
+test('one PNG marks only exceeded limits and shows the requested quantities and one final total', async t => {
   const plan = makePlan()
   plan.me.selection.restore({
     ...Object.fromEntries(hk.products.slice(0, 12).map(p => [p.variants[0].id, 1])),
@@ -182,6 +207,7 @@ test('one PNG shows only merchandise, quantities and the final total, and suppor
   }
   assert.equal(labels.at(-2), `合计 ${image.orderCount} 件`)
   assert.deepEqual(labels.filter(text => text.includes('HK$')), [plan.currency.format(plan.summary.value.total)])
-  assert.doesNotMatch([file.name, ...labels].join(' '), /本页|朋友甲|原始昵称|#list=|https?:\/\/|限购|分单|赠|单价|小计|个人采购|合并采购|香港還想編/)
+  assert.deepEqual(labels.filter(text => text.includes('限购')), ['每单 · 限购 2 件'])
+  assert.doesNotMatch([file.name, ...labels].join(' '), /本页|朋友甲|原始昵称|#list=|https?:\/\/|分单|赠|单价|小计|个人采购|合并采购|香港還想編/)
   assert.equal(canvas.height, 0)
 })

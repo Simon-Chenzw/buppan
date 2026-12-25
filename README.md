@@ -115,8 +115,9 @@ The bottom bar shows the combined total. When buying for multiple people,
 expand **商品分配** to see who ordered each variant. Tap a name to open
 that person's list. If a purchase limit or packaging rule requires separate
 transactions, the summary flags the affected items and keeps the full quantity.
-Gift estimates assume one transaction. Each transaction earns gifts separately
-when you split an order.
+Tap the split warning by the total to see the relevant limits in **商品分配**.
+When separate transactions are required, the app hides the combined gift
+estimate. Each transaction earns gifts separately.
 
 ## Currency estimates and gifts
 
@@ -154,7 +155,8 @@ The browser generates one PNG per list. It keeps the full layout up to
 Scroll vertically to review the image. Each purchase row shows the item
 number, photo, variant, name and quantity. The order count and total in the
 show's currency appear once at the bottom. Buyer names, links, individual
-prices, gift estimates and purchase warnings stay off the image.
+prices and gift estimates stay off the image. Only rows that exceed a
+per-order limit show the applicable limit.
 Tap **查看原图** to zoom in or **保存图片** to download. On supported phones,
 press and hold the image to save it to your photo library.
 

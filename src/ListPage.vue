@@ -28,6 +28,7 @@ const grouped = computed(() => view.value === 'group')
 const count = computed(() => grouped.value ? summary.value.count : me.selection.count.value)
 const total = computed(() => grouped.value ? summary.value.total : me.selection.total.value)
 const hasEntries = computed(() => grouped.value ? friends.value.length > 0 : count.value > 0)
+const roster = useTemplateRef('roster')
 const mineTab = useTemplateRef('mineTab')
 const groupTab = useTemplateRef('groupTab')
 
@@ -65,7 +66,7 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
 
     <div id="list-content" role="tabpanel" :aria-labelledby="grouped ? 'group-tab' : 'mine-tab'">
       <DraftList v-if="grouped" :plan="plan" @resume="emit('resume', $event)" />
-      <OrderRoster v-if="grouped && hasEntries" :plan="plan" :feedback="feedback" @select="emit('select', $event)" @own="switchTo('mine')" />
+      <OrderRoster ref="roster" v-if="grouped && hasEntries" :plan="plan" :feedback="feedback" @select="emit('select', $event)" @own="switchTo('mine')" />
       <div v-else-if="grouped" class="empty-list">
         <Icon name="people" />
         <h2>{{ plan.pendingDrafts.value.length ? '还没有已确认的清单' : '还没有朋友的清单' }}</h2>
@@ -86,7 +87,12 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
     </div>
 
     <footer v-if="hasEntries" class="list-footer">
-      <GiftProgress v-if="count" :plan="plan" :total="total" :purchasing="grouped" compact />
+      <button v-if="grouped && summary.warnings" class="split-notice" @click="roster?.showLimits()">
+        <strong>{{ summary.warnings }} 种商品需分单</strong>
+        <span>{{ concert.gift ? '满赠按每笔金额计算' : '查看限购详情' }}</span>
+        <Icon name="next" />
+      </button>
+      <GiftProgress v-else-if="count" :plan="plan" :total="total" :purchasing="grouped" compact />
       <OrderTotal :plan="plan" :exchange="exchange" :people="grouped ? orders.length : undefined"
         :count="count" :total="total">
         <div class="list-actions">
@@ -156,6 +162,21 @@ const samples = [...new Set(sampleImages)].slice(0, 3)
 .checkout :deep(.exchange-toggle) { flex-basis: min-content; }
 .checkout :deep(.breakdown) { flex-wrap: wrap; row-gap: 0; }
 .checkout :deep(.estimate) { overflow: visible; }
+.split-notice {
+  display: flex;
+  width: var(--list-width);
+  margin: 0 auto 7px;
+  min-height: 40px;
+  padding: 6px 10px;
+  text-align: left;
+  color: #81420b;
+  background: #fff3de;
+  font-size: 13px;
+  border-radius: 10px;
+  gap: 4px;
+}
+.split-notice span { margin-left: auto; font-weight: 500; }
+.split-notice .icon { width: 15px; }
 .list-footer .gift { padding-bottom: 9px; }
 .gift :deep(strong), .gift :deep(b) { color: inherit; font-weight: 600; }
 .gift :deep(div > span) { color: var(--secondary); }
